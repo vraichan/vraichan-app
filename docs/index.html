@@ -31,6 +31,15 @@
   .commander { width:100%; border:0; border-radius:10px; padding:14px; font-size:16px; font-weight:bold; color:#fff; background:#25D366; }
   .commander:disabled { background:#b9c4be; }
   .cache { display:none; }
+  .carte { background:#fff; margin:0 16px 10px; padding:14px; border-radius:12px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  .carte input, .carte select { width:100%; padding:10px; border:1px solid #d5dcd8; border-radius:8px; font-size:14px; margin-bottom:8px; background:#fff; }
+  .carte .ligne select { flex:1; }
+  .carte .nom { font-weight:bold; font-size:15px; }
+  .carte .detail { font-size:13px; color:#6b7570; margin:4px 0 8px; line-height:1.4; }
+  .carte .prix { font-size:18px; font-weight:bold; color:var(--orange); margin-bottom:10px; }
+  .choix { display:flex; gap:16px; margin-bottom:10px; font-size:14px; }
+  .choix input { width:auto; margin:0 4px 0 0; }
+  .petit { display:block; font-size:12px; color:#6b7570; margin:0 0 4px 2px; }
   footer { text-align:center; font-size:12px; color:#6b7570; margin:20px 16px; line-height:1.5; }
 </style>
 </head>
@@ -38,7 +47,7 @@
 
 <header>
   <h1>VRAICHAN</h1>
-  <p>Matériaux BTP &amp; produits vivriers · Abidjan</p>
+  <p>Matériaux BTP · Vivrier · Voyages avec Sasso Conseil · Abidjan</p>
 </header>
 
 <div class="contacts">
@@ -50,10 +59,57 @@
 <div class="onglets">
   <button id="btn-btp" class="actif" onclick="voir('btp')">BTP</button>
   <button id="btn-vivrier" onclick="voir('vivrier')">Vivrier</button>
+  <button id="btn-voyage" onclick="voir('voyage')">Voyage</button>
 </div>
 
 <div id="page-btp"></div>
 <div id="page-vivrier" class="cache"></div>
+
+<div id="page-voyage" class="cache">
+  <div class="info">Sasso Conseil, la marque voyage de VRAICHAN : billets d'avion toutes destinations et accompagnement des études en France. Devis rapide par WhatsApp.</div>
+
+  <h2>Billetterie avion</h2>
+  <div class="carte">
+    <div class="choix">
+      <label><input type="radio" name="trajet" value="Aller-retour" checked onchange="majRetour()"> Aller-retour</label>
+      <label><input type="radio" name="trajet" value="Aller simple" onchange="majRetour()"> Aller simple</label>
+    </div>
+    <input id="v-depart" placeholder="Ville de départ (ex. Abidjan)">
+    <input id="v-arrivee" placeholder="Destination (ex. Paris)">
+    <label class="petit">Date de départ</label>
+    <input id="v-aller" type="date">
+    <div id="bloc-retour">
+      <label class="petit">Date de retour</label>
+      <input id="v-retour" type="date">
+    </div>
+    <div class="ligne">
+      <select id="v-passagers">
+        <option>1 passager</option><option>2 passagers</option><option>3 passagers</option>
+        <option>4 passagers</option><option>5 passagers</option><option>6 passagers ou plus</option>
+      </select>
+      <select id="v-classe">
+        <option>Économique</option><option>Premium éco</option><option>Affaires</option>
+      </select>
+    </div>
+    <input id="v-nom" placeholder="Votre nom">
+    <button class="commander" onclick="devisBillet()">Demander mon billet sur WhatsApp</button>
+  </div>
+
+  <h2>Études en France</h2>
+  <div class="carte">
+    <div class="nom">Accompagnement complet Campus France</div>
+    <div class="detail">Dossier Études en France, choix des formations, lettres de motivation, préparation à l'entretien, aide visa, logement et assurance, suivi après l'arrivée.</div>
+    <div class="prix">300 000 FCFA</div>
+    <button class="commander" onclick="demandeService('l\'accompagnement complet études en France (Campus France)')">Je suis intéressé(e)</button>
+  </div>
+
+  <h2>Autres services voyage</h2>
+  <div class="carte">
+    <div class="nom">Visa, hôtel, assurance voyage</div>
+    <div class="detail">Aide aux démarches de visa, réservation d'hôtel et assurance voyage. Sur devis.</div>
+    <button class="commander" onclick="demandeService('les services voyage (visa, hôtel, assurance)')">Demander un devis</button>
+  </div>
+</div>
 
 <footer>
   VRAICHAN SARL · Cocody, Abidjan<br>
@@ -61,7 +117,7 @@
   contact@vraichan.com
 </footer>
 
-<div class="panier">
+<div class="panier" id="panier">
   <div class="ligne">
     <input id="nom" placeholder="Votre nom / entreprise">
     <input id="lieu" placeholder="Lieu de livraison">
@@ -148,11 +204,41 @@ function majBouton() {
 }
 
 function voir(cle) {
-  ["btp", "vivrier"].forEach(function (k) {
+  ["btp", "vivrier", "voyage"].forEach(function (k) {
     document.getElementById("page-" + k).className = k === cle ? "" : "cache";
     document.getElementById("btn-" + k).className = k === cle ? "actif" : "";
   });
+  document.getElementById("panier").className = cle === "voyage" ? "panier cache" : "panier";
+  document.body.style.paddingBottom = cle === "voyage" ? "20px" : "150px";
   window.scrollTo(0, 0);
+}
+
+function valeur(id) { return document.getElementById(id).value.trim(); }
+
+function majRetour() {
+  var ar = document.querySelector('input[name="trajet"]:checked').value === "Aller-retour";
+  document.getElementById("bloc-retour").className = ar ? "" : "cache";
+}
+
+function envoyer(msg) {
+  window.location.href = "https://wa.me/2250758866886?text=" + encodeURIComponent(msg);
+}
+
+function devisBillet() {
+  var trajet = document.querySelector('input[name="trajet"]:checked').value;
+  var msg = "Bonjour Sasso Conseil, je souhaite un billet d'avion :\n";
+  msg += "- Trajet : " + trajet + "\n";
+  msg += "- Départ : " + (valeur("v-depart") || "à préciser") + "\n";
+  msg += "- Destination : " + (valeur("v-arrivee") || "à préciser") + "\n";
+  msg += "- Date de départ : " + (valeur("v-aller") || "à préciser") + "\n";
+  if (trajet === "Aller-retour") { msg += "- Date de retour : " + (valeur("v-retour") || "à préciser") + "\n"; }
+  msg += "- " + valeur("v-passagers") + ", classe " + valeur("v-classe");
+  if (valeur("v-nom")) { msg += "\n\nNom : " + valeur("v-nom"); }
+  envoyer(msg);
+}
+
+function demandeService(service) {
+  envoyer("Bonjour Sasso Conseil, je suis intéressé(e) par " + service + ". Pouvez-vous me donner plus d'informations ?");
 }
 
 function commander() {
