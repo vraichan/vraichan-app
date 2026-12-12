@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demande de devis VRAICHAN</title>
+<style>
+  body { margin:0; font-family:Arial, sans-serif; color:#1d2521; background:#f3f5f4; }
+  .page { max-width:760px; margin:0 auto; background:#fff; padding:24px; min-height:100vh; }
+  .bandeau { background:#1B7F3B; color:#fff; padding:16px 20px; border-radius:6px; }
+  .bandeau h1 { margin:0; font-size:26px; letter-spacing:2px; }
+  .bandeau p { margin:4px 0 0; font-size:12px; }
+  h2 { color:#12592A; font-size:18px; margin:22px 0 10px; }
+  .blocs { display:flex; flex-wrap:wrap; gap:12px; font-size:14px; line-height:1.6; }
+  .blocs div { flex:1 1 240px; }
+  table { width:100%; border-collapse:collapse; margin-top:14px; font-size:14px; }
+  th { background:#e7f2ea; text-align:left; padding:8px; }
+  td { padding:8px; border-bottom:1px solid #e1e6e3; }
+  .d { text-align:right; }
+  .note { margin-top:18px; padding:10px 12px; background:#fff7ec; border-left:4px solid #F28C28; font-size:13px; line-height:1.5; }
+  .pied { margin-top:28px; border-top:2px solid #1B7F3B; padding-top:8px; font-size:12px; color:#6b7570; text-align:center; line-height:1.6; }
+  .actions { display:flex; gap:8px; margin-top:20px; }
+  .actions button, .actions a { flex:1; border:0; border-radius:10px; padding:14px; font-size:15px; font-weight:bold; color:#fff; text-align:center; text-decoration:none; }
+  .pdf { background:#F28C28; }
+  .wa { background:#25D366; }
+  .erreur { padding:40px 20px; text-align:center; }
+  @media print { body { background:#fff; } .page { padding:0; } .actions { display:none; } }
+</style>
+</head>
+<body>
+<div class="page" id="page"></div>
+<script>
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+var d = null;
+try {
+  var h = location.hash.slice(1).replace(/-/g, "+").replace(/_/g, "/");
+  d = JSON.parse(decodeURIComponent(escape(atob(h))));
+} catch (e) { d = null; }
+var page = document.getElementById("page");
+if (!d || !d.ref) {
+  page.innerHTML = '<div class="erreur">Ce lien de devis est incomplet.<br>Contactez VRAICHAN sur WhatsApp au 07 58 86 68 86.</div>';
+} else {
+  document.title = "Demande de devis " + d.ref + " – VRAICHAN";
+  var html = '<div class="bandeau"><h1>VRAICHAN</h1><p>Matériaux BTP · Vivrier · Voyages avec Sasso Conseil · Abidjan</p></div>' +
+    '<h2>DEMANDE DE DEVIS N° ' + esc(d.ref) + '</h2>' +
+    '<div class="blocs"><div><b>Date :</b> ' + esc(d.date) + '<br><b>Objet :</b> ' + esc(d.type) + '</div>' +
+    '<div><b>Client :</b> ' + esc(d.nom) + '<br><b>WhatsApp :</b> ' + esc(d.tel) +
+    (d.mail ? '<br><b>E-mail :</b> ' + esc(d.mail) : '') +
+    (d.lieu ? '<br><b>Livraison :</b> ' + esc(d.lieu) : '') + '</div></div>';
+  if (d.lignes && d.lignes.length) {
+    html += '<table><tr><th>Produit</th><th class="d">Quantité et prix</th></tr>';
+    d.lignes.forEach(function (l) { html += '<tr><td>' + esc(l[0]) + '</td><td class="d">' + esc(l[1]) + '</td></tr>'; });
+    html += '</table>';
+  }
+  if (d.details && d.details.length) {
+    html += '<table><tr><th>Détails de la demande</th></tr>';
+    d.details.forEach(function (x) { html += '<tr><td>' + esc(x) + '</td></tr>'; });
+    html += '</table>';
+  }
+  html += '<div class="note">Votre demande est enregistrée. Les prix affichés sont indicatifs : notre équipe vous confirme le devis définitif (prix du jour et disponibilité) sur WhatsApp dans les meilleurs délais. Merci de rappeler la référence <b>' + esc(d.ref) + '</b>.</div>' +
+    '<div class="actions"><button class="pdf" onclick="window.print()">Enregistrer en PDF</button>' +
+    '<a class="wa" href="https://wa.me/2250758866886?text=' + encodeURIComponent("Bonjour VRAICHAN, je reviens vers vous pour ma demande de devis " + d.ref + ".") + '">Contacter VRAICHAN</a></div>' +
+    '<div class="pied">VRAICHAN SARL · Cocody, Abidjan – Côte d\'Ivoire<br>WhatsApp 07 58 86 68 86 · Fixe 27 22 49 82 31 · contact@vraichan.com</div>';
+  page.innerHTML = html;
+}
+</script>
+</body>
+</html>

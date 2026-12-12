@@ -47,6 +47,15 @@
   footer a { color:var(--vert-fonce); font-weight:bold; }
   footer { text-align:center; font-size:12px; color:#6b7570; margin:20px 16px; line-height:1.5; }
   .dl { display:block; margin:10px 16px 0; padding:12px; text-align:center; background:var(--orange); color:#fff; font-weight:bold; text-decoration:none; border-radius:10px; font-size:15px; }
+  .fond { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:20; display:flex; align-items:flex-end; }
+  .fond.cache { display:none; }
+  .feuille { background:#fff; width:100%; max-height:92vh; overflow:auto; border-radius:16px 16px 0 0; padding:18px 16px 20px; }
+  .feuille h3 { margin:0 0 4px; color:var(--vert-fonce); font-size:18px; }
+  .feuille .petit { margin-bottom:10px; }
+  .feuille input { width:100%; padding:11px; border:1px solid #d5dcd8; border-radius:8px; font-size:15px; margin-bottom:8px; }
+  .recap { background:var(--gris); border-radius:8px; padding:10px; font-size:13px; line-height:1.5; margin-bottom:10px; white-space:pre-line; }
+  .secondaire { width:100%; border:0; border-radius:10px; padding:13px; font-size:15px; font-weight:bold; margin-top:8px; background:var(--orange); color:#fff; }
+  .annuler { width:100%; border:0; background:none; color:#6b7570; padding:12px; font-size:14px; }
 </style>
 </head>
 <body>
@@ -134,6 +143,29 @@
   contact@vraichan.com<br>
   <a href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20devenir%20fournisseur.%20Mes%20produits%20%3A%20">Devenir fournisseur VRAICHAN</a>
 </footer>
+
+<div class="fond cache" id="fond-devis">
+  <div class="feuille">
+    <div id="etape-1">
+      <h3>Recevoir mon devis</h3>
+      <span class="petit">Votre demande est enregistrée et vous recevez votre devis en PDF.</span>
+      <div class="recap" id="d-recap"></div>
+      <input id="d-nom" placeholder="Votre nom / entreprise *">
+      <input id="d-tel" type="tel" placeholder="Votre numéro WhatsApp *">
+      <input id="d-mail" type="email" placeholder="Votre e-mail (facultatif)">
+      <input id="d-lieu" placeholder="Lieu de livraison (facultatif)">
+      <button class="commander" id="d-valider" onclick="validerDevis()">Valider ma demande</button>
+      <button class="annuler" onclick="fermerDevis()">Annuler</button>
+    </div>
+    <div id="etape-2" class="cache">
+      <h3>Demande enregistrée ✅</h3>
+      <span class="petit">Référence <b id="d-ref"></b>. Envoyez-la sur WhatsApp : notre équipe vous répond avec le devis chiffré.</span>
+      <button class="commander" onclick="envoyerDevisWa()">Envoyer sur WhatsApp</button>
+      <button class="secondaire" onclick="voirDevisPdf()">Voir mon devis (PDF)</button>
+      <button class="annuler" onclick="fermerDevis()">Fermer</button>
+    </div>
+  </div>
+</div>
 
 <div class="panier" id="panier">
   <div class="ligne">
@@ -337,6 +369,101 @@ try {
   document.getElementById("nom").value = localStorage.getItem("vraichan_nom") || "";
   document.getElementById("lieu").value = localStorage.getItem("vraichan_lieu") || "";
 } catch (e) {}
+</script>
+<script>
+/* Registre des devis : chaque demande est enregistrée dans le Google Forms
+   « VRAICHAN – Registre des devis appli » (réponses dans la Google Sheet du même nom). */
+var REGISTRE = "https://docs.google.com/forms/d/e/1FAIpQLSd3ywPk0qtAkMg-VZYLWu62IgipcyeQwcHjoOKaGv2W6wMFyw/formResponse";
+var CHAMPS = { ref: "entry.1409002146", type: "entry.1849156257", nom: "entry.1896316050", tel: "entry.551562255",
+  mail: "entry.558758367", lieu: "entry.553847820", details: "entry.685000502" };
+var PAGE_DEVIS = location.protocol.indexOf("http") === 0 ? new URL("devis.html", location.href).href : "https://vraichan.github.io/vraichan-app/devis.html";
+var demande = null;
+
+function ouvrirDevis(type, lignes, details, lieu) {
+  demande = { type: type, lignes: lignes || [], details: details || [], lieu: lieu || "" };
+  var recap = type;
+  demande.lignes.forEach(function (l) { recap += "\n• " + l[0] + " : " + l[1]; });
+  demande.details.forEach(function (x) { recap += "\n• " + x; });
+  document.getElementById("d-recap").textContent = recap;
+  var mem = function (k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+  document.getElementById("d-nom").value = valeur("nom") || mem("vraichan_nom");
+  document.getElementById("d-tel").value = mem("vraichan_tel");
+  document.getElementById("d-mail").value = mem("vraichan_mail");
+  document.getElementById("d-lieu").value = demande.lieu || mem("vraichan_lieu");
+  document.getElementById("etape-1").className = "";
+  document.getElementById("etape-2").className = "cache";
+  document.getElementById("fond-devis").className = "fond";
+}
+
+function fermerDevis() { document.getElementById("fond-devis").className = "fond cache"; }
+
+function nouvelleRef() {
+  var n = new Date(), p = function (x) { return ("0" + x).slice(-2); };
+  var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
+  for (var i = 0; i < 4; i++) { s += a.charAt(Math.floor(Math.random() * a.length)); }
+  return "DV-" + String(n.getFullYear()).slice(2) + p(n.getMonth() + 1) + p(n.getDate()) + "-" + s;
+}
+
+function validerDevis() {
+  var nom = valeur("d-nom"), tel = valeur("d-tel"), mail = valeur("d-mail"), lieu = valeur("d-lieu");
+  if (!nom || tel.replace(/\D/g, "").length < 8) { alerteChamp(!nom ? "d-nom" : "d-tel"); return; }
+  try { localStorage.setItem("vraichan_nom", nom); localStorage.setItem("vraichan_tel", tel);
+    localStorage.setItem("vraichan_mail", mail); if (lieu) { localStorage.setItem("vraichan_lieu", lieu); } } catch (e) {}
+  var n = new Date(), p = function (x) { return ("0" + x).slice(-2); };
+  demande.ref = nouvelleRef();
+  demande.nom = nom; demande.tel = tel; demande.mail = mail; demande.lieu = lieu;
+  demande.date = p(n.getDate()) + "/" + p(n.getMonth() + 1) + "/" + n.getFullYear() + " " + p(n.getHours()) + ":" + p(n.getMinutes());
+  var json = JSON.stringify({ ref: demande.ref, date: demande.date, type: demande.type, nom: nom, tel: tel, mail: mail,
+    lieu: lieu, lignes: demande.lignes, details: demande.details });
+  demande.lien = PAGE_DEVIS + "#" + btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  var detail = demande.lignes.map(function (l) { return l[0] + " : " + l[1]; }).concat(demande.details).join("\n");
+  var fd = new URLSearchParams();
+  fd.append(CHAMPS.ref, demande.ref); fd.append(CHAMPS.type, demande.type); fd.append(CHAMPS.nom, nom);
+  fd.append(CHAMPS.tel, tel); fd.append(CHAMPS.mail, mail); fd.append(CHAMPS.lieu, lieu);
+  fd.append(CHAMPS.details, detail + "\n\nPDF : " + demande.lien);
+  try { fetch(REGISTRE, { method: "POST", mode: "no-cors", body: fd }); } catch (e) {}
+  document.getElementById("d-ref").textContent = demande.ref;
+  document.getElementById("etape-1").className = "cache";
+  document.getElementById("etape-2").className = "";
+}
+
+function alerteChamp(id) { var c = document.getElementById(id); c.style.borderColor = "#d93025"; c.focus(); }
+
+function envoyerDevisWa() {
+  var msg = "Bonjour VRAICHAN, demande de devis " + demande.ref + " :\n" + demande.type;
+  demande.lignes.forEach(function (l) { msg += "\n- " + l[0] + " : " + l[1]; });
+  demande.details.forEach(function (x) { msg += "\n- " + x; });
+  msg += "\n\nNom : " + demande.nom + "\nWhatsApp : " + demande.tel;
+  if (demande.mail) { msg += "\nE-mail : " + demande.mail; }
+  if (demande.lieu) { msg += "\nLivraison : " + demande.lieu; }
+  msg += "\n\nMon devis (PDF) : " + demande.lien;
+  envoyer(msg);
+}
+
+function voirDevisPdf() { window.open(demande.lien, "_blank") || (window.location.href = demande.lien); }
+
+function commander() {
+  var c = calcul();
+  var lignes = c.lignes.map(function (s) { s = s.replace(/^- /, ""); var k = s.indexOf(" : "); return [s.slice(0, k), s.slice(k + 3)]; });
+  var d = [];
+  if (c.t) { d.push(c.mode === "camion" ? "Ciment : le client vient avec son camion" : "Transport ciment (" + c.mode + ") : " + f(c.transport)); }
+  if (c.total) { d.push("Total estimé : " + f(c.total) + " TTC" + (c.devis ? " (hors articles sur devis)" : "")); }
+  ouvrirDevis("Commande matériaux / produits", lignes, d, valeur("lieu"));
+}
+
+function devisBillet() {
+  var trajet = document.querySelector('input[name="trajet"]:checked').value;
+  var d = ["Trajet : " + trajet, "Départ : " + (valeur("v-depart") || "à préciser"),
+    "Destination : " + (valeur("v-arrivee") || "à préciser"), "Date de départ : " + (valeur("v-aller") || "à préciser")];
+  if (trajet === "Aller-retour") { d.push("Date de retour : " + (valeur("v-retour") || "à préciser")); }
+  d.push(valeur("v-passagers") + ", classe " + valeur("v-classe"));
+  ouvrirDevis("Billet d'avion (Sasso Conseil)", [], d, "");
+  if (valeur("v-nom")) { document.getElementById("d-nom").value = valeur("v-nom"); }
+}
+
+function demandeService(service) {
+  ouvrirDevis("Sasso Conseil : " + service.charAt(0).toUpperCase() + service.slice(1), [], ["Je souhaite plus d'informations"], "");
+}
 </script>
 </body>
 </html>
