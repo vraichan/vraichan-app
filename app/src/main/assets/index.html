@@ -7,7 +7,7 @@
 <style>
   :root { --vert:#1B7F3B; --vert-fonce:#12592A; --orange:#F28C28; --gris:#f3f5f4; --texte:#1d2521; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; font-family:Roboto, Arial, sans-serif; background:var(--gris); color:var(--texte); padding-bottom:150px; }
+  body { margin:0; font-family:Roboto, Arial, sans-serif; background:var(--gris); color:var(--texte); padding-bottom:230px; }
   header { background:var(--vert); color:#fff; padding:18px 16px 14px; }
   header h1 { margin:0; font-size:26px; letter-spacing:2px; }
   header p { margin:4px 0 0; font-size:13px; opacity:.9; }
@@ -40,6 +40,11 @@
   .choix { display:flex; gap:16px; margin-bottom:10px; font-size:14px; }
   .choix input { width:auto; margin:0 4px 0 0; }
   .petit { display:block; font-size:12px; color:#6b7570; margin:0 0 4px 2px; }
+  .prix-l { font-size:13px; color:var(--orange); font-weight:bold; margin-top:2px; }
+  .panier select { width:100%; padding:10px; border:1px solid #d5dcd8; border-radius:8px; font-size:14px; margin-bottom:8px; background:#fff; }
+  .total { display:flex; justify-content:space-between; font-weight:bold; font-size:15px; margin:0 0 6px; }
+  .note { font-size:12px; color:#b3261e; margin:0 0 6px; line-height:1.35; }
+  footer a { color:var(--vert-fonce); font-weight:bold; }
   footer { text-align:center; font-size:12px; color:#6b7570; margin:20px 16px; line-height:1.5; }
 </style>
 </head>
@@ -123,7 +128,8 @@
 <footer>
   VRAICHAN SARL · Cocody, Abidjan<br>
   WhatsApp 07 58 86 68 86 · Fixe 27 22 49 82 31<br>
-  contact@vraichan.com
+  contact@vraichan.com<br>
+  <a href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20devenir%20fournisseur.%20Mes%20produits%20%3A%20">Devenir fournisseur VRAICHAN</a>
 </footer>
 
 <div class="panier" id="panier">
@@ -131,18 +137,28 @@
     <input id="nom" placeholder="Votre nom / entreprise">
     <input id="lieu" placeholder="Lieu de livraison">
   </div>
+  <select id="mode" class="cache" onchange="majBouton()" aria-label="Livraison du ciment">
+    <option value="Abidjan">Ciment livré à Abidjan (+5 000 F/t)</option>
+    <option value="Abengourou">Ciment livré à Abengourou (+6 000 F/t)</option>
+    <option value="Yamoussoukro">Ciment livré à Yamoussoukro (+7 000 F/t)</option>
+    <option value="Bouaké">Ciment livré à Bouaké (+10 000 F/t)</option>
+    <option value="Korhogo">Ciment livré à Korhogo (+17 000 F/t)</option>
+    <option value="camion">Je viens avec mon camion (sans transport)</option>
+  </select>
+  <div id="total" class="total cache"></div>
+  <div id="note" class="note cache"></div>
   <button id="commander" class="commander" onclick="commander()" disabled>Choisissez vos produits</button>
 </div>
 
 <script>
 var CATALOGUE = {
   btp: {
-    info: "Ciment : commande dès 10 t si vous venez avec votre camion, livraison dès 20 t. Prix grossiste pour un camion complet de 40 t. Paiement à la réception. Prix sur devis par WhatsApp.",
+    info: "Prix TTC au 10/12/2026, total calculé tout de suite. Ciment : prix grossiste dès 40 t (camion complet), minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Paiement à la réception.",
     groupes: [
       { titre: "Ciment Bélier", produits: [
-        { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10 },
-        { nom: "Ciment Fangah CEM V 32.5", detail: "Maçonnerie, enduits", unite: "t", pas: 10 },
-        { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10 }
+        { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, prix: 85000, gros: 80000 },
+        { nom: "Ciment Fangah CEM V 32.5", detail: "Maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 79000, gros: 74000 },
+        { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10, ciment: true, prix: 101250, gros: 101250 }
       ]},
       { titre: "Fer à béton", produits: [
         { nom: "Fer HA 6", detail: "Barre de 12 m", unite: "barres", pas: 10 },
@@ -151,8 +167,19 @@ var CATALOGUE = {
         { nom: "Fer HA 12", detail: "Barre de 12 m", unite: "barres", pas: 10 },
         { nom: "Fer HA 14", detail: "Barre de 12 m", unite: "barres", pas: 10 }
       ]},
-      { titre: "Peinture", produits: [
-        { nom: "Peinture Logis", detail: "Seau, coloris au choix", unite: "seaux", pas: 1 },
+      { titre: "Peinture Logis", produits: [
+        { nom: "LogiEco blanc 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 12500 },
+        { nom: "LogiEnduit blanc 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 13000 },
+        { nom: "Logigres blanc 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 20500 },
+        { nom: "Logigres blanc fongicide 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 21500 },
+        { nom: "Logigres pastel 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 22000 },
+        { nom: "Logigres pastel fongicide 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 23000 },
+        { nom: "LogiLaque blanc 20 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 43000 },
+        { nom: "LogiLaque blanc 5 kg", detail: "Pot", unite: "pots", pas: 1, prix: 9000 },
+        { nom: "LogiLaque blanc fongicide 20 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 45500 },
+        { nom: "Autres peintures Logis", detail: "LogiMat, Logis Fer… coloris au choix", unite: "seaux", pas: 1 }
+      ]},
+      { titre: "Peinture Seigneurie", produits: [
         { nom: "Peinture Seigneurie", detail: "Seau, coloris au choix", unite: "seaux", pas: 1 }
       ]}
     ]
@@ -185,7 +212,7 @@ function construire(cle) {
     g.produits.forEach(function (p) {
       var id = (cle + "-" + p.nom).replace(/[^a-zA-Z0-9]/g, "_");
       quantites[id] = { produit: p, qte: 0 };
-      html += '<div class="produit"><div><div class="nom">' + p.nom + '</div><div class="detail">' + p.detail + '</div></div>' +
+      html += '<div class="produit"><div><div class="nom">' + p.nom + '</div><div class="detail">' + p.detail + '</div><div class="prix-l">' + prixTexte(p) + '</div></div>' +
         '<div class="qte"><button onclick="changer(\'' + id + '\',-1)">−</button>' +
         '<span id="q-' + id + '">0</span>' +
         '<button onclick="changer(\'' + id + '\',1)">+</button></div></div>';
@@ -205,11 +232,49 @@ function choisis() {
   return Object.keys(quantites).map(function (k) { return quantites[k]; }).filter(function (i) { return i.qte > 0; });
 }
 
+var REGLES = { seuilGros: 40, minLivre: 20, minCamion: 10, sacsParTonne: 20 };
+var TRANSPORT = { "Abidjan": 5000, "Abengourou": 6000, "Yamoussoukro": 7000, "Bouaké": 10000, "Korhogo": 17000 };
+
+function f(n) { return Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " F"; }
+
+function prixTexte(p) {
+  if (p.ciment) { return f(p.prix) + "/t" + (p.gros < p.prix ? " · dès 40 t : " + f(p.gros) + "/t" : "") + " · " + f(p.prix / REGLES.sacsParTonne) + " le sac"; }
+  if (p.prix) { return f(p.prix) + " / " + p.unite.replace(/s$/, ""); }
+  return "Prix sur devis";
+}
+
+function calcul() {
+  var items = choisis(), t = 0;
+  items.forEach(function (i) { if (i.produit.ciment) { t += i.qte; } });
+  var mode = document.getElementById("mode").value;
+  var gros = t >= REGLES.seuilGros, total = 0, devis = false, lignes = [];
+  items.forEach(function (i) {
+    var p = i.produit, pu = p.ciment ? (gros ? p.gros : p.prix) : (p.prix || 0);
+    if (!pu) { devis = true; }
+    total += pu * i.qte;
+    lignes.push("- " + p.nom + " : " + i.qte + " " + (i.qte > 1 ? p.unite : p.unite.replace(/s$/, "")) + (p.ciment ? " (" + i.qte * REGLES.sacsParTonne + " sacs)" : "") + (pu ? " x " + f(pu) + " = " + f(pu * i.qte) : " (prix sur devis)"));
+  });
+  var transport = (t && mode !== "camion") ? t * TRANSPORT[mode] : 0;
+  var min = mode === "camion" ? REGLES.minCamion : REGLES.minLivre;
+  return { items: items, t: t, gros: gros, mode: mode, transport: transport, total: total + transport, devis: devis, lignes: lignes, min: min, ok: !t || t >= min };
+}
+
 function majBouton() {
-  var n = choisis().length;
+  var c = calcul(), n = c.items.length;
   var b = document.getElementById("commander");
-  b.disabled = n === 0;
-  b.textContent = n === 0 ? "Choisissez vos produits" : "Commander sur WhatsApp (" + n + " produit" + (n > 1 ? "s" : "") + ")";
+  document.getElementById("mode").className = c.t ? "" : "cache";
+  var tot = document.getElementById("total"), note = document.getElementById("note");
+  tot.className = n && c.total ? "total" : "total cache";
+  tot.innerHTML = "<span>Total estimé TTC" + (c.devis ? " (hors articles sur devis)" : "") + "</span><span>" + f(c.total) + "</span>";
+  var msg = "";
+  if (c.t && !c.ok) { msg = "Minimum " + c.min + " t de ciment " + (c.mode === "camion" ? "avec votre camion" : "en livraison") + " : ajoutez " + (c.min - c.t) + " t."; }
+  else if (c.t && !c.gros) { msg = "Encore " + (REGLES.seuilGros - c.t) + " t de ciment pour le prix grossiste (dès 40 t)."; }
+  else if (c.t && c.gros) { msg = "Prix grossiste appliqué au ciment (" + c.t + " t)."; }
+  note.textContent = msg;
+  note.className = msg ? "note" : "note cache";
+  note.style.color = (c.t && !c.ok) ? "#b3261e" : "var(--vert-fonce)";
+  b.disabled = n === 0 || !c.ok;
+  b.textContent = n === 0 ? "Choisissez vos produits" : (!c.ok ? "Minimum de ciment non atteint" : "Commander sur WhatsApp (" + n + " produit" + (n > 1 ? "s" : "") + ")");
 }
 
 function voir(cle) {
@@ -218,7 +283,7 @@ function voir(cle) {
     document.getElementById("btn-" + k).className = k === cle ? "actif" : "";
   });
   document.getElementById("panier").className = cle === "voyage" ? "panier cache" : "panier";
-  document.body.style.paddingBottom = cle === "voyage" ? "20px" : "150px";
+  document.body.style.paddingBottom = cle === "voyage" ? "20px" : "230px";
   window.scrollTo(0, 0);
 }
 
@@ -254,8 +319,10 @@ function commander() {
   var nom = document.getElementById("nom").value.trim();
   var lieu = document.getElementById("lieu").value.trim();
   try { localStorage.setItem("vraichan_nom", nom); localStorage.setItem("vraichan_lieu", lieu); } catch (e) {}
-  var msg = "Bonjour VRAICHAN, je souhaite un devis pour :\n";
-  choisis().forEach(function (i) { msg += "- " + i.produit.nom + " : " + i.qte + " " + i.produit.unite + "\n"; });
+  var c = calcul();
+  var msg = "Bonjour VRAICHAN, je souhaite commander :\n" + c.lignes.join("\n") + "\n";
+  if (c.t) { msg += c.mode === "camion" ? "Ciment : je viens avec mon camion\n" : "Transport ciment (" + c.mode + ") : " + f(c.transport) + "\n"; }
+  if (c.total) { msg += "Total estimé : " + f(c.total) + " TTC" + (c.devis ? " (hors articles sur devis)" : "") + "\n"; }
   if (nom) { msg += "\nNom / entreprise : " + nom; }
   if (lieu) { msg += "\nLivraison : " + lieu; }
   window.location.href = "https://wa.me/2250758866886?text=" + encodeURIComponent(msg);
