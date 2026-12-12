@@ -41,6 +41,7 @@
   .choix input { width:auto; margin:0 4px 0 0; }
   .petit { display:block; font-size:12px; color:#6b7570; margin:0 0 4px 2px; }
   footer { text-align:center; font-size:12px; color:#6b7570; margin:20px 16px; line-height:1.5; }
+  .dl { display:block; margin:10px 16px 0; padding:12px; text-align:center; background:var(--orange); color:#fff; font-weight:bold; text-decoration:none; border-radius:10px; font-size:15px; }
 </style>
 </head>
 <body>
@@ -55,6 +56,8 @@
   <a href="tel:+2252722498231">Appeler</a>
   <a href="mailto:contact@vraichan.com">E-mail</a>
 </div>
+<a id="dl-apk" class="dl" href="https://github.com/vraichan/vraichan-app/releases/latest/download/VRAICHAN.apk">📲 Télécharger l'appli Android</a>
+<script>if (location.protocol.indexOf("http") !== 0) { document.getElementById("dl-apk").style.display = "none"; }</script>
 
 <div class="onglets">
   <button id="btn-btp" class="actif" onclick="voir('btp')">BTP</button>
