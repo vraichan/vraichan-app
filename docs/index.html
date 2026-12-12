@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>VRAICHAN</title>
+<style>
+  :root { --vert:#1B7F3B; --vert-fonce:#12592A; --orange:#F28C28; --gris:#f3f5f4; --texte:#1d2521; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:Roboto, Arial, sans-serif; background:var(--gris); color:var(--texte); padding-bottom:150px; }
+  header { background:var(--vert); color:#fff; padding:18px 16px 14px; }
+  header h1 { margin:0; font-size:26px; letter-spacing:2px; }
+  header p { margin:4px 0 0; font-size:13px; opacity:.9; }
+  .contacts { display:flex; gap:8px; padding:12px 16px; background:#fff; }
+  .contacts a { flex:1; text-align:center; text-decoration:none; color:var(--vert-fonce); border:1px solid #cfe3d6; border-radius:10px; padding:9px 4px; font-size:13px; font-weight:bold; }
+  .onglets { display:flex; position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid #e1e6e3; }
+  .onglets button { flex:1; border:0; background:none; padding:14px 0; font-size:15px; font-weight:bold; color:#6b7570; border-bottom:3px solid transparent; }
+  .onglets button.actif { color:var(--vert); border-bottom-color:var(--vert); }
+  .info { margin:12px 16px 0; padding:10px 12px; background:#fff7ec; border-left:4px solid var(--orange); border-radius:6px; font-size:13px; line-height:1.4; }
+  h2 { font-size:15px; margin:18px 16px 8px; color:var(--vert-fonce); text-transform:uppercase; letter-spacing:.5px; }
+  .produit { display:flex; align-items:center; justify-content:space-between; background:#fff; margin:0 16px 8px; padding:12px; border-radius:12px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  .produit .nom { font-weight:bold; font-size:15px; }
+  .produit .detail { font-size:12px; color:#6b7570; margin-top:2px; }
+  .qte { display:flex; align-items:center; gap:6px; }
+  .qte button { width:36px; height:36px; border-radius:50%; border:0; font-size:20px; font-weight:bold; background:#e7f2ea; color:var(--vert-fonce); }
+  .qte span { min-width:58px; text-align:center; font-weight:bold; font-size:14px; }
+  .panier { position:fixed; left:0; right:0; bottom:0; background:#fff; padding:10px 16px 14px; box-shadow:0 -2px 10px rgba(0,0,0,.12); z-index:10; }
+  .panier input { width:100%; padding:10px; border:1px solid #d5dcd8; border-radius:8px; font-size:14px; margin-bottom:8px; }
+  .ligne { display:flex; gap:8px; }
+  .ligne input { flex:1; }
+  .commander { width:100%; border:0; border-radius:10px; padding:14px; font-size:16px; font-weight:bold; color:#fff; background:#25D366; }
+  .commander:disabled { background:#b9c4be; }
+  .cache { display:none; }
+  footer { text-align:center; font-size:12px; color:#6b7570; margin:20px 16px; line-height:1.5; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>VRAICHAN</h1>
+  <p>Matériaux BTP &amp; produits vivriers · Abidjan</p>
+</header>
+
+<div class="contacts">
+  <a href="https://wa.me/2250758866886">WhatsApp</a>
+  <a href="tel:+2252722498231">Appeler</a>
+  <a href="mailto:contact@vraichan.com">E-mail</a>
+</div>
+
+<div class="onglets">
+  <button id="btn-btp" class="actif" onclick="voir('btp')">BTP</button>
+  <button id="btn-vivrier" onclick="voir('vivrier')">Vivrier</button>
+</div>
+
+<div id="page-btp"></div>
+<div id="page-vivrier" class="cache"></div>
+
+<footer>
+  VRAICHAN SARL · Cocody, Abidjan<br>
+  WhatsApp 07 58 86 68 86 · Fixe 27 22 49 82 31<br>
+  contact@vraichan.com
+</footer>
+
+<div class="panier">
+  <div class="ligne">
+    <input id="nom" placeholder="Votre nom / entreprise">
+    <input id="lieu" placeholder="Lieu de livraison">
+  </div>
+  <button id="commander" class="commander" onclick="commander()" disabled>Choisissez vos produits</button>
+</div>
+
+<script>
+var CATALOGUE = {
+  btp: {
+    info: "Ciment : commande dès 10 t si vous venez avec votre camion, livraison dès 20 t. Prix grossiste pour un camion complet de 40 t. Paiement à la réception. Prix sur devis par WhatsApp.",
+    groupes: [
+      { titre: "Ciment Bélier", produits: [
+        { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10 },
+        { nom: "Ciment Fangah CEM V 32.5", detail: "Maçonnerie, enduits", unite: "t", pas: 10 },
+        { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10 }
+      ]},
+      { titre: "Fer à béton", produits: [
+        { nom: "Fer HA 6", detail: "Barre de 12 m", unite: "barres", pas: 10 },
+        { nom: "Fer HA 8", detail: "Barre de 12 m", unite: "barres", pas: 10 },
+        { nom: "Fer HA 10", detail: "Barre de 12 m", unite: "barres", pas: 10 },
+        { nom: "Fer HA 12", detail: "Barre de 12 m", unite: "barres", pas: 10 },
+        { nom: "Fer HA 14", detail: "Barre de 12 m", unite: "barres", pas: 10 }
+      ]},
+      { titre: "Peinture", produits: [
+        { nom: "Peinture Logis", detail: "Seau, coloris au choix", unite: "seaux", pas: 1 },
+        { nom: "Peinture Seigneurie", detail: "Seau, coloris au choix", unite: "seaux", pas: 1 }
+      ]}
+    ]
+  },
+  vivrier: {
+    info: "Produits frais livrés à Abidjan pour supermarchés, grossistes, restaurants et cantines. Prix du jour sur devis par WhatsApp.",
+    groupes: [
+      { titre: "Légumes", produits: [
+        { nom: "Tomate", detail: "Fraîche, en cartons", unite: "kg", pas: 10 },
+        { nom: "Oignon", detail: "En sacs", unite: "kg", pas: 10 },
+        { nom: "Pomme de terre", detail: "Locale ou importée", unite: "kg", pas: 10 },
+        { nom: "Poivron", detail: "Vert, rouge ou jaune", unite: "kg", pas: 5 }
+      ]},
+      { titre: "Tubercules & féculents", produits: [
+        { nom: "Igname", detail: "Selon arrivage", unite: "kg", pas: 10 },
+        { nom: "Banane plantain", detail: "Selon arrivage", unite: "kg", pas: 10 }
+      ]}
+    ]
+  }
+};
+
+var quantites = {};
+
+function construire(cle) {
+  var page = document.getElementById("page-" + cle);
+  var c = CATALOGUE[cle];
+  var html = '<div class="info">' + c.info + '</div>';
+  c.groupes.forEach(function (g) {
+    html += "<h2>" + g.titre + "</h2>";
+    g.produits.forEach(function (p) {
+      var id = (cle + "-" + p.nom).replace(/[^a-zA-Z0-9]/g, "_");
+      quantites[id] = { produit: p, qte: 0 };
+      html += '<div class="produit"><div><div class="nom">' + p.nom + '</div><div class="detail">' + p.detail + '</div></div>' +
+        '<div class="qte"><button onclick="changer(\'' + id + '\',-1)">−</button>' +
+        '<span id="q-' + id + '">0</span>' +
+        '<button onclick="changer(\'' + id + '\',1)">+</button></div></div>';
+    });
+  });
+  page.innerHTML = html;
+}
+
+function changer(id, sens) {
+  var item = quantites[id];
+  item.qte = Math.max(0, item.qte + sens * item.produit.pas);
+  document.getElementById("q-" + id).textContent = item.qte ? item.qte + " " + item.produit.unite : "0";
+  majBouton();
+}
+
+function choisis() {
+  return Object.keys(quantites).map(function (k) { return quantites[k]; }).filter(function (i) { return i.qte > 0; });
+}
+
+function majBouton() {
+  var n = choisis().length;
+  var b = document.getElementById("commander");
+  b.disabled = n === 0;
+  b.textContent = n === 0 ? "Choisissez vos produits" : "Commander sur WhatsApp (" + n + " produit" + (n > 1 ? "s" : "") + ")";
+}
+
+function voir(cle) {
+  ["btp", "vivrier"].forEach(function (k) {
+    document.getElementById("page-" + k).className = k === cle ? "" : "cache";
+    document.getElementById("btn-" + k).className = k === cle ? "actif" : "";
+  });
+  window.scrollTo(0, 0);
+}
+
+function commander() {
+  var nom = document.getElementById("nom").value.trim();
+  var lieu = document.getElementById("lieu").value.trim();
+  try { localStorage.setItem("vraichan_nom", nom); localStorage.setItem("vraichan_lieu", lieu); } catch (e) {}
+  var msg = "Bonjour VRAICHAN, je souhaite un devis pour :\n";
+  choisis().forEach(function (i) { msg += "- " + i.produit.nom + " : " + i.qte + " " + i.produit.unite + "\n"; });
+  if (nom) { msg += "\nNom / entreprise : " + nom; }
+  if (lieu) { msg += "\nLivraison : " + lieu; }
+  window.location.href = "https://wa.me/2250758866886?text=" + encodeURIComponent(msg);
+}
+
+construire("btp");
+construire("vivrier");
+try {
+  document.getElementById("nom").value = localStorage.getItem("vraichan_nom") || "";
+  document.getElementById("lieu").value = localStorage.getItem("vraichan_lieu") || "";
+} catch (e) {}
+</script>
+</body>
+</html>
