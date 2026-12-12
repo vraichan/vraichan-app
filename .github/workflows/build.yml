@@ -38,6 +38,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}" VRAICHAN.apk \
-            --title "VRAICHAN v1.0.${{ github.run_number }}" \
+          gh release create "v1.1.${{ github.run_number }}" VRAICHAN.apk \
+            --title "VRAICHAN v1.1.${{ github.run_number }}" \
             --notes "Application Android VRAICHAN - catalogue et commande WhatsApp"
