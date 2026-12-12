@@ -5,7 +5,7 @@
 
     <application
         android:allowBackup="true"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@drawable/ic_vraichan"
         android:label="VRAICHAN"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
