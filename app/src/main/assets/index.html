@@ -195,6 +195,10 @@ var CATALOGUE = {
         { nom: "Ciment Fangah CEM V 32.5", detail: "Maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 79000, gros: 74000 },
         { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10, ciment: true, prix: 101250, gros: 101250 }
       ]},
+      { titre: "Ciment Dangote", produits: [
+        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits", unite: "t", pas: 10, ciment: true },
+        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux", unite: "t", pas: 10, ciment: true }
+      ]},
       { titre: "Fer à béton", produits: [
         { nom: "Fer HA 6", detail: "Barre de 12 m", unite: "barres", pas: 10 },
         { nom: "Fer HA 8", detail: "Barre de 12 m", unite: "barres", pas: 10 },
@@ -274,6 +278,7 @@ var TRANSPORT = { "Abidjan": 5000, "Abengourou": 6000, "Yamoussoukro": 7000, "Bo
 function f(n) { return Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " F"; }
 
 function prixTexte(p) {
+  if (p.ciment && !p.prix) { return "Prix sur devis"; }
   if (p.ciment) { return f(p.prix) + "/t" + (p.gros < p.prix ? " · dès 40 t : " + f(p.gros) + "/t" : "") + " · " + f(p.prix / REGLES.sacsParTonne) + " le sac"; }
   if (p.prix) { return f(p.prix) + " / " + p.unite.replace(/s$/, ""); }
   return "Prix sur devis";
@@ -285,7 +290,7 @@ function calcul() {
   var mode = document.getElementById("mode").value;
   var gros = t >= REGLES.seuilGros, total = 0, devis = false, lignes = [];
   items.forEach(function (i) {
-    var p = i.produit, pu = p.ciment ? (gros ? p.gros : p.prix) : (p.prix || 0);
+    var p = i.produit, pu = p.ciment ? ((gros ? p.gros : p.prix) || 0) : (p.prix || 0);
     if (!pu) { devis = true; }
     total += pu * i.qte;
     lignes.push("- " + p.nom + " : " + i.qte + " " + (i.qte > 1 ? p.unite : p.unite.replace(/s$/, "")) + (p.ciment ? " (" + i.qte * REGLES.sacsParTonne + " sacs)" : "") + (pu ? " x " + f(pu) + " = " + f(pu * i.qte) : " (prix sur devis)"));
