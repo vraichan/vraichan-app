@@ -389,6 +389,20 @@ try {
 var REGISTRE = "https://docs.google.com/forms/d/e/1FAIpQLSd3ywPk0qtAkMg-VZYLWu62IgipcyeQwcHjoOKaGv2W6wMFyw/formResponse";
 var CHAMPS = { ref: "entry.1409002146", type: "entry.1849156257", nom: "entry.1896316050", tel: "entry.551562255",
   mail: "entry.558758367", lieu: "entry.553847820", details: "entry.685000502" };
+/* Base VRAICHAN (Supabase) : chaque demande crée la fiche client et un devis (statut « devis »).
+   La clé ci-dessous est la clé publique, prévue pour être dans l'appli : la sécurité est assurée par les règles de la base. */
+var SUPABASE_URL = "https://kcudisouwysvjtuqhlvq.supabase.co";
+var SUPABASE_CLE = "sb_publishable_VwjiChOrS1XuZmRjbB8-uw_2pnTVVNl";
+function enregistrerBase(d) {
+  try {
+    fetch(SUPABASE_URL + "/rest/v1/rpc/enregistrer_demande", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": SUPABASE_CLE, "Authorization": "Bearer " + SUPABASE_CLE },
+      body: JSON.stringify({ p_ref: d.ref, p_type: d.type, p_nom: d.nom, p_tel: d.tel, p_mail: d.mail, p_lieu: d.lieu,
+        p_lignes: d.lignes, p_details: d.details, p_lien: d.lien, p_canal: location.protocol.indexOf("http") === 0 ? "site" : "appli" })
+    }).catch(function () {});
+  } catch (e) {}
+}
 var PAGE_DEVIS = location.protocol.indexOf("http") === 0 ? new URL("devis.html", location.href).href : "https://vraichan.github.io/vraichan-app/devis.html";
 var demande = null;
 
@@ -435,6 +449,7 @@ function validerDevis() {
   fd.append(CHAMPS.tel, tel); fd.append(CHAMPS.mail, mail); fd.append(CHAMPS.lieu, lieu);
   fd.append(CHAMPS.details, detail + "\n\nPDF : " + demande.lien);
   try { fetch(REGISTRE, { method: "POST", mode: "no-cors", body: fd }); } catch (e) {}
+  enregistrerBase(demande);
   document.getElementById("d-ref").textContent = demande.ref;
   document.getElementById("etape-1").className = "cache";
   document.getElementById("etape-2").className = "";
