@@ -173,7 +173,7 @@
     <input id="lieu" placeholder="Lieu de livraison">
   </div>
   <select id="mode" class="cache" onchange="majBouton()" aria-label="Livraison du ciment">
-    <option value="Abidjan">Ciment livré à Abidjan (+5 000 F/t)</option>
+    <option value="Abidjan">Ciment livré à Abidjan (+4 000 F/t)</option>
     <option value="Abengourou">Ciment livré à Abengourou (+6 000 F/t)</option>
     <option value="Yamoussoukro">Ciment livré à Yamoussoukro (+7 000 F/t)</option>
     <option value="Bouaké">Ciment livré à Bouaké (+10 000 F/t)</option>
@@ -320,8 +320,8 @@ function majBouton() {
   note.textContent = msg;
   note.className = msg ? "note" : "note cache";
   note.style.color = (c.t && !c.ok) ? "#b3261e" : "var(--vert-fonce)";
-  b.disabled = n === 0 || !c.ok;
-  b.textContent = n === 0 ? "Choisissez vos produits" : (!c.ok ? "Minimum de ciment non atteint" : "Commander sur WhatsApp (" + n + " produit" + (n > 1 ? "s" : "") + ")");
+  b.disabled = n === 0;
+  b.textContent = n === 0 ? "Choisissez vos produits" : (!c.ok ? "Ajouter " + (c.min - c.t) + " t et commander" : "Commander sur WhatsApp (" + n + " produit" + (n > 1 ? "s" : "") + ")");
 }
 
 function voir(cle) {
@@ -454,8 +454,20 @@ function envoyerDevisWa() {
 
 function voirDevisPdf() { window.open(demande.lien, "_blank") || (window.location.href = demande.lien); }
 
+function completerCiment(c) {
+  /* Sous le minimum de ciment : on ajoute ce qui manque au ciment déjà choisi (le plus gros), au lieu de bloquer la commande. */
+  var ciments = c.items.filter(function (i) { return i.produit.ciment; }).sort(function (x, y) { return y.qte - x.qte; });
+  if (!ciments.length) { return; }
+  var it = ciments[0], id = Object.keys(quantites).filter(function (k) { return quantites[k] === it; })[0];
+  var manque = c.min - c.t, pas = it.produit.pas || 1;
+  it.qte += Math.ceil(manque / pas) * pas;
+  document.getElementById("q-" + id).textContent = it.qte + " " + it.produit.unite;
+  majBouton();
+}
+
 function commander() {
   var c = calcul();
+  if (!c.ok) { completerCiment(c); c = calcul(); if (!c.ok) { return; } }
   var lignes = c.lignes.map(function (s) { s = s.replace(/^- /, ""); var k = s.indexOf(" : "); return [s.slice(0, k), s.slice(k + 3)]; });
   var d = [];
   if (c.t) { d.push(c.mode === "camion" ? "Ciment : le client vient avec son camion" : "Transport ciment (" + c.mode + ") : " + f(c.transport)); }
