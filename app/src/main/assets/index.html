@@ -162,6 +162,7 @@
       <h3>Demande enregistrée ✅</h3>
       <span class="petit">Référence <b id="d-ref"></b>. Envoyez-la sur WhatsApp : notre équipe vous répond avec le devis chiffré.</span>
       <button class="commander" onclick="envoyerDevisWa()">Envoyer sur WhatsApp</button>
+      <div class="petit" style="margin:10px 0;padding:10px;border:1px solid #1e8e3e;border-radius:8px"><b>Payer</b> : par <b>Wave</b> ou <b>Orange Money</b> au <b>07 58 86 68 86</b> (VRAICHAN SARL), une fois le devis confirmé par notre équipe. Indiquez la référence <b id="d-ref-pay"></b> dans le motif, puis envoyez-nous la capture du paiement sur WhatsApp.</div>
       <button class="secondaire" onclick="voirDevisPdf()">Voir mon devis (PDF)</button>
       <button class="annuler" onclick="fermerDevis()">Fermer</button>
     </div>
@@ -189,7 +190,7 @@
 <script>
 var CATALOGUE = {
   btp: {
-    info: "Prix TTC au 14/12/2026, total calculé tout de suite. Ciment : prix grossiste dès 40 t d'une même marque (camion complet), minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Paiement à la réception.",
+    info: "Prix TTC au 14/12/2026, total calculé tout de suite. Ciment : prix grossiste dès 20 t d'une même marque, minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Paiement par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), à la commande ou à la livraison.",
     groupes: [
       { titre: "Ciment Bélier", produits: [
         { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, prix: 85000, gros: 80000 },
@@ -275,14 +276,14 @@ function choisis() {
   return Object.keys(quantites).map(function (k) { return quantites[k]; }).filter(function (i) { return i.qte > 0; });
 }
 
-var REGLES = { seuilGros: 40, minLivre: 20, minCamion: 10, sacsParTonne: 20 };
+var REGLES = { seuilGros: 20, minLivre: 20, minCamion: 10, sacsParTonne: 20 };
 var TRANSPORT = { "Abidjan": 4500, "Abengourou": 5400, "Yamoussoukro": 6000, "Bouaké": 8500, "Korhogo": 16000 };
 
 function f(n) { return Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " F"; }
 
 function prixTexte(p) {
   if (p.ciment && !p.prix) { return "Prix sur devis"; }
-  if (p.ciment) { return f(p.prix) + "/t" + (p.gros < p.prix ? " · dès 40 t : " + f(p.gros) + "/t" : "") + " · " + f(p.prix / REGLES.sacsParTonne) + " le sac"; }
+  if (p.ciment) { return f(p.prix) + "/t" + (p.gros < p.prix ? " · dès 20 t : " + f(p.gros) + "/t" : "") + " · " + f(p.prix / REGLES.sacsParTonne) + " le sac"; }
   if (p.prix) { return f(p.prix) + " / " + p.unite.replace(/s$/, ""); }
   return "Prix sur devis";
 }
@@ -316,7 +317,7 @@ function majBouton() {
   tot.innerHTML = "<span>Total estimé TTC" + (c.devis ? " (hors articles sur devis)" : "") + "</span><span>" + f(c.total) + "</span>";
   var msg = "";
   if (c.t && !c.ok) { msg = "Minimum " + c.min + " t de ciment " + (c.mode === "camion" ? "avec votre camion" : "en livraison") + " : ajoutez " + (c.min - c.t) + " t."; }
-  else if (c.t && !c.gros) { msg = "Prix grossiste dès 40 t d'une même marque : encore " + c.manque.join(", ") + "." + (c.grosMarques.length ? " Prix grossiste déjà appliqué : " + c.grosMarques.join(", ") + "." : ""); }
+  else if (c.t && !c.gros) { msg = "Prix grossiste dès 20 t d'une même marque : encore " + c.manque.join(", ") + "." + (c.grosMarques.length ? " Prix grossiste déjà appliqué : " + c.grosMarques.join(", ") + "." : ""); }
   else if (c.t && c.gros) { msg = "Prix grossiste appliqué au ciment (" + c.t + " t)."; }
   note.textContent = msg;
   note.className = msg ? "note" : "note cache";
@@ -450,7 +451,7 @@ function validerDevis() {
   fd.append(CHAMPS.details, detail + "\n\nPDF : " + demande.lien);
   try { fetch(REGISTRE, { method: "POST", mode: "no-cors", body: fd }); } catch (e) {}
   enregistrerBase(demande);
-  document.getElementById("d-ref").textContent = demande.ref;
+  document.getElementById("d-ref").textContent = demande.ref; document.getElementById("d-ref-pay").textContent = demande.ref;
   document.getElementById("etape-1").className = "cache";
   document.getElementById("etape-2").className = "";
 }
