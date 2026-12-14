@@ -188,7 +188,7 @@
 <script>
 var CATALOGUE = {
   btp: {
-    info: "Prix TTC au 10/12/2026, total calculé tout de suite. Ciment : prix grossiste dès 40 t (camion complet), minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Paiement à la réception.",
+    info: "Prix TTC au 14/12/2026, total calculé tout de suite. Ciment : prix grossiste dès 40 t d'une même marque (camion complet), minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Paiement à la réception.",
     groupes: [
       { titre: "Ciment Bélier", produits: [
         { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, prix: 85000, gros: 80000 },
@@ -196,8 +196,8 @@ var CATALOGUE = {
         { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10, ciment: true, prix: 101250, gros: 101250 }
       ]},
       { titre: "Ciment Dangote", produits: [
-        { nom: "Ciment Dangote CPJ 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 77000, gros: 74000 },
-        { nom: "Ciment Dangote CPJ 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux", unite: "t", pas: 10, ciment: true, prix: 83000, gros: 80000 },
+        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 77000, gros: 74000 },
+        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux", unite: "t", pas: 10, ciment: true, prix: 83000, gros: 80000 },
         { nom: "Ciment Dangote CPA 42.5R", detail: "Sac de 50 kg · béton, prise rapide", unite: "t", pas: 10, ciment: true }
       ]},
       { titre: "Fer à béton Fer Ivoire", produits: [
@@ -252,6 +252,7 @@ function construire(cle) {
     html += "<h2>" + g.titre + "</h2>";
     g.produits.forEach(function (p) {
       var id = (cle + "-" + p.nom).replace(/[^a-zA-Z0-9]/g, "_");
+      p.marque = g.titre;
       quantites[id] = { produit: p, qte: 0 };
       html += '<div class="produit"><div><div class="nom">' + p.nom + '</div><div class="detail">' + p.detail + '</div><div class="prix-l">' + prixTexte(p) + '</div></div>' +
         '<div class="qte"><button onclick="changer(\'' + id + '\',-1)">−</button>' +
@@ -287,18 +288,22 @@ function prixTexte(p) {
 
 function calcul() {
   var items = choisis(), t = 0;
-  items.forEach(function (i) { if (i.produit.ciment) { t += i.qte; } });
+  var parMarque = {};
+  items.forEach(function (i) { if (i.produit.ciment) { t += i.qte; parMarque[i.produit.marque] = (parMarque[i.produit.marque] || 0) + i.qte; } });
   var mode = document.getElementById("mode").value;
-  var gros = t >= REGLES.seuilGros, total = 0, devis = false, lignes = [];
+  var marques = Object.keys(parMarque);
+  var grosMarques = marques.filter(function (m) { return parMarque[m] >= REGLES.seuilGros; });
+  var gros = marques.length > 0 && grosMarques.length === marques.length, total = 0, devis = false, lignes = [];
+  var manque = marques.filter(function (m) { return parMarque[m] < REGLES.seuilGros; }).map(function (m) { return (REGLES.seuilGros - parMarque[m]) + " t de " + m; });
   items.forEach(function (i) {
-    var p = i.produit, pu = p.ciment ? ((gros ? p.gros : p.prix) || 0) : (p.prix || 0);
+    var p = i.produit, pu = p.ciment ? ((parMarque[p.marque] >= REGLES.seuilGros ? p.gros : p.prix) || 0) : (p.prix || 0);
     if (!pu) { devis = true; }
     total += pu * i.qte;
     lignes.push("- " + p.nom + " : " + i.qte + " " + (i.qte > 1 ? p.unite : p.unite.replace(/s$/, "")) + (p.ciment ? " (" + i.qte * REGLES.sacsParTonne + " sacs)" : "") + (pu ? " x " + f(pu) + " = " + f(pu * i.qte) : " (prix sur devis)"));
   });
   var transport = (t && mode !== "camion") ? t * TRANSPORT[mode] : 0;
   var min = mode === "camion" ? REGLES.minCamion : REGLES.minLivre;
-  return { items: items, t: t, gros: gros, mode: mode, transport: transport, total: total + transport, devis: devis, lignes: lignes, min: min, ok: !t || t >= min };
+  return { items: items, t: t, gros: gros, grosMarques: grosMarques, manque: manque, mode: mode, transport: transport, total: total + transport, devis: devis, lignes: lignes, min: min, ok: !t || t >= min };
 }
 
 function majBouton() {
@@ -310,7 +315,7 @@ function majBouton() {
   tot.innerHTML = "<span>Total estimé TTC" + (c.devis ? " (hors articles sur devis)" : "") + "</span><span>" + f(c.total) + "</span>";
   var msg = "";
   if (c.t && !c.ok) { msg = "Minimum " + c.min + " t de ciment " + (c.mode === "camion" ? "avec votre camion" : "en livraison") + " : ajoutez " + (c.min - c.t) + " t."; }
-  else if (c.t && !c.gros) { msg = "Encore " + (REGLES.seuilGros - c.t) + " t de ciment pour le prix grossiste (dès 40 t)."; }
+  else if (c.t && !c.gros) { msg = "Prix grossiste dès 40 t d'une même marque : encore " + c.manque.join(", ") + "." + (c.grosMarques.length ? " Prix grossiste déjà appliqué : " + c.grosMarques.join(", ") + "." : ""); }
   else if (c.t && c.gros) { msg = "Prix grossiste appliqué au ciment (" + c.t + " t)."; }
   note.textContent = msg;
   note.className = msg ? "note" : "note cache";
