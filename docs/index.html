@@ -424,7 +424,7 @@ function enregistrerBase(d) {
 }
 /* Paiement Wave Business (compte du 07 58 86 68 86) : lien marchand de l'appli Wave Business.
    Le montant de la commande est ajouté automatiquement. Laisser vide pour masquer le bouton. */
-var WAVE_LIEN = "";
+var WAVE_LIEN = "https://pay.wave.com/m/M_ci_yUw4kyEOs0dS/c/ci/";
 function lienWave(m) { return WAVE_LIEN + (WAVE_LIEN.indexOf("?") < 0 ? "?" : "&") + "amount=" + Math.round(m); }
 function payerWave() { if (WAVE_LIEN && demande && demande.total) { window.open(lienWave(demande.total), "_blank") || (window.location.href = lienWave(demande.total)); } }
 function copier(b, t) {
@@ -487,6 +487,7 @@ function validerDevis() {
   document.getElementById("d-montant-l").style.display = demande.total ? "" : "none";
   document.getElementById("d-sans-montant").style.display = demande.total ? "none" : "";
   document.getElementById("d-wave").className = (WAVE_LIEN && demande.total) ? "commander" : "commander cache";
+  document.getElementById("d-wave").textContent = demande.total ? "Payer " + f(demande.total) + " avec Wave" : "Payer avec Wave";
   document.getElementById("d-copier-ref").onclick = function () { copier(this, demande.ref); };
   document.getElementById("etape-1").className = "cache";
   document.getElementById("etape-2").className = "";
