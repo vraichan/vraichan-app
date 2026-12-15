@@ -57,6 +57,7 @@
   .feuille .petit { margin-bottom:10px; }
   .feuille input { width:100%; padding:11px; border:1px solid #d5dcd8; border-radius:8px; font-size:15px; margin-bottom:8px; }
   .recap { background:var(--gris); border-radius:8px; padding:10px; font-size:13px; line-height:1.5; margin-bottom:10px; white-space:pre-line; }
+  .copier { border:1px solid #1e8e3e; background:#fff; color:#1e8e3e; border-radius:6px; padding:2px 8px; font-size:12px; margin-left:4px; }
   .secondaire { width:100%; border:0; border-radius:10px; padding:13px; font-size:15px; font-weight:bold; margin-top:8px; background:var(--orange); color:#fff; }
   .annuler { width:100%; border:0; background:none; color:#6b7570; padding:12px; font-size:14px; }
 </style>
@@ -165,9 +166,21 @@
     </div>
     <div id="etape-2" class="cache">
       <h3>Demande enregistrée ✅</h3>
-      <span class="petit">Référence <b id="d-ref"></b>. Envoyez-la sur WhatsApp : notre équipe vous répond avec le devis chiffré.</span>
+      <span class="petit">Référence <b id="d-ref"></b>. Envoyez-la sur WhatsApp : notre équipe confirme la commande et la livraison.</span>
       <button class="commander" onclick="envoyerDevisWa()">Envoyer sur WhatsApp</button>
-      <div class="petit" style="margin:10px 0;padding:10px;border:1px solid #1e8e3e;border-radius:8px"><b>Payer</b> : par <b>Wave</b> ou <b>Orange Money</b> au <b>07 58 86 68 86</b> (VRAICHAN SARL), ou par <b>virement bancaire</b> (AFG Bank, RIB envoyé avec votre devis), une fois le devis confirmé par notre équipe. Indiquez la référence <b id="d-ref-pay"></b> dans le motif, puis envoyez-nous la capture ou l'avis de virement sur WhatsApp.</div>
+      <div id="d-payer" style="margin:10px 0;padding:12px;border:2px solid #1e8e3e;border-radius:10px;background:#f4fbf6">
+        <b>Payez maintenant pour lancer votre commande</b><br>
+        <span class="petit" id="d-montant-l">Montant à payer : <b id="d-montant" style="font-size:1.15em;color:#1e8e3e"></b></span>
+        <span class="petit" id="d-sans-montant" style="display:none">Montant confirmé par notre équipe sur WhatsApp (article sur devis).</span>
+        <div class="petit" style="margin-top:8px"><b>Wave ou Orange Money</b> : <b>07 58 86 68 86</b> (VRAICHAN SARL)
+          <button class="copier" onclick="copier(this,'0758866886')">Copier</button></div>
+        <button class="commander cache" id="d-wave" style="background:#1dc8ff;color:#06263a;margin-top:8px" onclick="payerWave()">Payer avec Wave</button>
+        <div class="petit" style="margin-top:8px"><b>Virement bancaire</b> : VRAICHAN SARL · AFG Bank, agence Biétry<br>
+          RIB : <b>CI260 01001 801888460001 77</b> <button class="copier" onclick="copier(this,'CI260 01001 801888460001 77')">Copier</button><br>
+          IBAN : <b>CI93CI2600100180188846000177</b> <button class="copier" onclick="copier(this,'CI93CI2600100180188846000177')">Copier</button> · BIC : <b>AFGICIAB</b></div>
+        <div class="petit" style="margin-top:8px">Motif du paiement : <b id="d-ref-pay"></b> <button class="copier" id="d-copier-ref">Copier</button></div>
+        <button class="secondaire" onclick="preuvePaiement()">J'ai payé : envoyer la preuve sur WhatsApp</button>
+      </div>
       <button class="secondaire" onclick="voirDevisPdf()">Voir mon devis (PDF)</button>
       <button class="annuler" onclick="fermerDevis()">Fermer</button>
     </div>
@@ -409,11 +422,23 @@ function enregistrerBase(d) {
     }).catch(function () {});
   } catch (e) {}
 }
+/* Paiement Wave Business (compte du 07 58 86 68 86) : lien marchand de l'appli Wave Business.
+   Le montant de la commande est ajouté automatiquement. Laisser vide pour masquer le bouton. */
+var WAVE_LIEN = "";
+function lienWave(m) { return WAVE_LIEN + (WAVE_LIEN.indexOf("?") < 0 ? "?" : "&") + "amount=" + Math.round(m); }
+function payerWave() { if (WAVE_LIEN && demande && demande.total) { window.open(lienWave(demande.total), "_blank") || (window.location.href = lienWave(demande.total)); } }
+function copier(b, t) {
+  var ok = function () { b.textContent = "Copié ✓"; setTimeout(function () { b.textContent = "Copier"; }, 1500); };
+  try { navigator.clipboard.writeText(t).then(ok, function () { prompt("Copiez :", t); }); } catch (e) { prompt("Copiez :", t); }
+}
+function preuvePaiement() {
+  envoyer("Bonjour VRAICHAN, j'ai payé " + (demande.total ? f(demande.total) + " " : "") + "(Wave / Orange Money / virement) pour la commande " + demande.ref + " (" + demande.nom + "). Je joins la capture ou l'avis de virement.\n\nMon devis (PDF) : " + demande.lien);
+}
 var PAGE_DEVIS = location.protocol.indexOf("http") === 0 ? new URL("devis.html", location.href).href : "https://vraichan.github.io/vraichan-app/devis.html";
 var demande = null;
 
-function ouvrirDevis(type, lignes, details, lieu) {
-  demande = { type: type, lignes: lignes || [], details: details || [], lieu: lieu || "" };
+function ouvrirDevis(type, lignes, details, lieu, total) {
+  demande = { type: type, lignes: lignes || [], details: details || [], lieu: lieu || "", total: total || 0 };
   var recap = type;
   demande.lignes.forEach(function (l) { recap += "\n• " + l[0] + " : " + l[1]; });
   demande.details.forEach(function (x) { recap += "\n• " + x; });
@@ -457,6 +482,12 @@ function validerDevis() {
   try { fetch(REGISTRE, { method: "POST", mode: "no-cors", body: fd }); } catch (e) {}
   enregistrerBase(demande);
   document.getElementById("d-ref").textContent = demande.ref; document.getElementById("d-ref-pay").textContent = demande.ref;
+  document.querySelectorAll(".d-ref-x").forEach(function (e) { e.textContent = demande.ref; });
+  document.getElementById("d-montant").textContent = demande.total ? f(demande.total) : "";
+  document.getElementById("d-montant-l").style.display = demande.total ? "" : "none";
+  document.getElementById("d-sans-montant").style.display = demande.total ? "none" : "";
+  document.getElementById("d-wave").className = (WAVE_LIEN && demande.total) ? "commander" : "commander cache";
+  document.getElementById("d-copier-ref").onclick = function () { copier(this, demande.ref); };
   document.getElementById("etape-1").className = "cache";
   document.getElementById("etape-2").className = "";
 }
@@ -494,7 +525,7 @@ function commander() {
   var d = [];
   if (c.t) { d.push(c.mode === "camion" ? "Ciment : le client vient avec son camion" : "Transport ciment (" + c.mode + ") : " + f(c.transport)); }
   if (c.total) { d.push("Total estimé : " + f(c.total) + " TTC" + (c.devis ? " (hors articles sur devis)" : "")); }
-  ouvrirDevis("Commande matériaux / produits", lignes, d, valeur("lieu"));
+  ouvrirDevis("Commande matériaux / produits", lignes, d, valeur("lieu"), c.devis ? 0 : c.total);
 }
 
 function devisBillet() {
