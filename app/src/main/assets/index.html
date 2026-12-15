@@ -193,7 +193,7 @@
     <input id="lieu" placeholder="Lieu de livraison">
   </div>
   <select id="mode" class="cache" onchange="majBouton()" aria-label="Livraison du ciment">
-    <option value="Abidjan">Ciment livré à Abidjan (+3 000 F/t)</option>
+    <option value="Abidjan">Ciment livré à Abidjan (+4 500 F/t)</option>
     <option value="Abengourou">Ciment livré à Abengourou (+5 400 F/t)</option>
     <option value="Yamoussoukro">Ciment livré à Yamoussoukro (+6 000 F/t)</option>
     <option value="Bouaké">Ciment livré à Bouaké (+8 500 F/t)</option>
@@ -208,12 +208,12 @@
 <script>
 var CATALOGUE = {
   btp: {
-    info: "Prix TTC au 15/12/2026, total calculé tout de suite. Ciment : prix grossiste dès 20 t d'une même marque, minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Paiement par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), ou par virement bancaire (AFG Bank), à la commande ou à la livraison.",
+    info: "Prix TTC au 15/12/2026, total calculé tout de suite. Ciment Bélier : prix dégressif dès 20 t et dès 40 t d'une même marque, minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Paiement par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), ou par virement bancaire (AFG Bank), à la commande ou à la livraison.",
     groupes: [
       { titre: "Ciment Bélier", produits: [
-        { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, prix: 85000, gros: 80000 },
-        { nom: "Ciment Fangah CEM V 32.5", detail: "Maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 79000, gros: 74000 },
-        { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10, ciment: true, prix: 101250, gros: 101250 }
+        { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, prix: 85000, gros: 83000, camion40: 80000 },
+        { nom: "Ciment Fangah CEM V 32.5", detail: "Maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 79000, gros: 77000, camion40: 74000 },
+        { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10, ciment: true, prix: 101250, gros: 99000 }
       ]},
       { titre: "Ciment Dangote", produits: [
         { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 79000, gros: 79000 },
@@ -295,7 +295,7 @@ function choisis() {
 }
 
 var REGLES = { seuil40: 40, seuilGros: 20, minLivre: 20, minCamion: 10, sacsParTonne: 20 };
-var TRANSPORT = { "Abidjan": 3000, "Abengourou": 5400, "Yamoussoukro": 6000, "Bouaké": 8500, "Korhogo": 16000 };
+var TRANSPORT = { "Abidjan": 4500, "Abengourou": 5400, "Yamoussoukro": 6000, "Bouaké": 8500, "Korhogo": 16000 };
 
 function f(n) { return Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " F"; }
 
