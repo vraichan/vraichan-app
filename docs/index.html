@@ -180,7 +180,7 @@
     <input id="lieu" placeholder="Lieu de livraison">
   </div>
   <select id="mode" class="cache" onchange="majBouton()" aria-label="Livraison du ciment">
-    <option value="Abidjan">Ciment livré à Abidjan (+4 500 F/t)</option>
+    <option value="Abidjan">Ciment livré à Abidjan (+3 000 F/t)</option>
     <option value="Abengourou">Ciment livré à Abengourou (+5 400 F/t)</option>
     <option value="Yamoussoukro">Ciment livré à Yamoussoukro (+6 000 F/t)</option>
     <option value="Bouaké">Ciment livré à Bouaké (+8 500 F/t)</option>
@@ -282,7 +282,7 @@ function choisis() {
 }
 
 var REGLES = { seuilGros: 20, minLivre: 20, minCamion: 10, sacsParTonne: 20 };
-var TRANSPORT = { "Abidjan": 4500, "Abengourou": 5400, "Yamoussoukro": 6000, "Bouaké": 8500, "Korhogo": 16000 };
+var TRANSPORT = { "Abidjan": 3000, "Abengourou": 5400, "Yamoussoukro": 6000, "Bouaké": 8500, "Korhogo": 16000 };
 
 function f(n) { return Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " F"; }
 
