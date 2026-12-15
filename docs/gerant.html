@@ -86,6 +86,7 @@
       <select id="filtreStatut">
         <option value="devis">Devis à traiter</option>
         <option value="confirmee">Confirmées</option>
+        <option value="en_livraison">En livraison</option>
         <option value="livree">Livrées</option>
         <option value="payee">Payées</option>
         <option value="annulee">Annulées</option>
@@ -194,7 +195,7 @@ var LIB = { devis: "Devis", confirmee: "Confirmée", en_livraison: "En livraison
 async function chargerDemandes() {
   var zone = $("listeDemandes"); zone.innerHTML = '<div class="vide">Chargement…</div>';
   var q = sb.from("commandes")
-    .select("id, numero, statut, canal, mode_livraison, ville_livraison, adresse_livraison, montant_total, a_credit, notes, created_at, clients(raison_sociale, nom_contact, telephone, whatsapp, email), lignes_commande(designation, quantite, unite)")
+    .select("id, numero, statut, canal, mode_livraison, ville_livraison, adresse_livraison, montant_total, a_credit, notes, detail, devis_pdf_url, created_at, clients(raison_sociale, nom_contact, telephone, whatsapp, email), lignes_commande(designation, quantite, unite)")
     .order("created_at", { ascending: false }).limit(100);
   var f = $("filtreStatut").value; if (f) q = q.eq("statut", f);
   var r = await q;
@@ -204,9 +205,18 @@ async function chargerDemandes() {
     var cl = c.clients || {};
     var tel = cl.whatsapp || cl.telephone || "";
     var lignes = (c.lignes_commande || []).map(function (l) { return esc(l.quantite) + " " + esc(l.unite) + " – " + esc(l.designation); }).join("<br>");
+    var dt = c.detail || {};
+    if (!lignes) {
+      var ll = [];
+      (dt.lignes || []).forEach(function (l) { ll.push(Array.isArray(l) ? esc(l[0]) + " : " + esc(l[1]) : esc(typeof l === "object" ? JSON.stringify(l) : l)); });
+      (dt.details || []).forEach(function (x) { ll.push(esc(typeof x === "object" ? JSON.stringify(x) : x)); });
+      lignes = ll.join("<br>");
+    }
     var lieu = c.mode_livraison === "enlevement" ? "Enlèvement" : "Livraison " + esc(c.ville_livraison || "") + (c.adresse_livraison ? ", " + esc(c.adresse_livraison) : "");
     var b = [];
     if (c.statut === "devis") b.push('<button class="principal" data-act="statut" data-v="confirmee" data-id="' + c.id + '">Confirmer</button>');
+    if (c.statut === "confirmee") b.push('<button data-act="statut" data-v="en_livraison" data-id="' + c.id + '">En livraison</button>');
+    if (c.devis_pdf_url) b.push('<button data-act="lien" data-url="' + esc(c.devis_pdf_url) + '">Voir le devis</button>');
     if (c.statut === "confirmee" || c.statut === "en_livraison") b.push('<button class="principal" data-act="statut" data-v="livree" data-id="' + c.id + '">Marquer livrée</button>');
     if (c.statut !== "annulee" && c.statut !== "payee" && c.statut !== "devis") b.push('<button data-act="paiement" data-id="' + c.id + '">Enregistrer un paiement</button>');
     if (c.statut !== "annulee" && c.statut !== "payee" && c.statut !== "livree") b.push('<button class="danger" data-act="statut" data-v="annulee" data-id="' + c.id + '">Annuler</button>');
@@ -232,6 +242,7 @@ $("listeDemandes").addEventListener("click", async function (e) {
     window.open("https://wa.me/" + t + "?text=" + encodeURIComponent("Bonjour, VRAICHAN SARL au sujet de votre demande " + b.dataset.num + ".\n\ncontact@vraichan.com"), "_blank");
     return;
   }
+  if (b.dataset.act === "lien") { window.open(b.dataset.url, "_blank"); return; }
   if (b.dataset.act === "statut") {
     if (b.dataset.v === "annulee" && !confirm("Annuler cette commande ?")) return;
     b.disabled = true;
@@ -266,7 +277,7 @@ async function chargerComptes() {
   var f = $("filtreCompte").value;
   var liste = (r.data || []).filter(function (c) { return !f || c.statut === f; });
   if (!liste.length) { zone.innerHTML = '<div class="vide">Aucun compte dans cette liste.</div>'; return; }
-  var CACHE = { id: 1, statut: 1, raison_sociale: 1, plafond_credit: 1, delai_paiement_jours: 1, notes: 1, cheque_garantie: 1 };
+  var CACHE = { id: 1, statut: 1, raison_sociale: 1, plafond_credit: 1, delai_jours: 1, note_interne: 1, cheque_garantie: 1 };
   zone.innerHTML = liste.map(function (c) {
     var infos = Object.keys(c).filter(function (k) { return !CACHE[k] && c[k] !== null && c[k] !== ""; })
       .map(function (k) { var v = c[k]; if (/(_le|_at|date)$/.test(k)) v = dateFr(v); else if (typeof v === "number" && /montant|encours|plafond/.test(k)) v = fcfa(v); return '<b>' + esc(k.replace(/_/g, " ")) + '</b> : ' + esc(v); }).join("<br>");
@@ -275,10 +286,10 @@ async function chargerComptes() {
       '<div class="detail">' + infos + '</div>' +
       '<div class="grille" style="margin-top:10px">' +
         '<div><label>Plafond de crédit (F CFA)</label><input type="number" min="0" id="pl-' + c.id + '" value="' + esc(c.plafond_credit || 0) + '"></div>' +
-        '<div><label>Délai de paiement (jours)</label><input type="number" min="0" id="de-' + c.id + '" value="' + esc(c.delai_paiement_jours || 30) + '"></div>' +
+        '<div><label>Délai de paiement (jours)</label><input type="number" min="0" id="de-' + c.id + '" value="' + esc(c.delai_jours == null ? 30 : c.delai_jours) + '"></div>' +
         '<div><label>Chèque de garantie (n°)</label><input id="ch-' + c.id + '" value="' + esc(c.cheque_garantie || "") + '"></div>' +
       '</div>' +
-      '<label>Note</label><input id="no-' + c.id + '" value="' + esc(c.notes || "") + '">' +
+      '<label>Note</label><input id="no-' + c.id + '" value="' + esc(c.note_interne || "") + '">' +
       '<div class="actions">' +
         '<button class="principal" data-act="valide" data-id="' + c.id + '">' + (c.statut === "valide" ? "Mettre à jour" : "Valider le compte") + '</button>' +
         (c.statut !== "suspendu" ? '<button class="danger" data-act="suspendu" data-id="' + c.id + '">Suspendre</button>' : '') +
