@@ -203,8 +203,8 @@ var CATALOGUE = {
         { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10, ciment: true, prix: 101250, gros: 101250 }
       ]},
       { titre: "Ciment Dangote", produits: [
-        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 78000, gros: 75000 },
-        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux", unite: "t", pas: 10, ciment: true, prix: 79000, gros: 74000 },
+        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 80500, gros: 80500, camion40: 79000 },
+        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux", unite: "t", pas: 10, ciment: true, prix: 86500, gros: 86500, camion40: 85000 },
         { nom: "Ciment Dangote CPA 42.5R", detail: "Sac de 50 kg · béton, prise rapide", unite: "t", pas: 10, ciment: true }
       ]},
       { titre: "Fer à béton Fer Ivoire", produits: [
@@ -281,14 +281,14 @@ function choisis() {
   return Object.keys(quantites).map(function (k) { return quantites[k]; }).filter(function (i) { return i.qte > 0; });
 }
 
-var REGLES = { seuilGros: 20, minLivre: 20, minCamion: 10, sacsParTonne: 20 };
+var REGLES = { seuil40: 40, seuilGros: 20, minLivre: 20, minCamion: 10, sacsParTonne: 20 };
 var TRANSPORT = { "Abidjan": 3000, "Abengourou": 5400, "Yamoussoukro": 6000, "Bouaké": 8500, "Korhogo": 16000 };
 
 function f(n) { return Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " F"; }
 
 function prixTexte(p) {
   if (p.ciment && !p.prix) { return "Prix sur devis"; }
-  if (p.ciment) { return f(p.prix) + "/t" + (p.gros < p.prix ? " · dès 20 t : " + f(p.gros) + "/t" : "") + " · " + f(p.prix / REGLES.sacsParTonne) + " le sac"; }
+  if (p.ciment) { return f(p.prix) + "/t" + (p.gros < p.prix ? " · dès 20 t : " + f(p.gros) + "/t" : "") + (p.camion40 ? " · dès 40 t : " + f(p.camion40) + "/t" : "") + " · " + f(p.prix / REGLES.sacsParTonne) + " le sac"; }
   if (p.prix) { return f(p.prix) + " / " + p.unite.replace(/s$/, ""); }
   return "Prix sur devis";
 }
@@ -303,7 +303,7 @@ function calcul() {
   var gros = marques.length > 0 && grosMarques.length === marques.length, total = 0, devis = false, lignes = [];
   var manque = marques.filter(function (m) { return parMarque[m] < REGLES.seuilGros; }).map(function (m) { return (REGLES.seuilGros - parMarque[m]) + " t de " + m; });
   items.forEach(function (i) {
-    var p = i.produit, pu = p.ciment ? ((parMarque[p.marque] >= REGLES.seuilGros ? p.gros : p.prix) || 0) : (p.prix || 0);
+    var p = i.produit, pu = p.ciment ? ((p.camion40 && parMarque[p.marque] >= REGLES.seuil40 ? p.camion40 : parMarque[p.marque] >= REGLES.seuilGros ? p.gros : p.prix) || 0) : (p.prix || 0);
     if (!pu) { devis = true; }
     total += pu * i.qte;
     lignes.push("- " + p.nom + " : " + i.qte + " " + (i.qte > 1 ? p.unite : p.unite.replace(/s$/, "")) + (p.ciment ? " (" + i.qte * REGLES.sacsParTonne + " sacs)" : "") + (pu ? " x " + f(pu) + " = " + f(pu * i.qte) : " (prix sur devis)"));
