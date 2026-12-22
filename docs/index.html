@@ -271,6 +271,8 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
       <h3>Demande enregistrée</h3>
       <span class="petit">Référence <b id="d-ref"></b>. Envoyez-la sur WhatsApp : notre équipe confirme la commande et la livraison.</span>
       <button class="commander" style="margin-top:14px" onclick="envoyerDevisWa()">Envoyer sur WhatsApp</button>
+      <div id="d-attente" class="payer cache"><b>Ne payez pas encore</b>
+        <div class="petit">Votre commande contient du ciment Guépard. Nous confirmons d'abord la disponibilité et le délai, puis nous vous indiquons comment payer.</div></div>
       <div id="d-payer" class="payer">
         <b>Payez maintenant pour lancer votre commande</b><br>
         <span class="petit" id="d-montant-l">Montant à payer : <b id="d-montant" style="font-size:1.15em;color:var(--feuille)"></b></span>
@@ -298,7 +300,7 @@ var CATALOGUE = {
     conditions: function () { return [
       "Ciment Bélier : prix dégressif dès 20 t d'une même marque" + (Date.now() < Date.UTC(2027, 0, 1) ? " (prix dès 40 t garanti jusqu'au 31/12/2026)" : "") + ". Minimum 20 t en livraison, ou 10 t avec votre camion.",
       "Ciment Dangote : à partir de 25 t, livré ou à charger à l'usine Dangote d'Attinguié avec votre camion.",
-      "Ciment Guépard : minimum 10 t avec votre camion ou 20 t en livraison, délai confirmé à la commande.",
+      "Ciment Guépard : minimum 10 t avec votre camion ou 20 t en livraison, disponibilité et délai confirmés avant tout paiement.",
       "Transport du ciment selon la ville, ajouté au total dans votre commande.",
       "Déchargement à la charge du client, ou en option par nos soins : environ +1 000 F/t.",
       "Fer à béton FE 400 : prix du jour sur devis.",
@@ -728,6 +730,8 @@ function validerDevis() {
   document.getElementById("d-wave").className = (WAVE_LIEN && demande.total) ? "commander" : "commander cache";
   document.getElementById("d-wave").textContent = demande.total ? "Payer " + f(demande.total) + " avec Wave" : "Payer avec Wave";
   document.getElementById("d-copier-ref").onclick = function () { copier(this, demande.ref); };
+  document.getElementById("d-payer").classList.toggle("cache", !!demande.sansPaiement);
+  document.getElementById("d-attente").classList.toggle("cache", !demande.sansPaiement);
   document.getElementById("etape-1").className = "cache";
   document.getElementById("etape-2").className = "";
   document.querySelector("#fond-devis .feuille").scrollTop = 0;
@@ -764,10 +768,14 @@ function commander() {
   var lignes = c.lignes.map(function (s) { s = s.replace(/^- /, ""); var k = s.indexOf(" : "); return [s.slice(0, k), s.slice(k + 3)]; });
   var d = [];
   if (c.t) { d.push(c.mode === "camion" ? "Ciment : le client vient avec son camion" : "Transport ciment (" + c.mode + ") : " + (c.transport ? f(c.transport) : "sur devis")); if (c.mode !== "camion") { d.push(texteDecharge(c)); } }
+  /* Guépard : aucun encaissement avant confirmation de la disponibilité (décision du 22/12/2026). */
+  var guepard = c.items.some(function (i) { return i.produit.marque === "Ciment Guépard"; });
+  if (guepard) { d.push("Ciment Guépard : disponibilité et délai confirmés par VRAICHAN avant tout paiement"); }
   if (c.total) { d.push("Total estimé : " + f(c.total) + " TTC" + (c.devis ? " (hors articles sur devis)" : "")); }
   fermerPanier();
   ouvrirDevis("Commande matériaux / produits", lignes, d, "", c.devis ? 0 : c.total);
   demande.panier = true;
+  demande.sansPaiement = guepard;
 }
 
 function devisBillet() {
