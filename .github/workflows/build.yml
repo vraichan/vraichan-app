@@ -37,15 +37,23 @@ jobs:
           else
             echo "::warning::Secret SIGNATURE_APK absent : signature provisoire"
           fi
-          gradle assembleRelease --no-daemon
+          gradle assembleRelease bundleRelease --no-daemon
 
-      - name: Renommer l'APK
-        run: cp app/build/outputs/apk/release/app-release.apk VRAICHAN.apk
+      - name: Renommer l'APK et l'AAB
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk VRAICHAN.apk
+          cp app/build/outputs/bundle/release/app-release.aab VRAICHAN.aab
+
+      - name: Effacer la clé
+        if: always()
+        run: rm -f "$RUNNER_TEMP/cle.p12"
 
       - uses: actions/upload-artifact@v4
         with:
           name: VRAICHAN-apk
-          path: VRAICHAN.apk
+          path: |
+            VRAICHAN.apk
+            VRAICHAN.aab
 
       - name: Publier l'APK dans les Releases
         env:
