@@ -2,185 +2,286 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>VRAICHAN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commander en ligne – VRAICHAN, matériaux BTP à Abidjan</title>
+<meta name="description" content="Ciment Bélier, Dangote et Guépard, fer à béton, granulats et peinture : calculez votre prix et commandez en ligne chez VRAICHAN, Abidjan.">
+<meta name="theme-color" content="#24471b">
+<meta property="og:title" content="Commander chez VRAICHAN">
+<meta property="og:description" content="Ciment, fer, granulats, peinture : votre total calculé tout de suite. WhatsApp 07 58 86 68 86, fixe 27 22 49 82 31.">
+<meta property="og:image" content="https://vraichan.com/logo-og.png">
+<meta property="og:url" content="https://vraichan.github.io/vraichan-app/">
+<meta name="apple-mobile-web-app-title" content="VRAICHAN">
+<link rel="apple-touch-icon" href="img/icone.png">
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAYFBMVEUAAABMdDZLcjVKcTRLcjVLcjRLcjVNdDVLcjVVVVU/fz8A/wBIajBWgjx/fwBIbjRJbjMAfwB/f39VqlU0WiwzZjM/Pz8/Xx9KbjMAAAAAAAAAAAAAAAAAAAAAAAAAAACd2UCgAAAAIHRSTlMA+5JOznCwFDEDBAER/wIzTAICAwsFBAhjAAAAAAAAAD+kH48AAAFbSURBVHjalVPJdsMwCGTVZnlNuvz/lxYSR1Zc91AO5j0NGoYxAuhigBjt83dMqwTYrrGhZCjAiAw3yOW66AMCYoB4AW2QNAHcBVEm+GKdT52yk8sMXgCLfRNMJ45ip5gUURf0qmn1aycKlIQY0StN6WneDez2yEQ6+iQZagXu5eYNqpISMWm1QQryMqbeQ0icUgkhWrabjIzUt2AX2SJEEQkzv64PJeBbBFMr1CiyO6jaYOtBnrXxG8bLgX/vLA2PgsQNp/mZOqMMPPgx7nJ5agXW8JhhMaeEHhTtp/cjSGRXzDjqdUEKqEZHHGKFrkVTmJ55JLAp1kPkWaHEgIfNseHuliuUSr2Go0f0bSINdzuJrQOsLwq1fUDX74N0C5VfKp4KyFPIvxdu91ur43V427gbJHl4YA7POPp/PL3ADJ/qHsisbsbVs3w4SjVqqu8Lfzy8TPuKlQn+ET/W0wm3icLVHQAAAABJRU5ErkJggg==">
 <style>
-  :root { --vert:#1B7F3B; --vert-fonce:#12592A; --orange:#F28C28; --gris:#f3f5f4; --texte:#1d2521; }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body { margin:0; font-family:Roboto, Arial, sans-serif; background:var(--gris); color:var(--texte); padding-bottom:230px; }
-  header { background:var(--vert); color:#fff; padding:18px 16px 14px; }
-  header h1 { margin:0; font-size:26px; letter-spacing:2px; }
-  header p { margin:4px 0 0; font-size:13px; opacity:.9; }
-  header .logo { height:58px; width:auto; display:block; background:#fff; border-radius:10px; padding:4px 8px; box-sizing:content-box; }
-  .logo-sasso { display:block; margin:14px auto 0; height:96px; width:auto; background:#fff; border-radius:12px; padding:8px 14px; }
-  .contacts { display:flex; gap:8px; padding:12px 16px; background:#fff; }
-  .contacts a { flex:1; text-align:center; text-decoration:none; color:var(--vert-fonce); border:1px solid #cfe3d6; border-radius:10px; padding:9px 4px; font-size:13px; font-weight:bold; }
-  .onglets { display:flex; position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid #e1e6e3; }
-  .onglets button { flex:1; border:0; background:none; padding:14px 0; font-size:15px; font-weight:bold; color:#6b7570; border-bottom:3px solid transparent; }
-  .onglets button.actif { color:var(--vert); border-bottom-color:var(--vert); }
-  .info { margin:12px 16px 0; padding:10px 12px; background:#fff7ec; border-left:4px solid var(--orange); border-radius:6px; font-size:13px; line-height:1.4; }
-  h2 { font-size:15px; margin:18px 16px 8px; color:var(--vert-fonce); text-transform:uppercase; letter-spacing:.5px; }
-  .produit { display:flex; align-items:center; justify-content:space-between; background:#fff; margin:0 16px 8px; padding:12px; border-radius:12px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
-  .produit .nom { font-weight:bold; font-size:15px; }
-  .produit .detail { font-size:12px; color:#6b7570; margin-top:2px; }
-  .qte { display:flex; align-items:center; gap:6px; }
-  .qte button { width:36px; height:36px; border-radius:50%; border:0; font-size:20px; font-weight:bold; background:#e7f2ea; color:var(--vert-fonce); }
-  .qte span { min-width:58px; text-align:center; font-weight:bold; font-size:14px; }
-  .panier { position:fixed; left:0; right:0; bottom:0; background:#fff; padding:10px 16px 14px; box-shadow:0 -2px 10px rgba(0,0,0,.12); z-index:10; }
-  .panier input { width:100%; padding:10px; border:1px solid #d5dcd8; border-radius:8px; font-size:14px; margin-bottom:8px; }
-  .ligne { display:flex; gap:8px; }
-  .ligne input { flex:1; }
-  .commander { width:100%; border:0; border-radius:10px; padding:14px; font-size:16px; font-weight:bold; color:#fff; background:#25D366; }
-  .commander:disabled { background:#b9c4be; }
-  .cache { display:none; }
-  .carte { background:#fff; margin:0 16px 10px; padding:14px; border-radius:12px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
-  .carte input, .carte select { width:100%; padding:10px; border:1px solid #d5dcd8; border-radius:8px; font-size:14px; margin-bottom:8px; background:#fff; }
-  .carte .ligne select { flex:1; }
-  .carte .nom { font-weight:bold; font-size:15px; }
-  .carte .detail { font-size:13px; color:#6b7570; margin:4px 0 8px; line-height:1.4; }
-  .carte .prix { font-size:18px; font-weight:bold; color:var(--orange); margin-bottom:10px; }
-  .choix { display:flex; gap:16px; margin-bottom:10px; font-size:14px; }
-  .choix input { width:auto; margin:0 4px 0 0; }
-  .petit { display:block; font-size:12px; color:#6b7570; margin:0 0 4px 2px; }
-  .prix-l { font-size:13px; color:var(--orange); font-weight:bold; margin-top:2px; }
-  .panier select { width:100%; padding:10px; border:1px solid #d5dcd8; border-radius:8px; font-size:14px; margin-bottom:8px; background:#fff; }
-  .total { display:flex; justify-content:space-between; font-weight:bold; font-size:15px; margin:0 0 6px; }
-  .note { font-size:12px; color:#b3261e; margin:0 0 6px; line-height:1.35; }
-  footer a { color:var(--vert-fonce); font-weight:bold; }
-  footer { text-align:center; font-size:12px; color:#6b7570; margin:20px 16px; line-height:1.5; }
-  .dl { display:block; margin:10px 16px 0; padding:12px; text-align:center; background:var(--orange); color:#fff; font-weight:bold; text-decoration:none; border-radius:10px; font-size:15px; }
-  .fond { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:20; display:flex; align-items:flex-end; }
-  .fond.cache { display:none; }
-  .feuille { background:#fff; width:100%; max-height:92vh; overflow:auto; border-radius:16px 16px 0 0; padding:18px 16px 20px; }
-  .feuille h3 { margin:0 0 4px; color:var(--vert-fonce); font-size:18px; }
-  .feuille .petit { margin-bottom:10px; }
-  .feuille input { width:100%; padding:11px; border:1px solid #d5dcd8; border-radius:8px; font-size:15px; margin-bottom:8px; }
-  .recap { background:var(--gris); border-radius:8px; padding:10px; font-size:13px; line-height:1.5; margin-bottom:10px; white-space:pre-line; }
-  .copier { border:1px solid #1e8e3e; background:#fff; color:#1e8e3e; border-radius:6px; padding:2px 8px; font-size:12px; margin-left:4px; }
-  .secondaire { width:100%; border:0; border-radius:10px; padding:13px; font-size:15px; font-weight:bold; margin-top:8px; background:var(--orange); color:#fff; }
-  .annuler { width:100%; border:0; background:none; color:#6b7570; padding:12px; font-size:14px; }
+@font-face{font-family:Archivo;src:url(font/archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--feuille:#3e732b;--foret:#24471b;--fond:#f1f4ee;--encre:#1a2416;--gris:#566251;--orange:#f09a3e;--ligne:#d9e1d3;--marine:#033f70;--wa:#157a3c;--rouge:#b3261e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Archivo,Roboto,Arial,sans-serif;font-size:16px;line-height:1.45;background:var(--fond);color:var(--encre);padding-bottom:110px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--feuille)}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.cache{display:none!important}
+.large{max-width:1080px;margin:0 auto;padding-left:16px;padding-right:16px}
+
+header{background:#fff}
+header .large{display:flex;align-items:center;gap:8px;padding-top:10px;padding-bottom:10px}
+header .logo{height:54px;width:auto;display:block;margin-right:auto}
+.contact{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:8px;font-weight:650;font-size:15px;text-decoration:none;white-space:nowrap;border:1.5px solid var(--ligne);color:var(--encre)}
+.contact svg{width:20px;height:20px;fill:var(--feuille);flex:none}
+
+.barre{position:sticky;top:0;z-index:5;background:var(--foret);color:#fff}
+.onglets{display:flex}
+.onglets button{flex:1;border:0;background:none;color:#cfdcc8;padding:14px 4px 11px;font-size:16px;font-weight:650;border-bottom:4px solid transparent}
+.onglets button.actif{color:#fff;border-bottom-color:var(--orange)}
+@media(min-width:700px){.onglets button{flex:none;padding-left:26px;padding-right:26px}}
+
+.intro{padding-top:24px;padding-bottom:4px}
+.intro h1{font-size:clamp(27px,6.6vw,42px);line-height:1.08;letter-spacing:-.02em;font-weight:780;margin:0 0 8px;max-width:17em;text-wrap:balance}
+.intro p{margin:0;color:var(--gris);max-width:62ch}
+.recherche{width:100%;min-height:48px;margin-top:16px;padding:0 14px;border:1.5px solid var(--ligne);border-radius:8px;background:#fff}
+.rayons{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 0 4px}
+.rayons::-webkit-scrollbar{display:none}
+.rayons button{border:1.5px solid var(--feuille);background:none;color:var(--foret);border-radius:8px;min-height:42px;padding:0 15px;font-weight:650;font-size:15px;white-space:nowrap}
+details.conditions{margin-top:12px;background:#fff;border-radius:8px;border:1.5px solid var(--ligne)}
+details.conditions summary{padding:12px 14px;font-weight:650;cursor:pointer}
+details.conditions ul{margin:0;padding:0 16px 14px 32px;color:var(--gris);font-size:15px}
+details.conditions li{margin-bottom:6px}
+
+section.groupe{scroll-margin-top:64px;padding-top:26px}
+section.groupe h2,.voyage h2{font-size:22px;line-height:1.2;letter-spacing:-.01em;font-weight:740;margin:0 0 10px}
+.liste{display:grid;gap:10px}
+@media(min-width:760px){.liste{grid-template-columns:1fr 1fr}}
+.produit{background:#fff;border-radius:8px;padding:12px;display:grid;grid-template-columns:68px 1fr;gap:0 12px;border:1.5px solid transparent;align-content:start}
+.produit.choisi{border-color:var(--feuille)}
+.vignette{width:68px;height:76px;display:flex;align-items:center;justify-content:center}
+.vignette img,.vignette svg{max-width:100%;max-height:100%;width:auto;height:76px;object-fit:contain}
+.nom{font-weight:680;line-height:1.25}
+.detail{font-size:14px;color:var(--gris);margin-top:2px}
+.prix-l{font-weight:700;font-size:18px;margin-top:5px;font-variant-numeric:tabular-nums}
+.prix-l small{font-weight:500;font-size:14px;color:var(--gris)}
+.prix-l.devis{font-weight:560;font-size:15px;color:var(--gris)}
+.paliers{grid-column:1/-1;display:flex;margin-top:10px;border:1.5px solid var(--ligne);border-radius:6px;overflow:hidden}
+.paliers>*{flex:1;border:0;border-left:1.5px solid var(--ligne);background:#fff;padding:7px 6px 8px;text-align:left;font-size:13px;line-height:1.3;color:var(--gris);font-variant-numeric:tabular-nums}
+.paliers>*:first-child{border-left:0}
+.paliers b{display:block;font-size:16px;font-weight:720;color:var(--encre);white-space:nowrap}
+.paliers .actif{background:var(--orange);color:var(--encre)}
+.action{grid-column:1/-1;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sacs{font-size:14px;color:var(--gris)}
+.ajouter{margin-left:auto;border:1.5px solid var(--feuille);background:#fff;color:var(--foret);font-weight:680;border-radius:8px;min-height:44px;padding:0 18px}
+.qte{margin-left:auto;display:flex;align-items:center;border:1.5px solid var(--feuille);border-radius:8px;overflow:hidden;background:#fff}
+.qte button{width:46px;height:44px;border:0;background:var(--feuille);color:#fff;font-size:22px;line-height:1}
+.qte input{width:62px;height:44px;border:0;text-align:right;font-weight:700;background:none;-moz-appearance:textfield;padding:0 4px 0 0}
+.qte input::-webkit-inner-spin-button{-webkit-appearance:none}
+.qte span{padding-right:10px;font-size:14px;color:var(--gris)}
+.vide{padding:26px 0;color:var(--gris)}
+
+.panier{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:1.5px solid var(--ligne);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.panier .large{display:flex;align-items:center;gap:12px}
+.panier .texte{flex:1;min-width:0;font-size:14px;color:var(--gris);line-height:1.3}
+.panier .texte b{display:block;font-size:19px;font-weight:740;color:var(--encre);font-variant-numeric:tabular-nums}
+.commander{width:100%;border:0;border-radius:8px;min-height:50px;padding:10px 16px;font-size:16px;font-weight:700;color:#fff;background:var(--wa)}
+.commander:disabled{background:#8c9787}
+.commander.orange{background:var(--orange);color:var(--encre)}
+.panier .commander{width:auto;white-space:nowrap}
+.secondaire{width:100%;border:1.5px solid var(--feuille);border-radius:8px;min-height:48px;padding:9px 14px;font-weight:680;margin-top:8px;background:#fff;color:var(--foret)}
+.annuler{width:100%;border:0;background:none;color:var(--gris);padding:13px}
+
+.fond{position:fixed;inset:0;top:0;left:0;right:0;bottom:0;background:rgba(20,34,15,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.feuille{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:20px 16px 20px}
+@media(min-width:700px){.fond{align-items:center}.feuille{border-radius:12px;padding:24px}}
+.feuille h3{margin:0 0 4px;font-size:22px;letter-spacing:-.01em;line-height:1.2}
+.petit{display:block;font-size:14px;color:var(--gris);line-height:1.45}
+label.champ{display:block;font-size:14px;font-weight:620;margin-top:12px}
+label.champ input,label.champ select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 12px;border:1.5px solid #b9c5b2;border-radius:8px;background:#fff;font-weight:450;font-size:16px}
+.ligne-p{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--ligne);font-size:15px}
+.ligne-p b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ligne-p small{display:block;color:var(--gris);font-size:14px}
+.retirer{border:0;background:none;color:var(--rouge);text-decoration:underline;padding:6px 0;font-size:14px}
+.decharge{display:flex;align-items:center;gap:10px;font-size:15px;margin:12px 0 0;min-height:44px}
+.decharge input{width:22px;height:22px;accent-color:var(--feuille);flex:none}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:650;margin:14px 0 4px}
+.total span:last-child{font-size:24px;font-weight:760;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:14px;margin:6px 0 10px}
+.recap{background:var(--fond);border-radius:8px;padding:12px;font-size:14px;margin-top:12px;white-space:pre-line}
+.payer{margin:14px 0;padding:14px;border:1.5px solid var(--feuille);border-radius:8px}
+.payer .petit{margin-top:10px;color:var(--encre)}
+.copier{border:1.5px solid var(--feuille);background:#fff;color:var(--foret);border-radius:6px;padding:5px 10px;font-size:13px;margin-left:4px}
+
+.voyage .tete{background:var(--marine);color:#fff}
+.voyage .tete .large{display:flex;align-items:center;gap:18px;padding-top:22px;padding-bottom:22px}
+.voyage .tete img{width:92px;height:auto;background:#fff;border-radius:8px;padding:6px;flex:none}
+.voyage .tete h1{margin:0 0 6px;font-size:clamp(23px,5.6vw,36px);line-height:1.1;letter-spacing:-.02em;font-weight:760;text-wrap:balance}
+.voyage .tete p{margin:0;color:#d3e1ec;font-size:15px}
+.voyage h2{margin-top:28px;color:var(--marine)}
+.carte{background:#fff;border-radius:8px;padding:16px}
+.carte p{margin:0 0 12px;color:var(--gris);max-width:68ch}
+.carte .prix{font-size:26px;font-weight:760;color:var(--encre);margin:0 0 4px}
+.carte .commander{margin-top:14px;max-width:420px}
+.choix{display:flex;gap:22px}
+.choix label{display:flex;align-items:center;gap:8px;min-height:44px}
+.choix input{width:20px;height:20px;margin:0;accent-color:var(--marine)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.duo>*{min-width:0}
+.duo input{-webkit-appearance:none;appearance:none}
+.liens{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px!important}
+.liens a{font-weight:650;padding:6px 0}
+.avis{margin-top:18px;font-size:14px;color:var(--gris);max-width:75ch}
+
+footer{background:var(--foret);color:#dbe6d5;margin-top:40px;padding:26px 0;font-size:15px}
+footer a{color:#fff}
+footer p{margin:0 0 8px}
+footer .appli{display:inline-block;background:var(--orange);color:var(--encre);font-weight:680;text-decoration:none;border-radius:8px;padding:12px 18px;margin:4px 0 16px}
+@media(max-width:400px){.contact{padding:0 10px;font-size:14px;gap:5px}header .logo{height:46px}}
 </style>
 </head>
 <body>
+<header><div class="large">
+  <img class="logo" src="img/logo.png" alt="VRAICHAN" width="250" height="174">
+  <a class="contact" href="https://wa.me/2250758866886"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>WhatsApp</a>
+  <a class="contact" href="tel:+2252722498231"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.2 11.4 11.4 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .6 3.6 1 1 0 0 1-.3 1z"/></svg>Appeler</a>
+</div></header>
 
-<header>
-  <h1><img class="logo" src="data:image/png;base64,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" alt="VRAICHAN" width="83" height="58"></h1>
-  <p>Matériaux BTP · Vivrier · Voyages avec Sasso Conseil · Abidjan</p>
-</header>
-
-<div class="contacts">
-  <a href="https://wa.me/2250758866886">WhatsApp</a>
-  <a href="tel:+2252722498231">Appeler</a>
-  <a href="mailto:contact@vraichan.com">E-mail</a>
-  <a href="https://vraichan.com/compte.html">Compte pro</a>
-</div>
-<a id="dl-apk" class="dl" href="https://github.com/vraichan/vraichan-app/releases/latest/download/VRAICHAN.apk">📲 Télécharger l'appli Android</a>
-<script>if (location.protocol.indexOf("http") !== 0) { document.getElementById("dl-apk").style.display = "none"; }</script>
-
-<div class="onglets">
-  <button id="btn-btp" class="actif" onclick="voir('btp')">BTP</button>
+<nav class="barre" aria-label="Rayons"><div class="onglets large">
+  <button id="btn-btp" class="actif" onclick="voir('btp')">Matériaux</button>
   <button id="btn-vivrier" onclick="voir('vivrier')">Vivrier</button>
   <button id="btn-voyage" onclick="voir('voyage')">Voyage</button>
-</div>
+</div></nav>
 
+<main>
 <div id="page-btp"></div>
 <div id="page-vivrier" class="cache"></div>
 
-<div id="page-voyage" class="cache">
-  <img class="logo-sasso" src="data:image/png;base64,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" alt="Sasso Consulting – la marque voyage de VRAICHAN" width="84" height="96">
-  <div class="info">Sasso Conseil, la marque voyage de VRAICHAN : billets d'avion toutes destinations et accompagnement des études en France et au Canada. Devis rapide par WhatsApp.</div>
-
-  <h2>Billetterie avion</h2>
+<div id="page-voyage" class="cache"><div class="voyage">
+  <div class="tete"><div class="large">
+    <img src="data:image/png;base64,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" alt="Sasso Consulting, la marque voyage de VRAICHAN">
+    <div><h1>Billets d'avion et études à l'étranger</h1>
+    <p>Sasso Conseil, la marque voyage de VRAICHAN. Devis rapide par WhatsApp.</p></div>
+  </div></div>
+  <div class="large">
+  <h2>Billet d'avion</h2>
   <div class="carte">
     <div class="choix">
       <label><input type="radio" name="trajet" value="Aller-retour" checked onchange="majRetour()"> Aller-retour</label>
       <label><input type="radio" name="trajet" value="Aller simple" onchange="majRetour()"> Aller simple</label>
     </div>
-    <input id="v-depart" placeholder="Ville de départ (ex. Abidjan)">
-    <input id="v-arrivee" placeholder="Destination (ex. Paris)">
-    <label class="petit">Date de départ</label>
-    <input id="v-aller" type="date">
-    <div id="bloc-retour">
-      <label class="petit">Date de retour</label>
-      <input id="v-retour" type="date">
-    </div>
-    <div class="ligne">
-      <select id="v-passagers">
+    <div class="duo">
+      <label class="champ">Ville de départ<input id="v-depart" placeholder="Abidjan"></label>
+      <label class="champ">Destination<input id="v-arrivee" placeholder="Paris"></label>
+      <label class="champ">Date de départ<input id="v-aller" type="date"></label>
+      <div id="bloc-retour"><label class="champ">Date de retour<input id="v-retour" type="date"></label></div>
+      <label class="champ">Passagers<select id="v-passagers">
         <option>1 passager</option><option>2 passagers</option><option>3 passagers</option>
         <option>4 passagers</option><option>5 passagers</option><option>6 passagers ou plus</option>
-      </select>
-      <select id="v-classe">
+      </select></label>
+      <label class="champ">Classe<select id="v-classe">
         <option>Économique</option><option>Premium éco</option><option>Affaires</option>
-      </select>
+      </select></label>
     </div>
-    <input id="v-nom" placeholder="Votre nom">
-    <button class="commander" onclick="devisBillet()">Demander mon billet sur WhatsApp</button>
+    <label class="champ">Votre nom<input id="v-nom" autocomplete="name"></label>
+    <button class="commander" onclick="devisBillet()">Demander mon billet</button>
   </div>
 
   <h2>Études en France</h2>
   <div class="carte">
     <div class="nom">Accompagnement complet Campus France</div>
-    <div class="detail">Dossier Études en France, choix des formations, lettres de motivation, préparation à l'entretien, aide à la constitution du dossier de visa, logement et assurance, suivi après l'arrivée.</div>
+    <p>Dossier Études en France, choix des formations, lettres de motivation, préparation à l'entretien, aide à la constitution du dossier de visa, logement et assurance, suivi après l'arrivée.</p>
     <div class="prix">300 000 FCFA</div>
-    <div class="detail"><b>Payable comptant, en totalité, avant le démarrage du dossier.</b> Frais Campus France et frais de scolarité à part.</div>
+    <p><b>Payable comptant, en totalité, avant le démarrage du dossier.</b> Frais Campus France et frais de scolarité à part.</p>
     <button class="commander" onclick="demandeService('l\'accompagnement complet études en France (Campus France)')">Je suis intéressé(e)</button>
-    <div class="detail" style="margin-top:12px"><a href="https://docs.google.com/forms/d/e/1FAIpQLScpgMqC9UEYTq_CXzJW2dShrTzb8zZAt_0tRJ75AaFoNePJug/viewform" target="_blank" rel="noopener"><b>Remplir ma fiche étudiant (15 minutes)</b></a></div>
+    <p style="margin:14px 0 0"><a href="https://docs.google.com/forms/d/e/1FAIpQLScpgMqC9UEYTq_CXzJW2dShrTzb8zZAt_0tRJ75AaFoNePJug/viewform" target="_blank" rel="noopener"><b>Remplir ma fiche étudiant (15 minutes)</b></a></p>
   </div>
 
   <h2>Études au Canada</h2>
   <div class="carte">
-    <div class="nom">Accompagnement études au Canada</div>
-    <div class="detail">Choix des établissements et des programmes, demandes d'admission, lettres de motivation, préparation du dossier de permis d'études, logement et assurance, suivi après l'arrivée. Sur devis, payable comptant avant le démarrage du dossier.</div>
+    <p>Choix des établissements et des programmes, demandes d'admission, lettres de motivation, préparation du dossier de permis d'études, logement et assurance, suivi après l'arrivée.</p>
+    <p>Sur devis, payable comptant avant le démarrage du dossier.</p>
     <button class="commander" onclick="demandeService('l\'accompagnement études au Canada')">Je suis intéressé(e)</button>
   </div>
 
-  <h2>Autres services voyage</h2>
+  <h2>Visa, hôtel, assurance voyage</h2>
   <div class="carte">
-    <div class="nom">Visa, hôtel, assurance voyage</div>
-    <div class="detail">Aide à la préparation du dossier de visa, réservation d'hôtel et assurance voyage. Sur devis, payable comptant avant le démarrage.</div>
+    <p>Aide à la préparation du dossier de visa, réservation d'hôtel et assurance voyage. Sur devis, payable comptant avant le démarrage.</p>
     <button class="commander" onclick="demandeService('les services voyage (visa, hôtel, assurance)')">Demander un devis</button>
   </div>
 
-  <div class="info"><b>Important :</b> Sasso Conseil ne délivre pas de visa. Nous vous accompagnons dans la préparation de votre dossier ; la décision d'accorder ou de refuser le visa (ou le permis d'études) appartient uniquement à l'ambassade ou au consulat concerné.</div>
+  <p class="avis"><b>Important :</b> Sasso Conseil ne délivre pas de visa. Nous vous accompagnons dans la préparation de votre dossier ; la décision d'accorder ou de refuser le visa (ou le permis d'études) appartient uniquement à l'ambassade ou au consulat concerné.</p>
+  </div>
+</div></div>
+</main>
+
+<footer><div class="large">
+  <a id="dl-apk" class="appli" href="https://github.com/vraichan/vraichan-app/releases/latest/download/VRAICHAN.apk">Télécharger l'appli Android</a>
+  <script>if (location.protocol.indexOf("http") !== 0) { document.getElementById("dl-apk").style.display = "none"; }</script>
+  <p><b>VRAICHAN SARL</b>, Cocody, Abidjan</p>
+  <p>WhatsApp <a href="https://wa.me/2250758866886">07 58 86 68 86</a></p>
+  <p>Fixe <a href="tel:+2252722498231">27 22 49 82 31</a></p>
+  <p><a href="mailto:contact@vraichan.com">contact@vraichan.com</a></p>
+  <p style="margin-top:16px"><a href="https://vraichan.com/compte.html">Compte pro</a></p>
+  <p><a href="https://vraichan.com/">Site vraichan.com</a></p>
+  <p><a href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20devenir%20fournisseur.%20Mes%20produits%20%3A%20">Devenir fournisseur VRAICHAN</a></p>
+  <p><a href="https://vraichan.com/gestion.html" style="color:#b4c6ab">Espace équipe</a></p>
+</div></footer>
+
+<div class="panier cache" id="panier"><div class="large">
+  <div class="texte" id="barre-texte" aria-live="polite"></div>
+  <button class="commander orange" onclick="ouvrirPanier()">Voir ma commande</button>
+</div></div>
+
+<div class="fond cache" id="fond-panier" onclick="if (event.target === this) { fermerPanier(); }">
+  <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="t-panier">
+    <h3 id="t-panier">Ma commande</h3>
+    <div id="lignes-panier"></div>
+    <button class="retirer" onclick="viderPanier()">Vider la commande</button>
+    <label class="champ" id="bloc-mode">Livraison du ciment
+    <select id="mode" onchange="majBouton()">
+    <option value="Abidjan">Abidjan (Bélier +4 500 F/t, Dangote +4 000 F/t)</option>
+    <option value="Abengourou">Abengourou (+5 400 F/t)</option>
+    <option value="Yamoussoukro">Yamoussoukro (+6 000 F/t)</option>
+    <option value="Bouaké">Bouaké (+8 500 F/t)</option>
+    <option value="Korhogo">Korhogo (+16 000 F/t)</option>
+    <option value="camion">Je viens avec mon camion (sans transport)</option>
+    </select></label>
+    <label id="bloc-decharge" class="decharge"><input type="checkbox" id="decharge" onchange="majBouton()"> Déchargement par VRAICHAN, en option (environ +1 000 F/t)</label>
+    <div id="detail-frais"></div>
+    <div id="total" class="total cache"></div>
+    <div id="note" class="note cache" aria-live="polite"></div>
+    <button id="commander" class="commander" onclick="commander()" disabled>Choisissez vos produits</button>
+    <button class="annuler" onclick="fermerPanier()">Continuer mes achats</button>
+  </div>
 </div>
 
-<footer>
-  VRAICHAN SARL · Cocody, Abidjan<br>
-  WhatsApp 07 58 86 68 86 · Fixe 27 22 49 82 31<br>
-  contact@vraichan.com<br>
-  <a href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20devenir%20fournisseur.%20Mes%20produits%20%3A%20">Devenir fournisseur VRAICHAN</a><br>
-  <a href="https://vraichan.com/gestion.html" style="font-weight:normal;color:#9aa39e">Espace équipe</a>
-</footer>
-
 <div class="fond cache" id="fond-devis">
-  <div class="feuille">
+  <div class="feuille" role="dialog" aria-modal="true" aria-label="Recevoir mon devis">
     <div id="etape-1">
       <h3>Recevoir mon devis</h3>
       <span class="petit">Votre demande est enregistrée et vous recevez votre devis en PDF.</span>
       <div class="recap" id="d-recap"></div>
-      <input id="d-nom" placeholder="Votre nom / entreprise *">
-      <input id="d-tel" type="tel" placeholder="Votre numéro WhatsApp *">
-      <input id="d-mail" type="email" placeholder="Votre e-mail (facultatif)">
-      <input id="d-lieu" placeholder="Lieu de livraison (facultatif)">
+      <label class="champ">Nom ou entreprise<input id="d-nom" autocomplete="name"></label>
+      <label class="champ">Numéro WhatsApp<input id="d-tel" type="tel" autocomplete="tel" placeholder="07 00 00 00 00"></label>
+      <label class="champ">Lieu de livraison (facultatif)<input id="d-lieu"></label>
+      <label class="champ">E-mail (facultatif)<input id="d-mail" type="email" autocomplete="email"></label>
+      <div class="note" id="d-erreur" style="color:var(--rouge)" role="alert"></div>
       <button class="commander" id="d-valider" onclick="validerDevis()">Valider ma demande</button>
       <button class="annuler" onclick="fermerDevis()">Annuler</button>
     </div>
     <div id="etape-2" class="cache">
-      <h3>Demande enregistrée ✅</h3>
+      <h3>Demande enregistrée</h3>
       <span class="petit">Référence <b id="d-ref"></b>. Envoyez-la sur WhatsApp : notre équipe confirme la commande et la livraison.</span>
-      <button class="commander" onclick="envoyerDevisWa()">Envoyer sur WhatsApp</button>
-      <div id="d-payer" style="margin:10px 0;padding:12px;border:2px solid #1e8e3e;border-radius:10px;background:#f4fbf6">
+      <button class="commander" style="margin-top:14px" onclick="envoyerDevisWa()">Envoyer sur WhatsApp</button>
+      <div id="d-payer" class="payer">
         <b>Payez maintenant pour lancer votre commande</b><br>
-        <span class="petit" id="d-montant-l">Montant à payer : <b id="d-montant" style="font-size:1.15em;color:#1e8e3e"></b></span>
+        <span class="petit" id="d-montant-l">Montant à payer : <b id="d-montant" style="font-size:1.15em;color:var(--feuille)"></b></span>
         <span class="petit" id="d-sans-montant" style="display:none">Montant confirmé par notre équipe sur WhatsApp (article sur devis).</span>
-        <div class="petit" style="margin-top:8px"><b>Wave ou Orange Money</b> : <b>07 58 86 68 86</b> (VRAICHAN SARL)
+        <div class="petit"><b>Wave ou Orange Money</b> : <b>07 58 86 68 86</b> (VRAICHAN SARL)
           <button class="copier" onclick="copier(this,'0758866886')">Copier</button></div>
         <button class="commander cache" id="d-wave" style="background:#1dc8ff;color:#06263a;margin-top:8px" onclick="payerWave()">Payer avec Wave</button>
-        <div class="petit" style="margin-top:8px"><b>Virement bancaire</b> : VRAICHAN SARL · AFG Bank, agence Biétry<br>
+        <div class="petit"><b>Virement bancaire</b> : VRAICHAN SARL · AFG Bank, agence Biétry<br>
           RIB : <b>CI260 01001 801888460001 77</b> <button class="copier" onclick="copier(this,'CI260 01001 801888460001 77')">Copier</button><br>
           IBAN : <b>CI93CI2600100180188846000177</b> <button class="copier" onclick="copier(this,'CI93CI2600100180188846000177')">Copier</button> · BIC : <b>AFGICIAB</b></div>
-        <div class="petit" style="margin-top:8px">Motif du paiement : <b id="d-ref-pay"></b> <button class="copier" id="d-copier-ref">Copier</button></div>
+        <div class="petit">Motif du paiement : <b id="d-ref-pay"></b> <button class="copier" id="d-copier-ref">Copier</button></div>
         <button class="secondaire" onclick="preuvePaiement()">J'ai payé : envoyer la preuve sur WhatsApp</button>
       </div>
       <button class="secondaire" onclick="voirDevisPdf()">Voir mon devis (PDF)</button>
@@ -189,29 +290,21 @@
   </div>
 </div>
 
-<div class="panier" id="panier">
-  <div class="ligne">
-    <input id="nom" placeholder="Votre nom / entreprise">
-    <input id="lieu" placeholder="Lieu de livraison">
-  </div>
-  <select id="mode" class="cache" onchange="majBouton()" aria-label="Livraison du ciment">
-    <option value="Abidjan">Ciment livré à Abidjan (Bélier +4 500 F/t, Dangote +4 000 F/t)</option>
-    <option value="Abengourou">Ciment livré à Abengourou (+5 400 F/t)</option>
-    <option value="Yamoussoukro">Ciment livré à Yamoussoukro (+6 000 F/t)</option>
-    <option value="Bouaké">Ciment livré à Bouaké (+8 500 F/t)</option>
-    <option value="Korhogo">Ciment livré à Korhogo (+16 000 F/t)</option>
-    <option value="camion">Je viens avec mon camion (sans transport)</option>
-  </select>
-  <label id="bloc-decharge" style="display:none;align-items:center;gap:8px;font-size:14px;margin:6px 0"><input type="checkbox" id="decharge" onchange="majBouton()" style="width:auto;margin:0"> Option : déchargement par VRAICHAN (environ +1 000 F/t)</label>
-  <div id="total" class="total cache"></div>
-  <div id="note" class="note cache"></div>
-  <button id="commander" class="commander" onclick="commander()" disabled>Choisissez vos produits</button>
-</div>
-
 <script>
 var CATALOGUE = {
   btp: {
-    info: "Prix TTC au 22/12/2026, total calculé tout de suite. Ciment Bélier : prix dégressif dès 20 t d'une même marque (prix dès 40 t garanti jusqu'au 31/12/2026), minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Ciment Guépard : minimum 10 t avec votre camion ou 20 t en livraison, délai confirmé à la commande. Ciment Dangote : à partir de 20 t, livré ou à charger à l'usine Dangote d'Attinguié avec votre camion. Déchargement à la charge du client, ou en option par nos soins : environ +1 000 F/t. Fer à béton FE 400 : prix du jour sur devis. Granulats SISAG : prix au départ de la carrière d'Attinguié, transport sur devis. Paiement par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), par virement bancaire (AFG Bank) ou par chèque, à la commande. Livraison après réception de l'argent sur notre compte.",
+    titre: "Le prix de votre chantier, calculé tout de suite",
+    intro: "Ciment, fer, granulats et peinture pour vos chantiers. Prix TTC au 22/12/2026.",
+    conditions: function () { return [
+      "Ciment Bélier : prix dégressif dès 20 t d'une même marque" + (Date.now() < Date.UTC(2027, 0, 1) ? " (prix dès 40 t garanti jusqu'au 31/12/2026)" : "") + ". Minimum 20 t en livraison, ou 10 t avec votre camion.",
+      "Ciment Dangote : à partir de 20 t, livré ou à charger à l'usine Dangote d'Attinguié avec votre camion.",
+      "Ciment Guépard : minimum 10 t avec votre camion ou 20 t en livraison, délai confirmé à la commande.",
+      "Transport du ciment selon la ville, ajouté au total dans votre commande.",
+      "Déchargement à la charge du client, ou en option par nos soins : environ +1 000 F/t.",
+      "Fer à béton FE 400 : prix du jour sur devis.",
+      "Granulats SISAG : prix au départ de la carrière d'Attinguié, transport sur devis.",
+      "Paiement à la commande par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), virement bancaire (AFG Bank) ou chèque. Livraison après réception de l'argent sur notre compte."
+    ]; },
     groupes: [
       { titre: "Ciment Bélier", produits: [
         { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, prix: 85000, gros: 83000, camion40: 80000 },
@@ -265,7 +358,8 @@ var CATALOGUE = {
     ]
   },
   vivrier: {
-    info: "Produits frais livrés à Abidjan pour supermarchés, grossistes, restaurants et cantines. Prix du jour sur devis par WhatsApp.",
+    titre: "Des produits frais pour les professionnels",
+    intro: "Livrés à Abidjan pour supermarchés, grossistes, restaurants et cantines. Prix du jour sur devis par WhatsApp.",
     groupes: [
       { titre: "Légumes", produits: [
         { nom: "Tomate", detail: "Fraîche, en cartons", unite: "kg", pas: 10 },
@@ -281,33 +375,8 @@ var CATALOGUE = {
   }
 };
 
+
 var quantites = {};
-
-function construire(cle) {
-  var page = document.getElementById("page-" + cle);
-  var c = CATALOGUE[cle];
-  var html = '<div class="info">' + c.info + '</div>';
-  c.groupes.forEach(function (g) {
-    html += "<h2>" + g.titre + "</h2>";
-    g.produits.forEach(function (p) {
-      var id = (cle + "-" + p.nom).replace(/[^a-zA-Z0-9]/g, "_");
-      p.marque = g.titre;
-      quantites[id] = { produit: p, qte: 0 };
-      html += '<div class="produit"><div><div class="nom">' + p.nom + '</div><div class="detail">' + p.detail + '</div><div class="prix-l">' + prixTexte(p) + '</div></div>' +
-        '<div class="qte"><button onclick="changer(\'' + id + '\',-1)">−</button>' +
-        '<span id="q-' + id + '">0</span>' +
-        '<button onclick="changer(\'' + id + '\',1)">+</button></div></div>';
-    });
-  });
-  page.innerHTML = html;
-}
-
-function changer(id, sens) {
-  var item = quantites[id];
-  item.qte = Math.max(0, item.qte + sens * item.produit.pas);
-  document.getElementById("q-" + id).textContent = item.qte ? item.qte + " " + item.produit.unite : "0";
-  majBouton();
-}
 
 function choisis() {
   return Object.keys(quantites).map(function (k) { return quantites[k]; }).filter(function (i) { return i.qte > 0; });
@@ -323,13 +392,152 @@ function f(n) { return Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u0
 /* Prix Bélier « dès 40 t » garanti jusqu'au 31/12/2026 : ignoré automatiquement ensuite. */
 function prix40(p) { return p.camion40 && Date.now() < Date.UTC(2027, 0, 1) ? p.camion40 : 0; }
 
-function prixTexte(p) {
-  if (p.ciment && !p.prix) { return "Prix sur devis"; }
-  if (p.livreAbidjan) { return f(p.prix) + "/t à charger à l'usine d'Attinguié · " + f(p.livreAbidjan) + "/t livré à Abidjan"; }
-  if (p.ciment) { return f(p.prix) + "/t" + (p.gros < p.prix ? " · dès 20 t : " + f(p.gros) + "/t" : "") + (prix40(p) ? " · dès 40 t : " + f(prix40(p)) + "/t" : "") + " · " + f(p.prix / REGLES.sacsParTonne) + " le sac"; }
-  if (p.prix) { return f(p.prix) + " / " + p.unite.replace(/s$/, ""); }
-  return "Prix sur devis";
+
+/* ---------- Affichage du catalogue ---------- */
+var IMAGES = {
+  "Ciment Extra CEM II 42.5": "belier-extra.png", "Ciment SuperBric CEM I 52.5": "belier-superbric.png",
+  "Ciment Dangote CEM II 42.5N": "dangote-3x-425n.png", "Ciment Dangote CPA 42.5R": "dangote-3x-425r.png",
+  "LogiEco blanc 30 kg": "logis-eco.png", "LogiEnduit blanc 30 kg": "logis-enduit.png", "LogiMat blanc 30 kg": "logis-mat.png",
+  "LogiLaque blanc 20 kg": "logis-laque.png", "LogiLaque blanc 5 kg": "logis-laque.png", "LogiLaque blanc fongicide 20 kg": "logis-laque.png"
+};
+var BANDES = { "Ciment Bélier": "#c62828", "Ciment Dangote": "#1565c0", "Ciment Guépard": "#a35a00", "Ciment Diamond": "#455a64" };
+var FRAIS = { "Tomate": ["#d8392b", 13], "Oignon": ["#b5683c", 12], "Pomme de terre": ["#c9a25e", 13], "Poivron": ["#4c9a3a", 12], "Igname": ["#8a5a3a", 11], "Banane plantain": ["#8fae3c", 11] };
+
+function vignette(p) {
+  if (IMAGES[p.nom]) { return '<img src="img/' + IMAGES[p.nom] + '" alt="" loading="lazy">'; }
+  var o = '<svg viewBox="0 0 40 44" aria-hidden="true">', k = p.nom;
+  if (p.ciment) {
+    return o + '<path d="M7 5Q20 2 33 5L35 40Q20 43 5 40Z" fill="#dccfae" stroke="#8a7442"/><path d="M6 14Q20 11 34 14L34.6 27Q20 24 5.4 27Z" fill="' + BANDES[p.marque] + '"/><text x="20" y="23.5" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">' + k.match(/\d\d\.\d[NR]?/)[0] + '</text><text x="20" y="36" text-anchor="middle" font-size="6.5" fill="#5b4a22">50 kg</text></svg>';
+  }
+  if (/^Fer /.test(k)) {
+    var e = 1.5 + parseInt(k.slice(7), 10) / 4;
+    return o + '<g stroke="#59636d" stroke-linecap="round" stroke-width="' + e + '"><path d="M6 26L34 6M6 36L34 16"/></g><g stroke="#aeb6bd" stroke-width=".9"><path d="M11 21l2 2.6M17 16.700l2 2.600M23 12.400l2 2.600M11 31l2 2.600M17 26.700l2 2.600M23 22.400l2 2.600"/></g></svg>';
+  }
+  if (/Gravier|Sable|Grave|Moellons/.test(k)) {
+    var c = /Sable/.test(k) ? "#d9b873" : "#9aa0a0", r = /Sable/.test(k) ? 0 : /15\/25/.test(k) ? 3 : /Moellons/.test(k) ? 4.5 : 2, g = "";
+    if (r) { [[20, 19], [14, 26], [22, 27], [28, 27], [10, 34], [18, 34], [26, 34], [32, 34]].forEach(function (a) { g += '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="' + r + '" fill="#7d8484" stroke="#5f6666" stroke-width=".6"/>'; }); }
+    return o + '<path d="M2 38Q12 15 20 13Q28 15 38 38Z" fill="' + c + '"/>' + g + '</svg>';
+  }
+  if (FRAIS[k]) {
+    if (/Igname|Banane/.test(k)) { return o + '<path d="M5 14Q10 34 34 33Q38 28 33 25Q18 24 12 11Q7 9 5 14Z" fill="' + FRAIS[k][0] + '"/></svg>'; }
+    if (k === "Poivron") { return o + '<path d="M12 15Q20 10 28 15Q35 20 29 34Q24 40 20 36Q16 40 11 34Q5 20 12 15Z" fill="#4c9a3a"/><path d="M20 14V6" stroke="#2f6b22" stroke-width="3"/></svg>'; }
+    return o + '<circle cx="20" cy="24" r="' + FRAIS[k][1] + '" fill="' + FRAIS[k][0] + '"/>' + (k === "Tomate" ? '<path d="M20 13l-6-3M20 13l6-3M20 13V7" stroke="#2f6b22" stroke-width="2.500" stroke-linecap="round"/>' : k === "Oignon" ? '<path d="M20 13V5M14 17Q10 25 15 33M26 17Q30 25 25 33" stroke="#7d4322" stroke-width="1.300" fill="none"/>' : '<path d="M14 21h1M23 18h1M25 28h1M17 30h1" stroke="#8c6a30" stroke-width="2" stroke-linecap="round"/>') + '</svg>';
+  }
+  return o + '<path d="M10 9Q20-1 30 9" fill="none" stroke="#777" stroke-width="1.500"/><path d="M6 10H34L31 40H9Z" fill="#fff" stroke="#8a938a" stroke-width="1.300"/><rect x="7.400" y="18" width="25.200" height="12" fill="' + (/pastel/.test(k) ? "#d98f6c" : /Autres|Seigneurie/.test(k) ? "#4a6fa5" : "#8d776c") + '"/></svg>';
 }
+
+function paliers(p, id) {
+  if (p.livreAbidjan) {
+    return '<div class="paliers"><div>Avec votre camion<b>' + f(p.prix) + '/t</b></div><div>Livré à Abidjan<b>' + f(p.livreAbidjan) + '/t</b></div></div>';
+  }
+  if (!p.ciment || !p.prix || p.gros >= p.prix) { return ""; }
+  var t = [[10, p.prix], [20, p.gros]];
+  if (prix40(p)) { t.push([40, prix40(p)]); }
+  return '<div class="paliers" id="pal-' + id + '">' + t.map(function (x) {
+    return '<button type="button" data-t="' + x[0] + '" onclick="fixer(\'' + id + '\',' + x[0] + ')">Dès ' + x[0] + ' t<b>' + f(x[1]) + '/t</b></button>';
+  }).join("") + '</div>';
+}
+
+function prixCourt(p, id) {
+  if (!p.prix) { return '<div class="prix-l devis">Prix sur devis</div>'; }
+  if (p.livreAbidjan || (p.ciment && p.gros < p.prix)) { return ""; }
+  return '<div class="prix-l">' + f(p.prix) + ' <small>' + (p.ciment ? "la tonne, " + f(p.prix / REGLES.sacsParTonne) + " le sac" : p.unite === "t" ? "la tonne" : "le " + (p.unite === "pots" ? "pot" : "seau")) + '</small></div>';
+}
+
+function construire(cle) {
+  var c = CATALOGUE[cle], rayons = [];
+  var html = '<div class="large"><div class="intro"><h1>' + c.titre + '</h1><p>' + c.intro + '</p>' +
+    (cle === "btp" ? '<p class="liens"><a href="https://vraichan.com/compte.html">Ouvrir un compte pro</a>' + (location.protocol.indexOf("http") === 0 ? '<a href="https://github.com/vraichan/vraichan-app/releases/latest/download/VRAICHAN.apk">Télécharger l\'appli Android</a>' : "") + '</p>' : "");
+  if (cle === "btp") {
+    c.groupes.forEach(function (g) { var r = g.titre.split(" ")[0]; if (rayons.indexOf(r) < 0) { rayons.push(r); } });
+    html += '<input class="recherche" type="search" placeholder="Rechercher : 42.5, fer 10, gravier…" aria-label="Rechercher un produit" oninput="chercher(this.value)">' +
+      '<div class="rayons">' + rayons.map(function (r) { return '<button type="button" onclick="allerRayon(\'' + r + '\')">' + (r === "Fer" ? "Fer à béton" : r) + '</button>'; }).join("") + '</div>';
+  }
+  if (c.conditions) {
+    html += '<details class="conditions"><summary>Livraison, minimum et paiement</summary><ul>' + c.conditions().map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ul></details>';
+  }
+  html += '</div>';
+  c.groupes.forEach(function (g) {
+    html += '<section class="groupe" data-rayon="' + g.titre.split(" ")[0] + '"><h2>' + g.titre + '</h2><div class="liste">';
+    g.produits.forEach(function (p) {
+      var id = (cle + "-" + p.nom).replace(/[^a-zA-Z0-9]/g, "_");
+      p.marque = g.titre;
+      quantites[id] = { produit: p, qte: 0 };
+      html += '<div class="produit" id="p-' + id + '" data-mots="' + sansAccent(p.nom + " " + g.titre + " " + p.detail) + '"><div class="vignette">' + vignette(p) + '</div>' +
+        '<div><div class="nom">' + p.nom + '</div><div class="detail">' + p.detail + '</div>' + prixCourt(p, id) + '</div>' + paliers(p, id) +
+        '<div class="action"><span class="sacs" id="s-' + id + '"></span>' +
+        '<button type="button" class="ajouter" id="a-' + id + '" onclick="changer(\'' + id + '\',1)" aria-label="Ajouter ' + p.nom + '">Ajouter</button>' +
+        '<div class="qte cache" id="c-' + id + '"><button type="button" onclick="changer(\'' + id + '\',-1)" aria-label="Diminuer">−</button>' +
+        '<input id="q-' + id + '" type="number" inputmode="numeric" min="0" step="' + p.pas + '" aria-label="Quantité de ' + p.nom + '" onchange="fixer(\'' + id + '\',this.value)"><span>' + p.unite + '</span>' +
+        '<button type="button" onclick="changer(\'' + id + '\',1)" aria-label="Augmenter">+</button></div></div></div>';
+    });
+    html += '</div></section>';
+  });
+  document.getElementById("page-" + cle).innerHTML = html + (cle === "btp" ? '<p class="vide cache" id="aucun">Aucun produit trouvé. Demandez-le-nous sur WhatsApp au <a href="https://wa.me/2250758866886">07 58 86 68 86</a>.</p>' : "") + '</div>';
+}
+
+function sansAccent(s) { s = s.toLowerCase(); return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s; }
+
+function chercher(q) {
+  var mots = sansAccent(q).replace(/,/g, ".").split(/\s+/).filter(Boolean), trouve = 0;
+  document.querySelectorAll("#page-btp .groupe").forEach(function (g) {
+    var n = 0;
+    g.querySelectorAll(".produit").forEach(function (e) {
+      var m = e.getAttribute("data-mots").replace(/,/g, "."), ok = mots.every(function (x) { return m.indexOf(x) >= 0; });
+      e.classList.toggle("cache", !ok); if (ok) { n++; }
+    });
+    g.classList.toggle("cache", !n); trouve += n;
+  });
+  document.getElementById("aucun").classList.toggle("cache", trouve > 0);
+}
+
+function allerRayon(r) {
+  var champ = document.querySelector(".recherche");
+  if (champ.value) { champ.value = ""; chercher(""); }
+  document.querySelector('.groupe[data-rayon="' + r + '"]').scrollIntoView();
+}
+
+/* ---------- Quantités ---------- */
+function fixer(id, v) {
+  var it = quantites[id], pas = it.produit.pas, n = Math.max(0, parseFloat(v) || 0);
+  it.qte = Math.ceil(n / pas) * pas;
+  majBouton();
+}
+
+function changer(id, sens) {
+  var it = quantites[id], n = it.qte + sens * it.produit.pas;
+  /* Dangote se vend à partir de 20 t : le premier ajout propose directement 20 t. */
+  if (sens > 0 && it.produit.marque === "Ciment Dangote" && !choisis().some(function (i) { return i.produit.marque === "Ciment Dangote"; })) { n = REGLES.minDangote; }
+  fixer(id, n);
+}
+
+function retirer(id) { fixer(id, 0); }
+function viderPanier() { Object.keys(quantites).forEach(function (k) { quantites[k].qte = 0; }); majBouton(); }
+
+function majProduits() {
+  var parMarque = {}, memo = {};
+  choisis().forEach(function (i) { parMarque[i.produit.marque] = (parMarque[i.produit.marque] || 0) + i.qte; });
+  Object.keys(quantites).forEach(function (id) {
+    var it = quantites[id], q = it.qte, p = it.produit;
+    if (q) { memo[id] = q; }
+    document.getElementById("p-" + id).classList.toggle("choisi", q > 0);
+    document.getElementById("a-" + id).classList.toggle("cache", q > 0);
+    document.getElementById("c-" + id).classList.toggle("cache", !q);
+    document.getElementById("q-" + id).value = q || "";
+    document.getElementById("s-" + id).textContent = p.ciment && q ? q * REGLES.sacsParTonne + " sacs" : "";
+    var pal = document.getElementById("pal-" + id);
+    if (pal) {
+      var actif = null;
+      [].forEach.call(pal.children, function (b) { b.classList.remove("actif"); if (q && (parMarque[p.marque] >= +b.getAttribute("data-t"))) { actif = b; } });
+      if (actif) { actif.classList.add("actif"); }
+    }
+  });
+  try { localStorage.setItem("vraichan_panier", JSON.stringify(memo)); } catch (e) {}
+}
+
+function ouvrirPanier() { document.getElementById("fond-panier").className = "fond"; document.body.style.overflow = "hidden"; }
+function fermerPanier() { document.getElementById("fond-panier").className = "fond cache"; document.body.style.overflow = ""; }
+document.addEventListener("keydown", function (e) { if (e.key === "Escape") { fermerPanier(); } });
 
 function calcul() {
   var items = choisis(), t = 0;
@@ -358,11 +566,26 @@ function calcul() {
 
 function texteDecharge(c) { return c.decharge ? "Déchargement par VRAICHAN (option, environ 1 000 F/t) : " + f(c.decharge) : "Déchargement : à la charge du client"; }
 
+
+var pageActive = "btp";
+
 function majBouton() {
+  majProduits();
   var c = calcul(), n = c.items.length;
   var b = document.getElementById("commander");
-  document.getElementById("mode").className = c.t ? "" : "cache";
-  document.getElementById("bloc-decharge").style.display = c.t && c.mode !== "camion" ? "flex" : "none";
+  document.getElementById("bloc-mode").classList.toggle("cache", !c.t);
+  document.getElementById("bloc-decharge").classList.toggle("cache", !c.t || c.mode === "camion");
+  document.getElementById("panier").classList.toggle("cache", !n || pageActive === "voyage");
+  if (!n) { fermerPanier(); }
+
+  document.getElementById("lignes-panier").innerHTML = c.items.map(function (i, k) {
+    var s = c.lignes[k], prix = s.indexOf(" = ") > 0 ? s.split(" = ").pop() : "Sur devis", id = Object.keys(quantites).filter(function (x) { return quantites[x] === i; })[0];
+    return '<div class="ligne-p"><div>' + i.produit.nom + '<small>' + s.slice(s.indexOf(" : ") + 3).split(" = ")[0].replace(" (prix sur devis)", "") + '</small></div><div style="text-align:right"><b>' + prix + '</b><br><button class="retirer" onclick="retirer(\'' + id + '\')" aria-label="Retirer ' + i.produit.nom + '">Retirer</button></div></div>';
+  }).join("");
+  document.getElementById("detail-frais").innerHTML =
+    (c.transport ? '<div class="ligne-p"><span>Transport du ciment (' + c.mode + ')</span><b>' + f(c.transport) + '</b></div>' : "") +
+    (c.decharge ? '<div class="ligne-p"><span>Déchargement (environ)</span><b>' + f(c.decharge) + '</b></div>' : "");
+
   var tot = document.getElementById("total"), note = document.getElementById("note");
   tot.className = n && c.total ? "total" : "total cache";
   tot.innerHTML = "<span>Total estimé TTC" + (c.devis ? " (hors articles sur devis)" : "") + "</span><span>" + f(c.total) + "</span>";
@@ -374,22 +597,25 @@ function majBouton() {
   else if (c.t && c.gros) { msg = "Prix grossiste appliqué au ciment (" + c.t + " t)."; }
   note.textContent = msg;
   note.className = msg ? "note" : "note cache";
-  note.style.color = (c.t && !c.ok) ? "#b3261e" : "var(--vert-fonce)";
+  note.style.color = (c.t && !c.ok) ? "var(--rouge)" : "var(--feuille)";
+  document.getElementById("barre-texte").innerHTML = "<b>" + (c.total ? f(c.total) : "Prix sur devis") + "</b>" +
+    (c.t && !c.ok ? "Encore " + (c.manqueDangote || c.min - c.t) + " t pour le minimum" : n + " produit" + (n > 1 ? "s" : "") + (c.transport ? ", transport compris" : "") + (c.devis && c.total ? ", hors devis" : ""));
   b.disabled = n === 0;
-  b.textContent = n === 0 ? "Choisissez vos produits" : (!c.ok ? "Ajouter " + (c.manqueDangote || c.min - c.t) + " t et commander" : "Commander sur WhatsApp (" + n + " produit" + (n > 1 ? "s" : "") + ")");
+  b.textContent = n === 0 ? "Choisissez vos produits" : (!c.ok ? "Ajouter " + (c.manqueDangote || c.min - c.t) + " t et commander" : "Commander");
 }
 
 function voir(cle) {
+  pageActive = cle;
   ["btp", "vivrier", "voyage"].forEach(function (k) {
     document.getElementById("page-" + k).className = k === cle ? "" : "cache";
     document.getElementById("btn-" + k).className = k === cle ? "actif" : "";
+    document.getElementById("btn-" + k).setAttribute("aria-pressed", k === cle);
   });
-  document.getElementById("panier").className = cle === "voyage" ? "panier cache" : "panier";
-  document.body.style.paddingBottom = cle === "voyage" ? "20px" : "230px";
+  majBouton();
   window.scrollTo(0, 0);
 }
 
-function valeur(id) { return document.getElementById(id).value.trim(); }
+function valeur(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
 
 function majRetour() {
   var ar = document.querySelector('input[name="trajet"]:checked').value === "Aller-retour";
@@ -400,42 +626,13 @@ function envoyer(msg) {
   window.location.href = "https://wa.me/2250758866886?text=" + encodeURIComponent(msg);
 }
 
-function devisBillet() {
-  var trajet = document.querySelector('input[name="trajet"]:checked').value;
-  var msg = "Bonjour Sasso Conseil, je souhaite un billet d'avion :\n";
-  msg += "- Trajet : " + trajet + "\n";
-  msg += "- Départ : " + (valeur("v-depart") || "à préciser") + "\n";
-  msg += "- Destination : " + (valeur("v-arrivee") || "à préciser") + "\n";
-  msg += "- Date de départ : " + (valeur("v-aller") || "à préciser") + "\n";
-  if (trajet === "Aller-retour") { msg += "- Date de retour : " + (valeur("v-retour") || "à préciser") + "\n"; }
-  msg += "- " + valeur("v-passagers") + ", classe " + valeur("v-classe");
-  if (valeur("v-nom")) { msg += "\n\nNom : " + valeur("v-nom"); }
-  envoyer(msg);
-}
-
-function demandeService(service) {
-  envoyer("Bonjour Sasso Conseil, je suis intéressé(e) par " + service + ". Pouvez-vous me donner plus d'informations ?");
-}
-
-function commander() {
-  var nom = document.getElementById("nom").value.trim();
-  var lieu = document.getElementById("lieu").value.trim();
-  try { localStorage.setItem("vraichan_nom", nom); localStorage.setItem("vraichan_lieu", lieu); } catch (e) {}
-  var c = calcul();
-  var msg = "Bonjour VRAICHAN, je souhaite commander :\n" + c.lignes.join("\n") + "\n";
-  if (c.t) { msg += c.mode === "camion" ? "Ciment : je viens avec mon camion\n" : "Transport ciment (" + c.mode + ") : " + (c.transport ? f(c.transport) : "sur devis") + "\n" + texteDecharge(c) + "\n"; }
-  if (c.total) { msg += "Total estimé : " + f(c.total) + " TTC" + (c.devis ? " (hors articles sur devis)" : "") + "\n"; }
-  if (nom) { msg += "\nNom / entreprise : " + nom; }
-  if (lieu) { msg += "\nLivraison : " + lieu; }
-  window.location.href = "https://wa.me/2250758866886?text=" + encodeURIComponent(msg);
-}
-
 construire("btp");
 construire("vivrier");
 try {
-  document.getElementById("nom").value = localStorage.getItem("vraichan_nom") || "";
-  document.getElementById("lieu").value = localStorage.getItem("vraichan_lieu") || "";
+  var memo = JSON.parse(localStorage.getItem("vraichan_panier") || "{}");
+  Object.keys(memo).forEach(function (k) { if (quantites[k] && memo[k] > 0) { quantites[k].qte = Math.ceil(memo[k] / quantites[k].produit.pas) * quantites[k].produit.pas; } });
 } catch (e) {}
+voir(["vivrier", "voyage"].indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : "btp");
 </script>
 <script>
 /* Registre des devis : chaque demande est enregistrée dans le Google Forms
@@ -485,10 +682,17 @@ function ouvrirDevis(type, lignes, details, lieu, total) {
   document.getElementById("d-lieu").value = demande.lieu || mem("vraichan_lieu");
   document.getElementById("etape-1").className = "";
   document.getElementById("etape-2").className = "cache";
+  document.getElementById("d-erreur").textContent = "";
   document.getElementById("fond-devis").className = "fond";
+  document.body.style.overflow = "hidden";
 }
 
-function fermerDevis() { document.getElementById("fond-devis").className = "fond cache"; }
+function fermerDevis() {
+  document.getElementById("fond-devis").className = "fond cache";
+  document.body.style.overflow = "";
+  /* Commande déjà enregistrée : on repart d'un panier vide pour éviter un doublon. */
+  if (demande && demande.ref && demande.panier) { viderPanier(); }
+}
 
 function nouvelleRef() {
   var n = new Date(), p = function (x) { return ("0" + x).slice(-2); };
@@ -499,7 +703,7 @@ function nouvelleRef() {
 
 function validerDevis() {
   var nom = valeur("d-nom"), tel = valeur("d-tel"), mail = valeur("d-mail"), lieu = valeur("d-lieu");
-  if (!nom || tel.replace(/\D/g, "").length < 8) { alerteChamp(!nom ? "d-nom" : "d-tel"); return; }
+  if (!nom || tel.replace(/\D/g, "").length < 8) { document.getElementById("d-erreur").textContent = !nom ? "Indiquez votre nom ou celui de votre entreprise." : "Indiquez un numéro WhatsApp complet, par exemple 07 00 00 00 00."; alerteChamp(!nom ? "d-nom" : "d-tel"); return; }
   try { localStorage.setItem("vraichan_nom", nom); localStorage.setItem("vraichan_tel", tel);
     localStorage.setItem("vraichan_mail", mail); if (lieu) { localStorage.setItem("vraichan_lieu", lieu); } } catch (e) {}
   var n = new Date(), p = function (x) { return ("0" + x).slice(-2); };
@@ -514,7 +718,7 @@ function validerDevis() {
   fd.append(CHAMPS.ref, demande.ref); fd.append(CHAMPS.type, demande.type); fd.append(CHAMPS.nom, nom);
   fd.append(CHAMPS.tel, tel); fd.append(CHAMPS.mail, mail); fd.append(CHAMPS.lieu, lieu);
   fd.append(CHAMPS.details, detail + "\n\nPDF : " + demande.lien);
-  try { fetch(REGISTRE, { method: "POST", mode: "no-cors", body: fd }); } catch (e) {}
+  try { fetch(REGISTRE, { method: "POST", mode: "no-cors", body: fd }).catch(function () {}); } catch (e) {}
   enregistrerBase(demande);
   document.getElementById("d-ref").textContent = demande.ref; document.getElementById("d-ref-pay").textContent = demande.ref;
   document.querySelectorAll(".d-ref-x").forEach(function (e) { e.textContent = demande.ref; });
@@ -526,9 +730,10 @@ function validerDevis() {
   document.getElementById("d-copier-ref").onclick = function () { copier(this, demande.ref); };
   document.getElementById("etape-1").className = "cache";
   document.getElementById("etape-2").className = "";
+  document.querySelector("#fond-devis .feuille").scrollTop = 0;
 }
 
-function alerteChamp(id) { var c = document.getElementById(id); c.style.borderColor = "#d93025"; c.focus(); }
+function alerteChamp(id) { var c = document.getElementById(id); c.style.borderColor = "#b3261e"; c.focus(); c.oninput = function () { c.style.borderColor = ""; document.getElementById("d-erreur").textContent = ""; }; }
 
 function envoyerDevisWa() {
   var msg = "Bonjour VRAICHAN, demande de devis " + demande.ref + " :\n" + demande.type;
@@ -550,7 +755,6 @@ function completerCiment(c) {
   var it = ciments[0], id = Object.keys(quantites).filter(function (k) { return quantites[k] === it; })[0];
   var manque = c.manqueDangote || c.min - c.t, pas = it.produit.pas || 1;
   it.qte += Math.ceil(manque / pas) * pas;
-  document.getElementById("q-" + id).textContent = it.qte + " " + it.produit.unite;
   majBouton();
 }
 
@@ -561,7 +765,9 @@ function commander() {
   var d = [];
   if (c.t) { d.push(c.mode === "camion" ? "Ciment : le client vient avec son camion" : "Transport ciment (" + c.mode + ") : " + (c.transport ? f(c.transport) : "sur devis")); if (c.mode !== "camion") { d.push(texteDecharge(c)); } }
   if (c.total) { d.push("Total estimé : " + f(c.total) + " TTC" + (c.devis ? " (hors articles sur devis)" : "")); }
-  ouvrirDevis("Commande matériaux / produits", lignes, d, valeur("lieu"), c.devis ? 0 : c.total);
+  fermerPanier();
+  ouvrirDevis("Commande matériaux / produits", lignes, d, "", c.devis ? 0 : c.total);
+  demande.panier = true;
 }
 
 function devisBillet() {
