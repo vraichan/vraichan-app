@@ -209,7 +209,7 @@
 <script>
 var CATALOGUE = {
   btp: {
-    info: "Prix TTC au 22/12/2026, total calculé tout de suite. Ciment Bélier : prix dégressif dès 20 t et dès 40 t d'une même marque, minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Ciment Dangote : même prix dès 10 t avec votre camion, ou livré à Abidjan dès 20 t. Déchargement à la charge du client, ou en option par nos soins : environ +1 000 F/t. Fer à béton FE 400 : 520 000 F/t dès 5 t, 530 000 F/t en dessous, départ dépôt d'Abobo-Akéikoi, livraison sur devis. Paiement par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), ou par virement bancaire (AFG Bank), à la commande ou à la livraison.",
+    info: "Prix TTC au 22/12/2026, total calculé tout de suite. Ciment Bélier : prix dégressif dès 20 t et dès 40 t d'une même marque, minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Ciment Dangote : à partir de 25 t, avec votre camion ou livré. Déchargement à la charge du client, ou en option par nos soins : environ +1 000 F/t. Fer à béton FE 400 : 520 000 F/t dès 5 t, 530 000 F/t en dessous, départ dépôt d'Abobo-Akéikoi, livraison sur devis. Paiement par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), ou par virement bancaire (AFG Bank), à la commande ou à la livraison.",
     groupes: [
       { titre: "Ciment Bélier", produits: [
         { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, prix: 85000, gros: 83000, camion40: 80000 },
@@ -217,9 +217,9 @@ var CATALOGUE = {
         { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10, ciment: true, prix: 101250, gros: 99000 }
       ]},
       { titre: "Ciment Dangote", produits: [
-        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 75000, gros: 75000, livreAbidjan: 79000 },
-        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux", unite: "t", pas: 10, ciment: true, prix: 81000, gros: 81000, livreAbidjan: 85000 },
-        { nom: "Ciment Dangote CPA 42.5R", detail: "Sac de 50 kg · béton, prise rapide", unite: "t", pas: 10, ciment: true }
+        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits · dès 25 t", unite: "t", pas: 5, ciment: true, prix: 75000, gros: 75000, livreAbidjan: 79000 },
+        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 25 t", unite: "t", pas: 5, ciment: true, prix: 81000, gros: 81000, livreAbidjan: 85000 },
+        { nom: "Ciment Dangote CPA 42.5R", detail: "Sac de 50 kg · béton, prise rapide · dès 25 t", unite: "t", pas: 5, ciment: true }
       ]},
       { titre: "Fer à béton Fer Ivoire", produits: [
         { nom: "Fer HA 6", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10, prix: 1450 },
@@ -295,7 +295,7 @@ function choisis() {
   return Object.keys(quantites).map(function (k) { return quantites[k]; }).filter(function (i) { return i.qte > 0; });
 }
 
-var REGLES = { seuil40: 40, seuilGros: 20, minLivre: 20, minCamion: 10, sacsParTonne: 20 };
+var REGLES = { seuil40: 40, seuilGros: 20, minLivre: 20, minCamion: 10, minDangote: 25, sacsParTonne: 20 };
 var TRANSPORT = { "Abidjan": 4500, "Abengourou": 5400, "Yamoussoukro": 6000, "Bouaké": 8500, "Korhogo": 16000 };
 
 var DECHARGE = 1000;
@@ -330,8 +330,9 @@ function calcul() {
   if (mode !== "camion") { items.forEach(function (i) { var p = i.produit; if (p.ciment) { transport += i.qte * (mode === "Abidjan" && p.marque === "Ciment Dangote" ? 4000 : TRANSPORT[mode]); } }); }
   /* Option déchargement : environ 1 000 F/t, seulement en livraison. Sans l'option, le client décharge. */
   var decharge = t && mode !== "camion" && document.getElementById("decharge").checked ? t * DECHARGE : 0;
+  var qd = parMarque["Ciment Dangote"] || 0, manqueDangote = qd && qd < REGLES.minDangote ? REGLES.minDangote - qd : 0;
   var min = mode === "camion" ? REGLES.minCamion : REGLES.minLivre;
-  return { items: items, t: t, gros: gros, grosMarques: grosMarques, manque: manque, mode: mode, transport: transport, decharge: decharge, total: total + transport + decharge, devis: devis, lignes: lignes, min: min, ok: !t || t >= min };
+  return { items: items, t: t, gros: gros, grosMarques: grosMarques, manque: manque, mode: mode, transport: transport, decharge: decharge, total: total + transport + decharge, devis: devis, lignes: lignes, min: min, ok: !t || (t >= min && !manqueDangote), manqueDangote: manqueDangote };
 }
 
 function texteDecharge(c) { return c.decharge ? "Déchargement par VRAICHAN (option, environ 1 000 F/t) : " + f(c.decharge) : "Déchargement : à la charge du client"; }
@@ -345,14 +346,15 @@ function majBouton() {
   tot.className = n && c.total ? "total" : "total cache";
   tot.innerHTML = "<span>Total estimé TTC" + (c.devis ? " (hors articles sur devis)" : "") + "</span><span>" + f(c.total) + "</span>";
   var msg = "";
-  if (c.t && !c.ok) { msg = "Minimum " + c.min + " t de ciment " + (c.mode === "camion" ? "avec votre camion" : "en livraison") + " : ajoutez " + (c.min - c.t) + " t."; }
+  if (c.manqueDangote) { msg = "Ciment Dangote à partir de " + REGLES.minDangote + " t : ajoutez " + c.manqueDangote + " t."; }
+  else if (c.t && !c.ok) { msg = "Minimum " + c.min + " t de ciment " + (c.mode === "camion" ? "avec votre camion" : "en livraison") + " : ajoutez " + (c.min - c.t) + " t."; }
   else if (c.t && !c.gros) { msg = "Prix grossiste dès 20 t d'une même marque : encore " + c.manque.join(", ") + "." + (c.grosMarques.length ? " Prix grossiste déjà appliqué : " + c.grosMarques.join(", ") + "." : ""); }
   else if (c.t && c.gros) { msg = "Prix grossiste appliqué au ciment (" + c.t + " t)."; }
   note.textContent = msg;
   note.className = msg ? "note" : "note cache";
   note.style.color = (c.t && !c.ok) ? "#b3261e" : "var(--vert-fonce)";
   b.disabled = n === 0;
-  b.textContent = n === 0 ? "Choisissez vos produits" : (!c.ok ? "Ajouter " + (c.min - c.t) + " t et commander" : "Commander sur WhatsApp (" + n + " produit" + (n > 1 ? "s" : "") + ")");
+  b.textContent = n === 0 ? "Choisissez vos produits" : (!c.ok ? "Ajouter " + (c.manqueDangote || c.min - c.t) + " t et commander" : "Commander sur WhatsApp (" + n + " produit" + (n > 1 ? "s" : "") + ")");
 }
 
 function voir(cle) {
@@ -521,10 +523,10 @@ function voirDevisPdf() { window.open(demande.lien, "_blank") || (window.locatio
 
 function completerCiment(c) {
   /* Sous le minimum de ciment : on ajoute ce qui manque au ciment déjà choisi (le plus gros), au lieu de bloquer la commande. */
-  var ciments = c.items.filter(function (i) { return i.produit.ciment; }).sort(function (x, y) { return y.qte - x.qte; });
+  var ciments = c.items.filter(function (i) { return i.produit.ciment && (!c.manqueDangote || i.produit.marque === "Ciment Dangote"); }).sort(function (x, y) { return y.qte - x.qte; });
   if (!ciments.length) { return; }
   var it = ciments[0], id = Object.keys(quantites).filter(function (k) { return quantites[k] === it; })[0];
-  var manque = c.min - c.t, pas = it.produit.pas || 1;
+  var manque = c.manqueDangote || c.min - c.t, pas = it.produit.pas || 1;
   it.qte += Math.ceil(manque / pas) * pas;
   document.getElementById("q-" + id).textContent = it.qte + " " + it.produit.unite;
   majBouton();
