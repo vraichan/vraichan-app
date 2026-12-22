@@ -211,7 +211,7 @@
 <script>
 var CATALOGUE = {
   btp: {
-    info: "Prix TTC au 22/12/2026, total calculé tout de suite. Ciment Bélier : prix dégressif dès 20 t d'une même marque (prix dès 40 t garanti jusqu'au 31/12/2026), minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Ciment Guépard : minimum 10 t avec votre camion ou 20 t en livraison, délai confirmé à la commande. Ciment Dangote : à partir de 25 t, livré ou à charger à l'usine Dangote d'Attinguié avec votre camion. Déchargement à la charge du client, ou en option par nos soins : environ +1 000 F/t. Fer à béton FE 400 : prix du jour sur devis. Granulats SISAG : prix au départ de la carrière d'Attinguié, transport sur devis. Paiement par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), par virement bancaire (AFG Bank) ou par chèque, à la commande. Livraison après réception de l'argent sur notre compte.",
+    info: "Prix TTC au 22/12/2026, total calculé tout de suite. Ciment Bélier : prix dégressif dès 20 t d'une même marque (prix dès 40 t garanti jusqu'au 31/12/2026), minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Ciment Guépard : minimum 10 t avec votre camion ou 20 t en livraison, délai confirmé à la commande. Ciment Dangote : à partir de 20 t, livré ou à charger à l'usine Dangote d'Attinguié avec votre camion. Déchargement à la charge du client, ou en option par nos soins : environ +1 000 F/t. Fer à béton FE 400 : prix du jour sur devis. Granulats SISAG : prix au départ de la carrière d'Attinguié, transport sur devis. Paiement par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), par virement bancaire (AFG Bank) ou par chèque, à la commande. Livraison après réception de l'argent sur notre compte.",
     groupes: [
       { titre: "Ciment Bélier", produits: [
         { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, prix: 85000, gros: 83000, camion40: 80000 },
@@ -219,9 +219,9 @@ var CATALOGUE = {
         { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10, ciment: true, prix: 101250, gros: 99000 }
       ]},
       { titre: "Ciment Dangote", produits: [
-        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits · dès 25 t", unite: "t", pas: 5, ciment: true, prix: 75000, gros: 75000, livreAbidjan: 79000 },
-        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 25 t", unite: "t", pas: 5, ciment: true, prix: 81000, gros: 81000, livreAbidjan: 85000 },
-        { nom: "Ciment Dangote CPA 42.5R", detail: "Sac de 50 kg · béton, prise rapide · dès 25 t", unite: "t", pas: 5, ciment: true }
+        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits · dès 20 t", unite: "t", pas: 5, ciment: true, prix: 75000, gros: 75000, livreAbidjan: 79000 },
+        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 20 t", unite: "t", pas: 5, ciment: true, prix: 81000, gros: 81000, livreAbidjan: 85000 },
+        { nom: "Ciment Dangote CPA 42.5R", detail: "Sac de 50 kg · béton, prise rapide · dès 20 t", unite: "t", pas: 5, ciment: true }
       ]},
       { titre: "Ciment Guépard", produits: [
         { nom: "Ciment Guépard Costo 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 76000, gros: 76000 },
@@ -313,7 +313,7 @@ function choisis() {
   return Object.keys(quantites).map(function (k) { return quantites[k]; }).filter(function (i) { return i.qte > 0; });
 }
 
-var REGLES = { seuil40: 40, seuilGros: 20, minLivre: 20, minCamion: 10, minDangote: 25, sacsParTonne: 20 };
+var REGLES = { seuil40: 40, seuilGros: 20, minLivre: 20, minCamion: 10, minDangote: 20, sacsParTonne: 20 };
 var TRANSPORT = { "Abidjan": 4500, "Abengourou": 5400, "Yamoussoukro": 6000, "Bouaké": 8500, "Korhogo": 16000 };
 
 var DECHARGE = 1000;
