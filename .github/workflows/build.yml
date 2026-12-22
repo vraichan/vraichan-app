@@ -23,11 +23,24 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      # SIGNATURE_APK = "motdepasse:cle_en_base64". Sans ce secret, l'APK garde une signature provisoire.
       - name: Construire l'APK
-        run: gradle assembleDebug --no-daemon
+        env:
+          SIGNATURE_APK: ${{ secrets.SIGNATURE_APK }}
+        run: |
+          if [ -n "$SIGNATURE_APK" ]; then
+            export CLE_MDP="${SIGNATURE_APK%%:*}"
+            echo "::add-mask::$CLE_MDP"
+            export CLE_FICHIER="$RUNNER_TEMP/cle.p12"
+            printf '%s' "${SIGNATURE_APK#*:}" | base64 -d > "$CLE_FICHIER"
+            echo "Signature permanente VRAICHAN"
+          else
+            echo "::warning::Secret SIGNATURE_APK absent : signature provisoire"
+          fi
+          gradle assembleRelease --no-daemon
 
       - name: Renommer l'APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk VRAICHAN.apk
+        run: cp app/build/outputs/apk/release/app-release.apk VRAICHAN.apk
 
       - uses: actions/upload-artifact@v4
         with:
