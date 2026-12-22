@@ -209,7 +209,7 @@
 <script>
 var CATALOGUE = {
   btp: {
-    info: "Prix TTC au 22/12/2026, total calculé tout de suite. Ciment Bélier : prix dégressif dès 20 t et dès 40 t d'une même marque, minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Ciment Dangote : à partir de 25 t, livré ou à charger à l'usine Dangote d'Attinguié avec votre camion. Déchargement à la charge du client, ou en option par nos soins : environ +1 000 F/t. Fer à béton FE 400 : 520 000 F/t dès 5 t, 530 000 F/t en dessous, départ dépôt d'Abobo-Akéikoi, livraison sur devis. Paiement par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), par virement bancaire (AFG Bank) ou par chèque, à la commande. Livraison après réception de l'argent sur notre compte.",
+    info: "Prix TTC au 22/12/2026, total calculé tout de suite. Ciment Bélier : prix dégressif dès 20 t d'une même marque (prix dès 40 t garanti jusqu'au 31/12/2026), minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Ciment Dangote : à partir de 25 t, livré ou à charger à l'usine Dangote d'Attinguié avec votre camion. Déchargement à la charge du client, ou en option par nos soins : environ +1 000 F/t. Fer à béton FE 400 : prix du jour sur devis. Paiement par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), par virement bancaire (AFG Bank) ou par chèque, à la commande. Livraison après réception de l'argent sur notre compte.",
     groupes: [
       { titre: "Ciment Bélier", produits: [
         { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, prix: 85000, gros: 83000, camion40: 80000 },
@@ -231,10 +231,10 @@ var CATALOGUE = {
         { nom: "Ciment Diamond CPJ 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · sur commande", unite: "t", pas: 10, ciment: true }
       ]},
       { titre: "Fer à béton Fer Ivoire", produits: [
-        { nom: "Fer HA 6", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10, prix: 1450 },
-        { nom: "Fer HA 8", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10, prix: 2550 },
-        { nom: "Fer HA 10", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10, prix: 3950 },
-        { nom: "Fer HA 12", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10, prix: 5700 },
+        { nom: "Fer HA 6", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10 },
+        { nom: "Fer HA 8", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10 },
+        { nom: "Fer HA 10", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10 },
+        { nom: "Fer HA 12", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10 },
         { nom: "Fer HA 14", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10 }
       ]},
       { titre: "Granulats SISAG", produits: [
@@ -318,10 +318,13 @@ var DECHARGE = 1000;
 
 function f(n) { return Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " F"; }
 
+/* Prix Bélier « dès 40 t » garanti jusqu'au 31/12/2026 : ignoré automatiquement ensuite. */
+function prix40(p) { return p.camion40 && Date.now() < Date.UTC(2027, 0, 1) ? p.camion40 : 0; }
+
 function prixTexte(p) {
   if (p.ciment && !p.prix) { return "Prix sur devis"; }
   if (p.livreAbidjan) { return f(p.prix) + "/t à charger à l'usine d'Attinguié · " + f(p.livreAbidjan) + "/t livré à Abidjan"; }
-  if (p.ciment) { return f(p.prix) + "/t" + (p.gros < p.prix ? " · dès 20 t : " + f(p.gros) + "/t" : "") + (p.camion40 ? " · dès 40 t : " + f(p.camion40) + "/t" : "") + " · " + f(p.prix / REGLES.sacsParTonne) + " le sac"; }
+  if (p.ciment) { return f(p.prix) + "/t" + (p.gros < p.prix ? " · dès 20 t : " + f(p.gros) + "/t" : "") + (prix40(p) ? " · dès 40 t : " + f(prix40(p)) + "/t" : "") + " · " + f(p.prix / REGLES.sacsParTonne) + " le sac"; }
   if (p.prix) { return f(p.prix) + " / " + p.unite.replace(/s$/, ""); }
   return "Prix sur devis";
 }
@@ -336,7 +339,7 @@ function calcul() {
   var gros = marques.length > 0 && grosMarques.length === marques.length, total = 0, devis = false, lignes = [];
   var manque = marques.filter(function (m) { return parMarque[m] < REGLES.seuilGros; }).map(function (m) { return (REGLES.seuilGros - parMarque[m]) + " t de " + m; });
   items.forEach(function (i) {
-    var p = i.produit, pu = p.ciment ? ((p.camion40 && parMarque[p.marque] >= REGLES.seuil40 ? p.camion40 : parMarque[p.marque] >= REGLES.seuilGros ? p.gros : p.prix) || 0) : (p.prix || 0);
+    var p = i.produit, pu = p.ciment ? ((prix40(p) && parMarque[p.marque] >= REGLES.seuil40 ? prix40(p) : parMarque[p.marque] >= REGLES.seuilGros ? p.gros : p.prix) || 0) : (p.prix || 0);
     if (!pu) { devis = true; }
     total += pu * i.qte;
     lignes.push("- " + p.nom + " : " + i.qte + " " + (i.qte > 1 ? p.unite : p.unite.replace(/s$/, "")) + (p.ciment ? " (" + i.qte * REGLES.sacsParTonne + " sacs)" : "") + (pu ? " x " + f(pu) + " = " + f(pu * i.qte) : " (prix sur devis)"));
