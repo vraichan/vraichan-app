@@ -200,6 +200,7 @@
     <option value="Korhogo">Ciment livré à Korhogo (+16 000 F/t)</option>
     <option value="camion">Je viens avec mon camion (sans transport)</option>
   </select>
+  <label id="bloc-decharge" style="display:none;align-items:center;gap:8px;font-size:14px;margin:6px 0"><input type="checkbox" id="decharge" onchange="majBouton()" style="width:auto;margin:0"> Option : déchargement par VRAICHAN (environ +1 000 F/t)</label>
   <div id="total" class="total cache"></div>
   <div id="note" class="note cache"></div>
   <button id="commander" class="commander" onclick="commander()" disabled>Choisissez vos produits</button>
@@ -208,7 +209,7 @@
 <script>
 var CATALOGUE = {
   btp: {
-    info: "Prix TTC au 22/12/2026, total calculé tout de suite. Ciment Bélier : prix dégressif dès 20 t et dès 40 t d'une même marque, minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Ciment Dangote : même prix dès 10 t avec votre camion, ou livré à Abidjan dès 20 t. Fer à béton FE 400 : 520 000 F/t dès 5 t, 530 000 F/t en dessous, départ dépôt d'Abobo-Akéikoi, livraison sur devis. Paiement par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), ou par virement bancaire (AFG Bank), à la commande ou à la livraison.",
+    info: "Prix TTC au 22/12/2026, total calculé tout de suite. Ciment Bélier : prix dégressif dès 20 t et dès 40 t d'une même marque, minimum 20 t en livraison ou 10 t si vous venez avec votre camion. Transport selon la ville. Ciment Dangote : même prix dès 10 t avec votre camion, ou livré à Abidjan dès 20 t. Déchargement à la charge du client, ou en option par nos soins : environ +1 000 F/t. Fer à béton FE 400 : 520 000 F/t dès 5 t, 530 000 F/t en dessous, départ dépôt d'Abobo-Akéikoi, livraison sur devis. Paiement par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), ou par virement bancaire (AFG Bank), à la commande ou à la livraison.",
     groupes: [
       { titre: "Ciment Bélier", produits: [
         { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, prix: 85000, gros: 83000, camion40: 80000 },
@@ -297,6 +298,8 @@ function choisis() {
 var REGLES = { seuil40: 40, seuilGros: 20, minLivre: 20, minCamion: 10, sacsParTonne: 20 };
 var TRANSPORT = { "Abidjan": 4500, "Abengourou": 5400, "Yamoussoukro": 6000, "Bouaké": 8500, "Korhogo": 16000 };
 
+var DECHARGE = 1000;
+
 function f(n) { return Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " F"; }
 
 function prixTexte(p) {
@@ -325,14 +328,19 @@ function calcul() {
   var transport = 0;
   /* Dangote : prix enlèvement + 4 000 F/t = prix livré à Abidjan (85 000 / 79 000 F/t). */
   if (mode !== "camion") { items.forEach(function (i) { var p = i.produit; if (p.ciment) { transport += i.qte * (mode === "Abidjan" && p.marque === "Ciment Dangote" ? 4000 : TRANSPORT[mode]); } }); }
+  /* Option déchargement : environ 1 000 F/t, seulement en livraison. Sans l'option, le client décharge. */
+  var decharge = t && mode !== "camion" && document.getElementById("decharge").checked ? t * DECHARGE : 0;
   var min = mode === "camion" ? REGLES.minCamion : REGLES.minLivre;
-  return { items: items, t: t, gros: gros, grosMarques: grosMarques, manque: manque, mode: mode, transport: transport, total: total + transport, devis: devis, lignes: lignes, min: min, ok: !t || t >= min };
+  return { items: items, t: t, gros: gros, grosMarques: grosMarques, manque: manque, mode: mode, transport: transport, decharge: decharge, total: total + transport + decharge, devis: devis, lignes: lignes, min: min, ok: !t || t >= min };
 }
+
+function texteDecharge(c) { return c.decharge ? "Déchargement par VRAICHAN (option, environ 1 000 F/t) : " + f(c.decharge) : "Déchargement : à la charge du client"; }
 
 function majBouton() {
   var c = calcul(), n = c.items.length;
   var b = document.getElementById("commander");
   document.getElementById("mode").className = c.t ? "" : "cache";
+  document.getElementById("bloc-decharge").style.display = c.t && c.mode !== "camion" ? "flex" : "none";
   var tot = document.getElementById("total"), note = document.getElementById("note");
   tot.className = n && c.total ? "total" : "total cache";
   tot.innerHTML = "<span>Total estimé TTC" + (c.devis ? " (hors articles sur devis)" : "") + "</span><span>" + f(c.total) + "</span>";
@@ -391,7 +399,7 @@ function commander() {
   try { localStorage.setItem("vraichan_nom", nom); localStorage.setItem("vraichan_lieu", lieu); } catch (e) {}
   var c = calcul();
   var msg = "Bonjour VRAICHAN, je souhaite commander :\n" + c.lignes.join("\n") + "\n";
-  if (c.t) { msg += c.mode === "camion" ? "Ciment : je viens avec mon camion\n" : "Transport ciment (" + c.mode + ") : " + f(c.transport) + "\n"; }
+  if (c.t) { msg += c.mode === "camion" ? "Ciment : je viens avec mon camion\n" : "Transport ciment (" + c.mode + ") : " + f(c.transport) + "\n" + texteDecharge(c) + "\n"; }
   if (c.total) { msg += "Total estimé : " + f(c.total) + " TTC" + (c.devis ? " (hors articles sur devis)" : "") + "\n"; }
   if (nom) { msg += "\nNom / entreprise : " + nom; }
   if (lieu) { msg += "\nLivraison : " + lieu; }
@@ -527,7 +535,7 @@ function commander() {
   if (!c.ok) { completerCiment(c); c = calcul(); if (!c.ok) { return; } }
   var lignes = c.lignes.map(function (s) { s = s.replace(/^- /, ""); var k = s.indexOf(" : "); return [s.slice(0, k), s.slice(k + 3)]; });
   var d = [];
-  if (c.t) { d.push(c.mode === "camion" ? "Ciment : le client vient avec son camion" : "Transport ciment (" + c.mode + ") : " + f(c.transport)); }
+  if (c.t) { d.push(c.mode === "camion" ? "Ciment : le client vient avec son camion" : "Transport ciment (" + c.mode + ") : " + f(c.transport)); if (c.mode !== "camion") { d.push(texteDecharge(c)); } }
   if (c.total) { d.push("Total estimé : " + f(c.total) + " TTC" + (c.devis ? " (hors articles sur devis)" : "")); }
   ouvrirDevis("Commande matériaux / produits", lignes, d, valeur("lieu"), c.devis ? 0 : c.total);
 }
