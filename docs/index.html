@@ -221,12 +221,28 @@ var CATALOGUE = {
         { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 25 t", unite: "t", pas: 5, ciment: true, prix: 81000, gros: 81000, livreAbidjan: 85000 },
         { nom: "Ciment Dangote CPA 42.5R", detail: "Sac de 50 kg · béton, prise rapide · dès 25 t", unite: "t", pas: 5, ciment: true }
       ]},
+      { titre: "Ciment Guépard", produits: [
+        { nom: "Ciment Guépard Costo 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits · sur commande", unite: "t", pas: 10, ciment: true },
+        { nom: "Ciment Guépard Enduro 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · sur commande", unite: "t", pas: 10, ciment: true },
+        { nom: "Ciment Guépard Turbo 42.5R", detail: "Sac de 50 kg · béton, prise rapide · sur commande", unite: "t", pas: 10, ciment: true },
+        { nom: "Ciment Guépard Perfecto 52.5N", detail: "Sac de 50 kg · hautes performances · sur commande", unite: "t", pas: 10, ciment: true }
+      ]},
+      { titre: "Ciment Diamond", produits: [
+        { nom: "Ciment Diamond CPJ 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · sur commande", unite: "t", pas: 10, ciment: true }
+      ]},
       { titre: "Fer à béton Fer Ivoire", produits: [
         { nom: "Fer HA 6", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10, prix: 1450 },
         { nom: "Fer HA 8", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10, prix: 2550 },
         { nom: "Fer HA 10", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10, prix: 3950 },
         { nom: "Fer HA 12", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10, prix: 5700 },
         { nom: "Fer HA 14", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10 }
+      ]},
+      { titre: "Granulats SISAG", produits: [
+        { nom: "Gravier 5/15", detail: "Carrière d'Attinguié · sur commande", unite: "t", pas: 10 },
+        { nom: "Gravier 15/25", detail: "Carrière d'Attinguié · sur commande", unite: "t", pas: 10 },
+        { nom: "Sable de carrière 0/4 et 0/6", detail: "Carrière d'Attinguié · sur commande", unite: "t", pas: 10 },
+        { nom: "Grave GNT 0/31,5", detail: "Carrière d'Attinguié · sur commande", unite: "t", pas: 10 },
+        { nom: "Moellons", detail: "Carrière d'Attinguié · sur commande", unite: "t", pas: 10 }
       ]},
       { titre: "Peinture Logis", produits: [
         { nom: "LogiEco blanc 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 13000 },
@@ -327,7 +343,7 @@ function calcul() {
   });
   var transport = 0;
   /* Dangote : prix enlèvement + 4 000 F/t = prix livré à Abidjan (85 000 / 79 000 F/t). */
-  if (mode !== "camion") { items.forEach(function (i) { var p = i.produit; if (p.ciment) { transport += i.qte * (mode === "Abidjan" && p.marque === "Ciment Dangote" ? 4000 : TRANSPORT[mode]); } }); }
+  if (mode !== "camion") { items.forEach(function (i) { var p = i.produit; if (p.ciment && p.prix) { transport += i.qte * (mode === "Abidjan" && p.marque === "Ciment Dangote" ? 4000 : TRANSPORT[mode]); } }); }
   /* Option déchargement : environ 1 000 F/t, seulement en livraison. Sans l'option, le client décharge. */
   var decharge = t && mode !== "camion" && document.getElementById("decharge").checked ? t * DECHARGE : 0;
   var qd = parMarque["Ciment Dangote"] || 0, manqueDangote = qd && qd < REGLES.minDangote ? REGLES.minDangote - qd : 0;
@@ -348,6 +364,7 @@ function majBouton() {
   var msg = "";
   if (c.manqueDangote) { msg = "Ciment Dangote à partir de " + REGLES.minDangote + " t : ajoutez " + c.manqueDangote + " t."; }
   else if (c.t && !c.ok) { msg = "Minimum " + c.min + " t de ciment " + (c.mode === "camion" ? "avec votre camion" : "en livraison") + " : ajoutez " + (c.min - c.t) + " t."; }
+  else if (c.t && !c.items.some(function (i) { return i.produit.ciment && i.produit.prix; })) { msg = "Prix confirmé par VRAICHAN sur WhatsApp."; }
   else if (c.t && !c.gros) { msg = "Prix grossiste dès 20 t d'une même marque : encore " + c.manque.join(", ") + "." + (c.grosMarques.length ? " Prix grossiste déjà appliqué : " + c.grosMarques.join(", ") + "." : ""); }
   else if (c.t && c.gros) { msg = "Prix grossiste appliqué au ciment (" + c.t + " t)."; }
   note.textContent = msg;
@@ -401,7 +418,7 @@ function commander() {
   try { localStorage.setItem("vraichan_nom", nom); localStorage.setItem("vraichan_lieu", lieu); } catch (e) {}
   var c = calcul();
   var msg = "Bonjour VRAICHAN, je souhaite commander :\n" + c.lignes.join("\n") + "\n";
-  if (c.t) { msg += c.mode === "camion" ? "Ciment : je viens avec mon camion\n" : "Transport ciment (" + c.mode + ") : " + f(c.transport) + "\n" + texteDecharge(c) + "\n"; }
+  if (c.t) { msg += c.mode === "camion" ? "Ciment : je viens avec mon camion\n" : "Transport ciment (" + c.mode + ") : " + (c.transport ? f(c.transport) : "sur devis") + "\n" + texteDecharge(c) + "\n"; }
   if (c.total) { msg += "Total estimé : " + f(c.total) + " TTC" + (c.devis ? " (hors articles sur devis)" : "") + "\n"; }
   if (nom) { msg += "\nNom / entreprise : " + nom; }
   if (lieu) { msg += "\nLivraison : " + lieu; }
@@ -537,7 +554,7 @@ function commander() {
   if (!c.ok) { completerCiment(c); c = calcul(); if (!c.ok) { return; } }
   var lignes = c.lignes.map(function (s) { s = s.replace(/^- /, ""); var k = s.indexOf(" : "); return [s.slice(0, k), s.slice(k + 3)]; });
   var d = [];
-  if (c.t) { d.push(c.mode === "camion" ? "Ciment : le client vient avec son camion" : "Transport ciment (" + c.mode + ") : " + f(c.transport)); if (c.mode !== "camion") { d.push(texteDecharge(c)); } }
+  if (c.t) { d.push(c.mode === "camion" ? "Ciment : le client vient avec son camion" : "Transport ciment (" + c.mode + ") : " + (c.transport ? f(c.transport) : "sur devis")); if (c.mode !== "camion") { d.push(texteDecharge(c)); } }
   if (c.total) { d.push("Total estimé : " + f(c.total) + " TTC" + (c.devis ? " (hors articles sur devis)" : "")); }
   ouvrirDevis("Commande matériaux / produits", lignes, d, valeur("lieu"), c.devis ? 0 : c.total);
 }
