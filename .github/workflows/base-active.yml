@@ -1,0 +1,28 @@
+name: Garder la base VRAICHAN active
+
+# Lecture d'un seul produit chaque matin, pour que Supabase ne mette pas la base en pause faute d'activité.
+# Lecture seule : aucune commande, aucun prix ni aucun client n'est touché.
+on:
+  schedule:
+    - cron: '17 6 * * *' # 6 h 17 à Abidjan (UTC+0)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  lire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # Clé publique, déjà présente dans l'appli.
+      URL: https://kcudisouwysvjtuqhlvq.supabase.co/rest/v1/produits?select=id&limit=1
+      CLE: sb_publishable_VwjiChOrS1XuZmRjbB8-uw_2pnTVVNl
+    steps:
+      - name: Lire un produit
+        run: |
+          reponse="$(curl -sS --fail-with-body --max-time 30 --retry 4 --retry-delay 20 --retry-all-errors -H "apikey: $CLE" "$URL")" || {
+            echo "::error::La base ne répond pas. Vérifiez sur supabase.com qu'elle n'est pas en pause."; exit 1; }
+          case "$reponse" in
+            '[{"id":'*) echo "Base active : $reponse" ;;
+            *) echo "::error::Réponse inattendue de la base : $reponse"; exit 1 ;;
+          esac
