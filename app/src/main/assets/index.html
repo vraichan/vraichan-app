@@ -11,6 +11,7 @@
 <meta property="og:image" content="https://vraichan.com/logo-og.png">
 <meta property="og:url" content="https://vraichan.github.io/vraichan-app/">
 <meta name="apple-mobile-web-app-title" content="VRAICHAN">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="img/icone.png">
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAYFBMVEUAAABMdDZLcjVKcTRLcjVLcjRLcjVNdDVLcjVVVVU/fz8A/wBIajBWgjx/fwBIbjRJbjMAfwB/f39VqlU0WiwzZjM/Pz8/Xx9KbjMAAAAAAAAAAAAAAAAAAAAAAAAAAACd2UCgAAAAIHRSTlMA+5JOznCwFDEDBAER/wIzTAICAwsFBAhjAAAAAAAAAD+kH48AAAFbSURBVHjalVPJdsMwCGTVZnlNuvz/lxYSR1Zc91AO5j0NGoYxAuhigBjt83dMqwTYrrGhZCjAiAw3yOW66AMCYoB4AW2QNAHcBVEm+GKdT52yk8sMXgCLfRNMJ45ip5gUURf0qmn1aycKlIQY0StN6WneDez2yEQ6+iQZagXu5eYNqpISMWm1QQryMqbeQ0icUgkhWrabjIzUt2AX2SJEEQkzv64PJeBbBFMr1CiyO6jaYOtBnrXxG8bLgX/vLA2PgsQNp/mZOqMMPPgx7nJ5agXW8JhhMaeEHhTtp/cjSGRXzDjqdUEKqEZHHGKFrkVTmJ55JLAp1kPkWaHEgIfNseHuliuUSr2Go0f0bSINdzuJrQOsLwq1fUDX74N0C5VfKp4KyFPIvxdu91ur43V427gbJHl4YA7POPp/PL3ADJ/qHsisbsbVs3w4SjVqqu8Lfzy8TPuKlQn+ET/W0wm3icLVHQAAAABJRU5ErkJggg==">
 <style>
@@ -214,7 +215,7 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
 
 <footer><div class="large">
   <a id="dl-apk" class="appli" href="https://github.com/vraichan/vraichan-app/releases/latest/download/VRAICHAN.apk">Télécharger l'appli Android</a>
-  <script>if (location.protocol.indexOf("http") !== 0) { document.getElementById("dl-apk").style.display = "none"; }</script>
+  <script>var DANS_APPLI = location.protocol.indexOf("http") !== 0 || navigator.userAgent.indexOf("VRAICHAN-Appli") >= 0; if (DANS_APPLI) { document.getElementById("dl-apk").style.display = "none"; }</script>
   <p><b>VRAICHAN SARL</b>, Cocody, Abidjan</p>
   <p>WhatsApp <a href="https://wa.me/2250758866886">07 58 86 68 86</a></p>
   <p>Fixe <a href="tel:+2252722498231">27 22 49 82 31</a></p>
@@ -449,7 +450,7 @@ function prixCourt(p, id) {
 function construire(cle) {
   var c = CATALOGUE[cle], rayons = [];
   var html = '<div class="large"><div class="intro"><h1>' + c.titre + '</h1><p>' + c.intro + '</p>' +
-    (cle === "btp" ? '<p class="liens"><a href="https://vraichan.com/compte.html">Ouvrir un compte pro</a>' + (location.protocol.indexOf("http") === 0 ? '<a href="https://github.com/vraichan/vraichan-app/releases/latest/download/VRAICHAN.apk">Télécharger l\'appli Android</a>' : "") + '</p>' : "");
+    (cle === "btp" ? '<p class="liens"><a href="https://vraichan.com/compte.html">Ouvrir un compte pro</a>' + (!DANS_APPLI ? '<a href="https://github.com/vraichan/vraichan-app/releases/latest/download/VRAICHAN.apk">Télécharger l\'appli Android</a>' : "") + '</p>' : "");
   if (cle === "btp") {
     c.groupes.forEach(function (g) { var r = g.titre.split(" ")[0]; if (rayons.indexOf(r) < 0) { rayons.push(r); } });
     html += '<input class="recherche" type="search" placeholder="Rechercher : 42.5, fer 10, gravier…" aria-label="Rechercher un produit" oninput="chercher(this.value)">' +
@@ -652,7 +653,7 @@ function enregistrerBase(d) {
       method: "POST",
       headers: { "Content-Type": "application/json", "apikey": SUPABASE_CLE, "Authorization": "Bearer " + SUPABASE_CLE },
       body: JSON.stringify({ p_ref: d.ref, p_type: d.type, p_nom: d.nom, p_tel: d.tel, p_mail: d.mail, p_lieu: d.lieu,
-        p_lignes: d.lignes, p_details: d.details, p_lien: d.lien, p_canal: location.protocol.indexOf("http") === 0 ? "site" : "appli" })
+        p_lignes: d.lignes, p_details: d.details, p_lien: d.lien, p_canal: DANS_APPLI ? "appli" : "site" })
     }).catch(function () {});
   } catch (e) {}
 }
