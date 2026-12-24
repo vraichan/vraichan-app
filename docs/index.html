@@ -69,6 +69,7 @@ section.groupe h2,.voyage h2{font-size:22px;line-height:1.2;letter-spacing:-.01e
 @media(min-width:760px){.liste{grid-template-columns:1fr 1fr}}
 .produit{background:#fff;border-radius:8px;padding:12px;display:grid;grid-template-columns:68px 1fr;gap:0 12px;border:1.5px solid transparent;align-content:start}
 .produit.choisi{border-color:var(--feuille)}
+.bandeau{margin:0 0 10px}.bandeau img{width:100%;height:170px;object-fit:cover;border-radius:8px;display:block}.bandeau figcaption{font-size:13px;margin-top:4px;opacity:.8}
 .vignette{width:68px;height:76px;display:flex;align-items:center;justify-content:center}
 .vignette img,.vignette svg{max-width:100%;max-height:100%;width:auto;height:76px;object-fit:contain}
 .nom{font-weight:680;line-height:1.25}
@@ -320,7 +321,7 @@ var CATALOGUE = {
       "Déchargement en option, en supplément (environ +1 000 F/t). Prix à confirmer à la commande.",
       "Fer à béton FE 400 : prix du jour sur devis.",
       "Granulats SISAG : prix au départ de la carrière d'Attinguié, transport sur devis.",
-      "Photos du gravier : photos d'illustration, recadrées. Gravier 15/25 : Billbeee, <a href=\"https://commons.wikimedia.org/wiki/File:20mm-aggregate.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by/3.0/deed.fr\">CC BY 3.0</a>.",
+      "Photos des granulats, du fer, des couleurs et du vivrier : photos d'illustration, recadrées. Gravier 15/25 : Billbeee, <a href=\"https://commons.wikimedia.org/wiki/File:20mm-aggregate.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by/3.0/deed.fr\">CC BY 3.0</a>. Granit concassé : Vallydate, <a href=\"https://commons.wikimedia.org/wiki/File:Quarry_activity.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.fr\">CC BY-SA 4.0</a>. Grave : Johnnybam, <a href=\"https://commons.wikimedia.org/wiki/File:Crushed_Granite_Stones_for_Construction.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.fr\">CC BY-SA 4.0</a>.",
       "Paiement à la commande par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), virement bancaire (AFG Bank) ou chèque. Livraison après réception de l'argent sur notre compte.",
       "Changement de prix ou litige : écrivez-nous à contact@vraichan.com ou sur WhatsApp avec la référence de votre commande. Nous examinons chaque cas avec vous."
     ]; },
@@ -351,7 +352,7 @@ var CATALOGUE = {
         { nom: "Fer HA 12", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10 },
         { nom: "Fer HA 14", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10 }
       ]},
-      { titre: "Granulats SISAG", produits: [
+      { titre: "Granulats SISAG", photo: "granit-concasse.jpg", legende: "Photo d'illustration : granit concassé. Ce n'est pas la carrière de SISAG.", produits: [
         { nom: "Gravier 5/15 (départ carrière)", detail: "SISAG Attinguié · sur commande, transport en plus", unite: "t", pas: 10, prix: 14000 },
         { nom: "Gravier 15/25 (départ carrière)", detail: "SISAG Attinguié · sur commande, transport en plus", unite: "t", pas: 10, prix: 13200 },
         { nom: "Sable de carrière 0/4 et 0/6 (départ carrière)", detail: "SISAG Attinguié · sur commande, transport en plus", unite: "t", pas: 10, prix: 9000 },
@@ -412,6 +413,10 @@ function f(n) { return Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u0
 /* ---------- Affichage du catalogue ---------- */
 var IMAGES = {
   "Gravier 5/15 (départ carrière)": "gravier-5-15.jpg", "Gravier 15/25 (départ carrière)": "gravier-15-25.jpg",
+  "Grave GNT 0/31,5 (départ carrière)": "grave-gnt.jpg", "Moellons": "moellons.jpg",
+  "Fer HA 6": "fer-barres.jpg", "Fer HA 8": "fer-barres.jpg", "Fer HA 10": "fer-barres.jpg", "Fer HA 12": "fer-barres.jpg", "Fer HA 14": "fer-barres.jpg",
+  "Peinture Seigneurie": "peinture-couleurs.jpg", "Autres peintures Logis": "peinture-couleurs.jpg",
+  "Tomate": "tomate.jpg", "Oignon": "oignon.jpg", "Pomme de terre": "pomme-de-terre.jpg", "Poivron": "poivron.jpg", "Igname": "igname.jpg", "Banane plantain": "banane-plantain.jpg",
   "Ciment Extra CEM II 42.5": "belier-extra.png", "Ciment SuperBric CEM I 52.5": "belier-superbric.png",
   "Ciment Dangote CEM II 42.5N": "dangote-3x-425n.png", "Ciment Dangote CPA 42.5R": "dangote-3x-425r.png",
   "LogiEco blanc 30 kg": "logis-eco.png", "LogiEnduit blanc 30 kg": "logis-enduit.png", "LogiMat blanc 30 kg": "logis-mat.png",
@@ -475,7 +480,7 @@ function construire(cle) {
   }
   html += '</div>';
   c.groupes.forEach(function (g) {
-    html += '<section class="groupe" data-rayon="' + g.titre.split(" ")[0] + '"><h2>' + g.titre + '</h2><div class="liste">';
+    html += '<section class="groupe" data-rayon="' + g.titre.split(" ")[0] + '"><h2>' + g.titre + '</h2>' + (g.photo ? '<figure class="bandeau"><img src="img/' + g.photo + '" alt="" loading="lazy"><figcaption>' + g.legende + '</figcaption></figure>' : '') + '<div class="liste">';
     g.produits.forEach(function (p) {
       var id = (cle + "-" + p.nom).replace(/[^a-zA-Z0-9]/g, "_");
       p.marque = g.titre;
