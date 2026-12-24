@@ -245,7 +245,7 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
     <option value="Korhogo">Korhogo (+16 000 F/t)</option>
     <option value="camion">Je viens avec mon camion (sans transport)</option>
     </select></label>
-    <label id="bloc-decharge" class="decharge"><input type="checkbox" id="decharge" onchange="majBouton()"> Déchargement par VRAICHAN, en option (environ +1 000 F/t)</label>
+    <label id="bloc-decharge" class="decharge"><input type="checkbox" id="decharge" onchange="majBouton()"> Déchargement par VRAICHAN, en option (environ +1 000 F/t, à confirmer)</label>
     <div id="detail-frais"></div>
     <div id="total" class="total cache"></div>
     <div id="note" class="note cache" aria-live="polite"></div>
@@ -284,6 +284,7 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
         <div class="petit"><b>Virement bancaire</b> : VRAICHAN SARL · AFG Bank, agence Biétry<br>
           RIB : <b>CI260 01001 801888460001 77</b> <button class="copier" onclick="copier(this,'CI260 01001 801888460001 77')">Copier</button><br>
           IBAN : <b>CI93CI2600100180188846000177</b> <button class="copier" onclick="copier(this,'CI93CI2600100180188846000177')">Copier</button> · BIC : <b>AFGICIAB</b></div>
+        <div class="petit"><b>Chèque</b> : à l'ordre de VRAICHAN SARL, avec la référence ci-dessous au dos</div>
         <div class="petit">Motif du paiement : <b id="d-ref-pay"></b> <button class="copier" id="d-copier-ref">Copier</button></div>
         <button class="secondaire" onclick="preuvePaiement()">J'ai payé : envoyer la preuve sur WhatsApp</button>
       </div>
@@ -302,15 +303,17 @@ var CATALOGUE = {
       "Ciment Bélier : prix dégressif dès 20 t d'une même marque" + (Date.now() < Date.UTC(2027, 0, 1) ? " (prix dès 40 t garanti jusqu'au 31/12/2026)" : "") + ". Minimum 20 t en livraison, ou 10 t avec votre camion.",
       "Ciment Dangote : à partir de 25 t, livré ou à charger à l'usine Dangote d'Attinguié avec votre camion.",
       "Ciment Guépard : minimum 10 t avec votre camion ou 20 t en livraison, disponibilité et délai confirmés avant tout paiement.",
+      "Bélier et Guépard 42.5 à Abidjan : seulement avec votre camion.",
       "Transport du ciment selon la ville, ajouté au total dans votre commande.",
-      "Déchargement à la charge du client, ou en option par nos soins : environ +1 000 F/t.",
+      "Déchargement en option, en supplément (environ +1 000 F/t). Prix à confirmer à la commande.",
       "Fer à béton FE 400 : prix du jour sur devis.",
       "Granulats SISAG : prix au départ de la carrière d'Attinguié, transport sur devis.",
-      "Paiement à la commande par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), virement bancaire (AFG Bank) ou chèque. Livraison après réception de l'argent sur notre compte."
+      "Paiement à la commande par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), virement bancaire (AFG Bank) ou chèque. Livraison après réception de l'argent sur notre compte.",
+      "Changement de prix ou litige : écrivez-nous à contact@vraichan.com ou sur WhatsApp avec la référence de votre commande. Nous examinons chaque cas avec vous."
     ]; },
     groupes: [
       { titre: "Ciment Bélier", produits: [
-        { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, prix: 85000, gros: 83000, camion40: 80000 },
+        { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie · à Abidjan : avec votre camion", unite: "t", pas: 10, ciment: true, camionAbidjan: true, prix: 85000, gros: 83000, camion40: 80000 },
         { nom: "Ciment Fangah CEM V 32.5", detail: "Maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 79000, gros: 77000, camion40: 74000 },
         { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10, ciment: true, prix: 101250, gros: 99000 }
       ]},
@@ -321,8 +324,8 @@ var CATALOGUE = {
       ]},
       { titre: "Ciment Guépard", produits: [
         { nom: "Ciment Guépard Costo 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 76000, gros: 76000 },
-        { nom: "Ciment Guépard Enduro 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux", unite: "t", pas: 10, ciment: true, prix: 82000, gros: 82000 },
-        { nom: "Ciment Guépard Turbo 42.5R", detail: "Sac de 50 kg · béton, prise rapide", unite: "t", pas: 10, ciment: true, prix: 88500, gros: 88500 },
+        { nom: "Ciment Guépard Enduro 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · à Abidjan : avec votre camion", unite: "t", pas: 10, ciment: true, camionAbidjan: true, prix: 82000, gros: 82000 },
+        { nom: "Ciment Guépard Turbo 42.5R", detail: "Sac de 50 kg · béton, prise rapide · à Abidjan : avec votre camion", unite: "t", pas: 10, ciment: true, camionAbidjan: true, prix: 88500, gros: 88500 },
         { nom: "Ciment Guépard Perfecto 52.5N", detail: "Sac de 50 kg · hautes performances", unite: "t", pas: 10, ciment: true, prix: 99000, gros: 99000 }
       ]},
       { titre: "Ciment Diamond", produits: [
@@ -563,8 +566,10 @@ function calcul() {
   /* Option déchargement : environ 1 000 F/t, seulement en livraison. Sans l'option, le client décharge. */
   var decharge = t && mode !== "camion" && document.getElementById("decharge").checked ? t * DECHARGE : 0;
   var qd = parMarque["Ciment Dangote"] || 0, manqueDangote = qd && qd < REGLES.minDangote ? REGLES.minDangote - qd : 0;
+  /* Bélier et Guépard 42.5 : à Abidjan, seulement avec le camion du client (décision du 24/12/2026). */
+  var camionSeul = mode === "Abidjan" ? items.filter(function (i) { return i.produit.camionAbidjan; }).map(function (i) { return i.produit.nom; }) : [];
   var min = mode === "camion" ? REGLES.minCamion : REGLES.minLivre;
-  return { items: items, t: t, gros: gros, grosMarques: grosMarques, manque: manque, mode: mode, transport: transport, decharge: decharge, total: total + transport + decharge, devis: devis, lignes: lignes, min: min, ok: !t || (t >= min && !manqueDangote), manqueDangote: manqueDangote };
+  return { items: items, t: t, gros: gros, grosMarques: grosMarques, manque: manque, mode: mode, transport: transport, decharge: decharge, total: total + transport + decharge, devis: devis, lignes: lignes, min: min, ok: !t || (t >= min && !manqueDangote && !camionSeul.length), camionSeul: camionSeul, manqueDangote: manqueDangote };
 }
 
 function texteDecharge(c) { return c.decharge ? "Déchargement par VRAICHAN (option, environ 1 000 F/t) : " + f(c.decharge) : "Déchargement : à la charge du client"; }
@@ -590,10 +595,11 @@ function majBouton() {
     (c.decharge ? '<div class="ligne-p"><span>Déchargement (environ)</span><b>' + f(c.decharge) + '</b></div>' : "");
 
   var tot = document.getElementById("total"), note = document.getElementById("note");
-  tot.className = n && c.total ? "total" : "total cache";
+  tot.className = n && c.total && !c.camionSeul.length ? "total" : "total cache";
   tot.innerHTML = "<span>Total estimé TTC" + (c.devis ? " (hors articles sur devis)" : "") + "</span><span>" + f(c.total) + "</span>";
   var msg = "";
-  if (c.manqueDangote) { msg = "Ciment Dangote à partir de " + REGLES.minDangote + " t : ajoutez " + c.manqueDangote + " t."; }
+  if (c.camionSeul.length) { msg = "À Abidjan, " + c.camionSeul.join(" et ") + " : seulement avec votre camion. Choisissez « Je viens avec mon camion » ou une autre ville. Le Dangote 42.5, lui, est livré à Abidjan."; }
+  else if (c.manqueDangote) { msg = "Ciment Dangote à partir de " + REGLES.minDangote + " t : ajoutez " + c.manqueDangote + " t."; }
   else if (c.t && !c.ok) { msg = "Minimum " + c.min + " t de ciment " + (c.mode === "camion" ? "avec votre camion" : "en livraison") + " : ajoutez " + (c.min - c.t) + " t."; }
   else if (c.t && !c.items.some(function (i) { return i.produit.ciment && i.produit.prix; })) { msg = "Prix confirmé par VRAICHAN sur WhatsApp."; }
   else if (c.t && !c.gros) { msg = "Prix grossiste dès 20 t d'une même marque : encore " + c.manque.join(", ") + "." + (c.grosMarques.length ? " Prix grossiste déjà appliqué : " + c.grosMarques.join(", ") + "." : ""); }
@@ -601,10 +607,10 @@ function majBouton() {
   note.textContent = msg;
   note.className = msg ? "note" : "note cache";
   note.style.color = (c.t && !c.ok) ? "var(--rouge)" : "var(--feuille)";
-  document.getElementById("barre-texte").innerHTML = "<b>" + (c.total ? f(c.total) : "Prix sur devis") + "</b>" +
-    (c.t && !c.ok ? "Encore " + (c.manqueDangote || c.min - c.t) + " t pour le minimum" : n + " produit" + (n > 1 ? "s" : "") + (c.transport ? ", transport compris" : "") + (c.devis && c.total ? ", hors devis" : ""));
+  document.getElementById("barre-texte").innerHTML = "<b>" + (c.camionSeul.length ? "Livraison à changer" : c.total ? f(c.total) : "Prix sur devis") + "</b>" +
+    (c.camionSeul.length ? "42.5 : avec votre camion à Abidjan" : c.t && !c.ok ? "Encore " + (c.manqueDangote || c.min - c.t) + " t pour le minimum" : n + " produit" + (n > 1 ? "s" : "") + (c.transport ? ", transport compris" : "") + (c.devis && c.total ? ", hors devis" : ""));
   b.disabled = n === 0;
-  b.textContent = n === 0 ? "Choisissez vos produits" : (!c.ok ? "Ajouter " + (c.manqueDangote || c.min - c.t) + " t et commander" : "Commander");
+  b.textContent = n === 0 ? "Choisissez vos produits" : (c.camionSeul.length ? "Choisir mon camion ou une autre ville" : !c.ok ? "Ajouter " + (c.manqueDangote || c.min - c.t) + " t et commander" : "Commander");
 }
 
 function voir(cle) {
@@ -765,6 +771,7 @@ function completerCiment(c) {
 
 function commander() {
   var c = calcul();
+  if (c.camionSeul.length) { ouvrirPanier(); document.getElementById("mode").focus(); return; }
   if (!c.ok) { completerCiment(c); c = calcul(); if (!c.ok) { return; } }
   var lignes = c.lignes.map(function (s) { s = s.replace(/^- /, ""); var k = s.indexOf(" : "); return [s.slice(0, k), s.slice(k + 3)]; });
   var d = [];
