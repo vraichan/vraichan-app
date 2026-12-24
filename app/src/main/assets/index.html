@@ -51,6 +51,18 @@ details.conditions summary{padding:12px 14px;font-weight:650;cursor:pointer}
 details.conditions ul{margin:0;padding:0 16px 14px 32px;color:var(--gris);font-size:15px}
 details.conditions li{margin-bottom:6px}
 
+.camion{background:#fff;border-radius:10px;padding:16px;margin-top:18px;scroll-margin-top:64px}
+.qui,.type{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qui button,.type button{border:1.5px solid var(--feuille);background:#fff;border-radius:8px;min-height:50px;padding:8px 10px;font-weight:680;line-height:1.2;color:var(--foret)}
+.qui button[aria-pressed=true]{background:var(--foret);border-color:var(--foret);color:#fff}
+.type{margin-top:12px}.type button{min-height:46px;border-color:var(--ligne);color:var(--encre)}
+.type button[aria-pressed=true],.tonnes button[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:var(--encre)}
+.tonnes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.tonnes button{border:1.5px solid var(--ligne);background:#fff;border-radius:8px;padding:9px 4px;text-align:center;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+.tonnes b{display:block;font-size:19px;font-weight:750}
+.camion .total{margin-top:14px}.camion .suite{display:block;text-align:center;font-weight:650;padding:13px 0 0;width:100%;border:0;background:none;color:var(--feuille);text-decoration:underline}
+@media(min-width:760px){.camion{max-width:560px;padding:20px}}
+
 section.groupe{scroll-margin-top:64px;padding-top:26px}
 section.groupe h2,.voyage h2{font-size:22px;line-height:1.2;letter-spacing:-.01em;font-weight:740;margin:0 0 10px}
 .liste{display:grid;gap:10px}
@@ -262,7 +274,7 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
       <div class="recap" id="d-recap"></div>
       <label class="champ">Nom ou entreprise<input id="d-nom" autocomplete="name"></label>
       <label class="champ">Numéro WhatsApp<input id="d-tel" type="tel" autocomplete="tel" placeholder="07 00 00 00 00"></label>
-      <label class="champ">Lieu de livraison (facultatif)<input id="d-lieu"></label>
+      <label class="champ" id="bloc-d-lieu">Lieu de livraison (facultatif)<input id="d-lieu"></label>
       <label class="champ">E-mail (facultatif)<input id="d-mail" type="email" autocomplete="email"></label>
       <div class="note" id="d-erreur" style="color:var(--rouge)" role="alert"></div>
       <button class="commander" id="d-valider" onclick="validerDevis()">Valider ma demande</button>
@@ -297,8 +309,8 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
 <script>
 var CATALOGUE = {
   btp: {
-    titre: "Le prix de votre chantier, calculé tout de suite",
-    intro: "Ciment, fer, granulats et peinture pour vos chantiers. Prix TTC au 22/12/2026.",
+    titre: "Le ciment par camion, pour grossistes et chantiers",
+    intro: "Ciment Dangote dès 25 t, à l'usine avec votre camion ou livré. Fer, granulats et peinture plus bas. Prix TTC au 22/12/2026.",
     conditions: function () { return [
       "Ciment Bélier : prix dégressif dès 20 t d'une même marque" + (Date.now() < Date.UTC(2027, 0, 1) ? " (prix dès 40 t garanti jusqu'au 31/12/2026)" : "") + ". Minimum 20 t en livraison, ou 10 t avec votre camion.",
       "Ciment Dangote : à partir de 25 t, livré ou à charger à l'usine Dangote d'Attinguié avec votre camion.",
@@ -312,15 +324,15 @@ var CATALOGUE = {
       "Changement de prix ou litige : écrivez-nous à contact@vraichan.com ou sur WhatsApp avec la référence de votre commande. Nous examinons chaque cas avec vous."
     ]; },
     groupes: [
-      { titre: "Ciment Bélier", produits: [
-        { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie · à Abidjan : avec votre camion", unite: "t", pas: 10, ciment: true, camionAbidjan: true, prix: 85000, gros: 83000, camion40: 80000 },
-        { nom: "Ciment Fangah CEM V 32.5", detail: "Maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 79000, gros: 77000, camion40: 74000 },
-        { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10, ciment: true, prix: 101250, gros: 99000 }
-      ]},
       { titre: "Ciment Dangote", produits: [
         { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits · dès 25 t", unite: "t", pas: 5, ciment: true, prix: 75000, gros: 75000, livreAbidjan: 79000 },
         { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 25 t", unite: "t", pas: 5, ciment: true, prix: 81000, gros: 81000, livreAbidjan: 85000 },
         { nom: "Ciment Dangote CPA 42.5R", detail: "Sac de 50 kg · béton, prise rapide · dès 25 t", unite: "t", pas: 5, ciment: true }
+      ]},
+      { titre: "Ciment Bélier", produits: [
+        { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie · à Abidjan : avec votre camion", unite: "t", pas: 10, ciment: true, camionAbidjan: true, prix: 85000, gros: 83000, camion40: 80000 },
+        { nom: "Ciment Fangah CEM V 32.5", detail: "Maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 79000, gros: 77000, camion40: 74000 },
+        { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10, ciment: true, prix: 101250, gros: 99000 }
       ]},
       { titre: "Ciment Guépard", produits: [
         { nom: "Ciment Guépard Costo 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits", unite: "t", pas: 10, ciment: true, prix: 76000, gros: 76000 },
@@ -455,6 +467,7 @@ function construire(cle) {
   var html = '<div class="large"><div class="intro"><h1>' + c.titre + '</h1><p>' + c.intro + '</p>' +
     (cle === "btp" ? '<p class="liens"><a href="https://vraichan.com/compte.html">Ouvrir un compte pro</a>' + (!DANS_APPLI ? '<a href="https://github.com/vraichan/vraichan-app/releases/latest/download/VRAICHAN.apk">Télécharger l\'appli Android</a>' : "") + '</p>' : "");
   if (cle === "btp") {
+    html += blocCamion();
     c.groupes.forEach(function (g) { var r = g.titre.split(" ")[0]; if (rayons.indexOf(r) < 0) { rayons.push(r); } });
     html += '<input class="recherche" type="search" placeholder="Rechercher : 42.5, fer 10, gravier…" aria-label="Rechercher un produit" oninput="chercher(this.value)">' +
       '<div class="rayons">' + rayons.map(function (r) { return '<button type="button" onclick="allerRayon(\'' + r + '\')">' + (r === "Fer" ? "Fer à béton" : r) + '</button>'; }).join("") + '</div>';
@@ -501,6 +514,67 @@ function allerRayon(r) {
   var champ = document.querySelector(".recherche");
   if (champ.value) { champ.value = ""; chercher(""); }
   document.querySelector('.groupe[data-rayon="' + r + '"]').scrollIntoView();
+}
+
+/* ---------- Commande par camion (Dangote) : profil, ciment, livraison, tonnes, puis commande ---------- */
+var CAMION = { profil: "grossiste", ciment: "42.5", mode: "camion", t: 25 };
+var MODE_PROFIL = { grossiste: "camion", chantier: "Abidjan" };
+var REVENDEUR = "Bonjour VRAICHAN, je suis revendeur de ciment.\n- Nom de la quincaillerie : \n- Ville : \n- Volume par mois (tonnes) : \n- Ciment (32.5 ou 42.5) : \n- Camion : le mien / livraison\n\nMerci de m'envoyer vos conditions revendeur.";
+function idDangote() { return "btp-Ciment Dangote CEM II ".concat(CAMION.ciment === "32.5" ? "32.5R" : "42.5N").replace(/[^a-zA-Z0-9]/g, "_"); }
+function prixCamion(t) {
+  var p = quantites[idDangote()].produit;
+  return t * (p.prix + (CAMION.mode === "camion" ? 0 : CAMION.mode === "Abidjan" ? p.livreAbidjan - p.prix : TRANSPORT[CAMION.mode]));
+}
+function blocCamion() {
+  return '<div class="camion" id="camion"><div class="qui"><button type="button" data-p="grossiste" onclick="choixCamion(\'profil\',\'grossiste\')">Grossiste, quincaillerie</button><button type="button" data-p="chantier" onclick="choixCamion(\'profil\',\'chantier\')">Chantier, entreprise</button></div>' +
+    '<div class="type"><button type="button" data-c="32.5" onclick="choixCamion(\'ciment\',\'32.5\')">Dangote 32.5</button><button type="button" data-c="42.5" onclick="choixCamion(\'ciment\',\'42.5\')">Dangote 42.5</button></div>' +
+    '<label class="champ">Livraison<select id="cam-mode" onchange="choixCamion(\'mode\',this.value)"><option value="camion">Je viens avec mon camion, à l\'usine d\'Attinguié</option><option value="Abidjan">Livré à Abidjan</option>' +
+    ["Abengourou", "Yamoussoukro", "Bouaké", "Korhogo"].map(function (v) { return '<option value="' + v + '">Livré à ' + v + '</option>'; }).join("") + '</select></label>' +
+    '<div class="tonnes" id="cam-tonnes"></div>' +
+    '<label class="champ">Autre quantité, en tonnes<input id="cam-t" type="number" inputmode="numeric" min="25" step="5" onchange="choixCamion(\'t\',this.value)"></label>' +
+    '<div class="total"><span id="cam-detail"></span><span id="cam-total"></span></div>' +
+    '<button type="button" class="commander" onclick="commanderCamion()">Commander ce camion</button>' +
+    '<a class="suite" id="cam-revendeur" href="https://wa.me/2250758866886?text=' + encodeURIComponent(REVENDEUR) + '">Demander mes conditions revendeur</a>' +
+    '<button type="button" class="suite" id="cam-ajout" onclick="ajouterCamion()">Ajouter aussi du fer, du sable ou de la peinture</button></div>';
+}
+function choixCamion(cle, v) {
+  if (cle === "t") { v = Math.max(REGLES.minDangote, Math.ceil((parseFloat(v) || 0) / 5) * 5); }
+  CAMION[cle] = v;
+  if (cle === "profil") { CAMION.mode = MODE_PROFIL[v]; try { localStorage.setItem("vraichan_profil", v); } catch (e) {} }
+  majCamion();
+}
+function majCamion() {
+  var bloc = document.getElementById("camion"), appuye = function (b, oui) { b.setAttribute("aria-pressed", oui); };
+  bloc.querySelectorAll("[data-p]").forEach(function (b) { appuye(b, b.getAttribute("data-p") === CAMION.profil); });
+  bloc.querySelectorAll("[data-c]").forEach(function (b) { appuye(b, b.getAttribute("data-c") === CAMION.ciment); });
+  document.getElementById("cam-mode").value = CAMION.mode;
+  document.getElementById("cam-tonnes").innerHTML = [25, 30, 40].map(function (t) {
+    return '<button type="button" aria-pressed="' + (t === CAMION.t) + '" onclick="choixCamion(\'t\',' + t + ')"><b>' + t + ' t</b>' + t * REGLES.sacsParTonne + ' sacs<br>' + f(prixCamion(t)) + '</button>'; }).join("");
+  document.getElementById("cam-t").value = CAMION.t;
+  document.getElementById("cam-detail").textContent = CAMION.t + " t, soit " + f(prixCamion(CAMION.t) / CAMION.t / REGLES.sacsParTonne) + " le sac";
+  document.getElementById("cam-total").textContent = f(prixCamion(CAMION.t));
+  document.getElementById("cam-revendeur").classList.toggle("cache", CAMION.profil !== "grossiste");
+  document.getElementById("cam-ajout").classList.toggle("cache", CAMION.profil !== "chantier");
+}
+/* Le camion choisi remplace le ciment déjà dans la commande ; les autres produits restent. */
+function mettreCamion() {
+  Object.keys(quantites).forEach(function (k) { if (quantites[k].produit.ciment) { quantites[k].qte = 0; } });
+  quantites[idDangote()].qte = CAMION.t;
+  document.getElementById("mode").value = CAMION.mode;
+  majBouton();
+}
+function commanderCamion() { mettreCamion(); commander(); }
+function ajouterCamion() { mettreCamion(); allerRayon("Fer"); }
+/* Lien direct depuis vraichan.com : ?profil=grossiste&ciment=42.5&t=30&mode=Abidjan */
+function lireLien() {
+  try { var q = localStorage.getItem("vraichan_profil"); if (MODE_PROFIL[q]) { CAMION.profil = q; CAMION.mode = MODE_PROFIL[q]; } } catch (e) {}
+  var l = {}; location.search.slice(1).split("&").forEach(function (x) { var i = x.indexOf("="); try { if (i > 0) { l[x.slice(0, i)] = decodeURIComponent(x.slice(i + 1)); } } catch (e) {} });
+  if (MODE_PROFIL.hasOwnProperty(l.profil)) { CAMION.profil = l.profil; CAMION.mode = MODE_PROFIL[l.profil]; }
+  if (l.ciment === "32.5" || l.ciment === "42.5") { CAMION.ciment = l.ciment; }
+  if (l.mode === "camion" || TRANSPORT.hasOwnProperty(l.mode)) { CAMION.mode = l.mode; }
+  if (+l.t >= REGLES.minDangote && +l.t <= 2000) { CAMION.t = Math.ceil(+l.t / 5) * 5; }
+  majCamion();
+  if (l.t) { document.getElementById("camion").scrollIntoView(); }
 }
 
 /* ---------- Quantités ---------- */
@@ -642,6 +716,7 @@ try {
   Object.keys(memo).forEach(function (k) { if (quantites[k] && memo[k] > 0) { quantites[k].qte = Math.ceil(memo[k] / quantites[k].produit.pas) * quantites[k].produit.pas; } });
 } catch (e) {}
 voir(["vivrier", "voyage"].indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : "btp");
+lireLien();
 </script>
 <script>
 /* Registre des devis : chaque demande est enregistrée dans le Google Forms
@@ -689,6 +764,7 @@ function ouvrirDevis(type, lignes, details, lieu, total) {
   document.getElementById("d-tel").value = mem("vraichan_tel");
   document.getElementById("d-mail").value = mem("vraichan_mail");
   document.getElementById("d-lieu").value = demande.lieu || mem("vraichan_lieu");
+  document.getElementById("bloc-d-lieu").className = "champ";
   document.getElementById("etape-1").className = "";
   document.getElementById("etape-2").className = "cache";
   document.getElementById("d-erreur").textContent = "";
@@ -784,6 +860,8 @@ function commander() {
   ouvrirDevis("Commande matériaux / produits", lignes, d, "", c.devis ? 0 : c.total);
   demande.panier = true;
   demande.sansPaiement = guepard;
+  /* Le client vient avec son camion : pas de lieu de livraison à demander. */
+  if (c.t && c.mode === "camion") { document.getElementById("d-lieu").value = ""; document.getElementById("bloc-d-lieu").className = "champ cache"; }
 }
 
 function devisBillet() {
