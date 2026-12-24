@@ -60,7 +60,7 @@ details.conditions li{margin-bottom:6px}
 .tonnes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .tonnes button{border:1.5px solid var(--ligne);background:#fff;border-radius:8px;padding:9px 4px;text-align:center;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
 .tonnes b{display:block;font-size:19px;font-weight:750}
-.cam-lignes{margin-top:14px}.cam-lignes .ligne-p:first-child{border-top:1px solid var(--ligne)}.camion .total{margin-top:12px}.camion .suite{display:block;text-align:center;font-weight:650;padding:13px 0 0;width:100%;border:0;background:none;color:var(--feuille);text-decoration:underline}
+.cam-lignes{margin-top:14px}.cam-lignes .ligne-p:first-child{border-top:1px solid var(--ligne)}.camion .total{margin-top:12px}.sanscam{display:block;text-align:center;font-weight:650;padding:12px 0 2px;color:var(--feuille);text-decoration:underline}.camion .suite{display:block;text-align:center;font-weight:650;padding:13px 0 0;width:100%;border:0;background:none;color:var(--feuille);text-decoration:underline}
 @media(min-width:760px){.camion{max-width:560px;padding:20px}}
 
 section.groupe{scroll-margin-top:64px;padding-top:26px}
@@ -249,15 +249,16 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
     <h3 id="t-panier">Ma commande</h3>
     <div id="lignes-panier"></div>
     <button class="retirer" onclick="viderPanier()">Vider la commande</button>
-    <label class="champ" id="bloc-mode">Transport du ciment, à part
+    <label class="champ" id="bloc-mode">Livraison du ciment, en option
     <select id="mode" onchange="majBouton()">
-    <option value="Abidjan">Livré à Abidjan (Dangote, +4 000 F/t)</option>
-    <option value="Abengourou">Livré à Abengourou (+5 400 F/t)</option>
-    <option value="Yamoussoukro">Livré à Yamoussoukro (+6 000 F/t)</option>
-    <option value="Bouaké">Livré à Bouaké (+8 500 F/t)</option>
-    <option value="Korhogo">Livré à Korhogo (+16 000 F/t)</option>
-    <option value="camion">Je viens avec mon camion (sans transport)</option>
+    <option value="camion">Sans livraison, je viens avec mon camion</option>
+    <option value="Abidjan">Ajouter la livraison à Abidjan (Dangote, +4 000 F/t)</option>
+    <option value="Abengourou">Ajouter la livraison à Abengourou (+5 400 F/t)</option>
+    <option value="Yamoussoukro">Ajouter la livraison à Yamoussoukro (+6 000 F/t)</option>
+    <option value="Bouaké">Ajouter la livraison à Bouaké (+8 500 F/t)</option>
+    <option value="Korhogo">Ajouter la livraison à Korhogo (+16 000 F/t)</option>
     </select></label>
+    <a class="sanscam" id="lien-livraison" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20n%27ai%20pas%20de%20camion%20et%20je%20souhaite%20parler%20de%20la%20livraison.%0A-%20Produit%20%3A%20%0A-%20Quantit%C3%A9%20%3A%20%0A-%20Ville%20ou%20commune%20%3A%20">Pas de camion ? Parlons-en sur WhatsApp</a>
     <label id="bloc-decharge" class="decharge"><input type="checkbox" id="decharge" onchange="majBouton()"> Déchargement par VRAICHAN, en option (environ +1 000 F/t, à confirmer)</label>
     <div id="detail-frais"></div>
     <div id="total" class="total cache"></div>
@@ -283,7 +284,7 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
     </div>
     <div id="etape-2" class="cache">
       <h3>Demande enregistrée</h3>
-      <span class="petit">Référence <b id="d-ref"></b>. Envoyez-la sur WhatsApp : notre équipe confirme la commande et la livraison.</span>
+      <span class="petit">Référence <b id="d-ref"></b>. Envoyez-la sur WhatsApp : notre équipe confirme la commande, puis l'enlèvement ou la livraison.</span>
       <button class="commander" style="margin-top:14px" onclick="envoyerDevisWa()">Envoyer sur WhatsApp</button>
       <div id="d-attente" class="payer cache"><b>Ne payez pas encore</b>
         <div class="petit">Votre commande contient du ciment Guépard. Nous confirmons d'abord la disponibilité et le délai, puis nous vous indiquons comment payer.</div></div>
@@ -311,24 +312,24 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
 var CATALOGUE = {
   btp: {
     titre: "Le ciment par camion, pour grossistes et chantiers",
-    intro: "Ciment Dangote dès 25 t : le prix du ciment d'un côté, le transport de l'autre. Fer, granulats et peinture plus bas. Prix TTC au 24/12/2026.",
+    intro: "Ciment Dangote dès 25 t : le prix du ciment seul, la livraison en option si vous n'avez pas de camion. Fer, granulats et peinture plus bas. Prix TTC au 24/12/2026.",
     conditions: function () { return [
       "Ciment Bélier : prix grossiste dès 20 t d'une même marque. Seulement avec votre camion, dès 10 t.",
       "Ciment Dangote : à partir de 25 t. Le prix est celui du ciment seul, à charger à l'usine Dangote d'Attinguié.",
-      "Ciment Guépard : minimum 10 t avec votre camion ou 20 t en livraison, disponibilité et délai confirmés avant tout paiement.",
+      "Ciment Guépard : minimum 10 t avec votre camion ou 20 t avec la livraison, disponibilité et délai confirmés avant tout paiement.",
       "Guépard à Abidjan : seulement avec votre camion.",
-      "Transport du ciment : à part, sur sa propre ligne. Abidjan 4 000 F/t (Dangote), Abengourou 5 400 F/t, Yamoussoukro 6 000 F/t, Bouaké 8 500 F/t, Korhogo 16 000 F/t. Aucun transport à payer avec votre camion.",
+      "Livraison du ciment, en option : si vous n'avez pas de camion, elle s'ajoute sur sa propre ligne. Abidjan 4 000 F/t (Dangote), Abengourou 5 400 F/t, Yamoussoukro 6 000 F/t, Bouaké 8 500 F/t, Korhogo 16 000 F/t.",
       "Déchargement en option, en supplément (environ +1 000 F/t). Prix à confirmer à la commande.",
       "Fer à béton FE 400 : prix du jour sur devis.",
-      "Granulats SISAG : prix au départ de la carrière d'Attinguié, transport sur devis.",
+      "Granulats SISAG : prix au départ de la carrière d'Attinguié, livraison en option, sur devis.",
       "Photos des granulats, du fer, des couleurs et du vivrier : photos d'illustration, recadrées. Gravier 15/25 : Billbeee, <a href=\"https://commons.wikimedia.org/wiki/File:20mm-aggregate.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by/3.0/deed.fr\">CC BY 3.0</a>. Granit concassé : Vallydate, <a href=\"https://commons.wikimedia.org/wiki/File:Quarry_activity.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.fr\">CC BY-SA 4.0</a>. Grave : Johnnybam, <a href=\"https://commons.wikimedia.org/wiki/File:Crushed_Granite_Stones_for_Construction.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.fr\">CC BY-SA 4.0</a>.",
-      "Paiement à la commande par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), virement bancaire (AFG Bank) ou chèque. Livraison après réception de l'argent sur notre compte.",
+      "Paiement à la commande par Wave ou Orange Money au 07 58 86 68 86 (VRAICHAN SARL), virement bancaire (AFG Bank) ou chèque. Enlèvement ou livraison après réception de l'argent sur notre compte.",
       "Changement de prix ou litige : écrivez-nous à contact@vraichan.com ou sur WhatsApp avec la référence de votre commande. Nous examinons chaque cas avec vous."
     ]; },
     groupes: [
       { titre: "Ciment Dangote", produits: [
-        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits · dès 25 t", unite: "t", pas: 5, ciment: true, prix: 75000, gros: 75000, transportAbidjan: 4000 },
-        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 25 t", unite: "t", pas: 5, ciment: true, prix: 81000, gros: 81000, transportAbidjan: 4000 },
+        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits · dès 25 t, livraison en option", unite: "t", pas: 5, ciment: true, prix: 75000, gros: 75000, transportAbidjan: 4000 },
+        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 25 t, livraison en option", unite: "t", pas: 5, ciment: true, prix: 81000, gros: 81000, transportAbidjan: 4000 },
         { nom: "Ciment Dangote CPA 42.5R", detail: "Sac de 50 kg · béton, prise rapide · dès 25 t", unite: "t", pas: 5, ciment: true }
       ]},
       { titre: "Ciment Bélier", produits: [
@@ -353,10 +354,10 @@ var CATALOGUE = {
         { nom: "Fer HA 14", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10 }
       ]},
       { titre: "Granulats SISAG", photo: "granit-concasse.jpg", legende: "Photo d'illustration : granit concassé. Ce n'est pas la carrière de SISAG.", produits: [
-        { nom: "Gravier 5/15 (départ carrière)", detail: "SISAG Attinguié · sur commande, transport en plus", unite: "t", pas: 10, prix: 14000 },
-        { nom: "Gravier 15/25 (départ carrière)", detail: "SISAG Attinguié · sur commande, transport en plus", unite: "t", pas: 10, prix: 13200 },
-        { nom: "Sable de carrière 0/4 et 0/6 (départ carrière)", detail: "SISAG Attinguié · sur commande, transport en plus", unite: "t", pas: 10, prix: 9000 },
-        { nom: "Grave GNT 0/31,5 (départ carrière)", detail: "SISAG Attinguié · sur commande, transport en plus", unite: "t", pas: 10, prix: 11000 },
+        { nom: "Gravier 5/15 (départ carrière)", detail: "SISAG Attinguié · sur commande, livraison en option", unite: "t", pas: 10, prix: 14000 },
+        { nom: "Gravier 15/25 (départ carrière)", detail: "SISAG Attinguié · sur commande, livraison en option", unite: "t", pas: 10, prix: 13200 },
+        { nom: "Sable de carrière 0/4 et 0/6 (départ carrière)", detail: "SISAG Attinguié · sur commande, livraison en option", unite: "t", pas: 10, prix: 9000 },
+        { nom: "Grave GNT 0/31,5 (départ carrière)", detail: "SISAG Attinguié · sur commande, livraison en option", unite: "t", pas: 10, prix: 11000 },
         { nom: "Moellons", detail: "Carrière d'Attinguié · sur commande", unite: "t", pas: 10 }
       ]},
       { titre: "Peinture Logis", produits: [
@@ -450,9 +451,6 @@ function vignette(p) {
 }
 
 function paliers(p, id) {
-  if (p.transportAbidjan) {
-    return '<div class="paliers"><div>Ciment, ' + f(p.prix / REGLES.sacsParTonne) + ' le sac<b>' + f(p.prix) + '/t</b></div><div>Transport Abidjan, à part<b>' + f(p.transportAbidjan) + '/t</b></div></div>';
-  }
   if (!p.ciment || !p.prix || p.gros >= p.prix) { return ""; }
   var t = [[10, p.prix], [20, p.gros]];
   return '<div class="paliers" id="pal-' + id + '">' + t.map(function (x) {
@@ -462,7 +460,7 @@ function paliers(p, id) {
 
 function prixCourt(p, id) {
   if (!p.prix) { return '<div class="prix-l devis">Prix sur devis</div>'; }
-  if (p.transportAbidjan || (p.ciment && p.gros < p.prix)) { return ""; }
+  if (p.ciment && p.gros < p.prix) { return ""; }
   return '<div class="prix-l">' + f(p.prix) + ' <small>' + (p.ciment ? "la tonne, " + f(p.prix / REGLES.sacsParTonne) + " le sac" : p.unite === "t" ? "la tonne" : "le " + (p.unite === "pots" ? "pot" : "seau")) + '</small></div>';
 }
 
@@ -477,7 +475,7 @@ function construire(cle) {
       '<div class="rayons">' + rayons.map(function (r) { return '<button type="button" onclick="allerRayon(\'' + r + '\')">' + (r === "Fer" ? "Fer à béton" : r) + '</button>'; }).join("") + '</div>';
   }
   if (c.conditions) {
-    html += '<details class="conditions"><summary>Livraison, minimum et paiement</summary><ul>' + c.conditions().map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ul></details>';
+    html += '<details class="conditions"><summary>Minimum, paiement et livraison en option</summary><ul>' + c.conditions().map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ul></details>';
   }
   html += '</div>';
   c.groupes.forEach(function (g) {
@@ -522,20 +520,21 @@ function allerRayon(r) {
 
 /* ---------- Commande par camion (Dangote) : profil, ciment, livraison, tonnes, puis commande ---------- */
 var CAMION = { profil: "grossiste", ciment: "42.5", mode: "camion", t: 25 };
-var MODE_PROFIL = { grossiste: "camion", chantier: "Abidjan" };
+var MODE_PROFIL = { grossiste: "camion", chantier: "camion" };
+var SANS_CAMION = "https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20n%27ai%20pas%20de%20camion%20et%20je%20souhaite%20parler%20de%20la%20livraison.%0A-%20Produit%20%3A%20%0A-%20Quantit%C3%A9%20%3A%20%0A-%20Ville%20ou%20commune%20%3A%20";
 var REVENDEUR = "Bonjour VRAICHAN, je suis revendeur de ciment.\n- Nom de la quincaillerie : \n- Ville : \n- Volume par mois (tonnes) : \n- Ciment (32.5 ou 42.5) : \n- Camion : le mien / livraison\n\nMerci de m'envoyer vos conditions revendeur.";
 function idDangote() { return "btp-Ciment Dangote CEM II ".concat(CAMION.ciment === "32.5" ? "32.5R" : "42.5N").replace(/[^a-zA-Z0-9]/g, "_"); }
-/* Prix du ciment et transport : deux montants séparés, jamais un prix unique « livré » (décision du 24/12/2026). */
+/* Le prix du ciment seul par défaut ; la livraison est une option, sur sa propre ligne (décision du 24/12/2026). */
 function tarifTransport(p, mode) { return mode === "camion" ? 0 : mode === "Abidjan" && p.transportAbidjan ? p.transportAbidjan : TRANSPORT[mode]; }
 function ligneFrais(nom, detail, montant) { return '<div class="ligne-p"><span>' + nom + (detail ? "<small>" + detail + "</small>" : "") + '</span><b>' + montant + '</b></div>'; }
 function blocCamion() {
   return '<div class="camion" id="camion"><div class="qui"><button type="button" data-p="grossiste" onclick="choixCamion(\'profil\',\'grossiste\')">Grossiste, quincaillerie</button><button type="button" data-p="chantier" onclick="choixCamion(\'profil\',\'chantier\')">Chantier, entreprise</button></div>' +
     '<div class="type"><button type="button" data-c="32.5" onclick="choixCamion(\'ciment\',\'32.5\')">Dangote 32.5</button><button type="button" data-c="42.5" onclick="choixCamion(\'ciment\',\'42.5\')">Dangote 42.5</button></div>' +
-    '<label class="champ">Transport, à part<select id="cam-mode" onchange="choixCamion(\'mode\',this.value)"><option value="camion">Mon camion, usine d\'Attinguié (0 F)</option>' +
-    Object.keys(TRANSPORT).map(function (v) { return '<option value="' + v + '">Livré à ' + v + ' (+' + f(tarifTransport({ transportAbidjan: 4000 }, v)) + '/t)</option>'; }).join("") + '</select></label>' +
+    '<label class="champ">Livraison, en option<select id="cam-mode" onchange="choixCamion(\'mode\',this.value)"><option value="camion">Sans livraison, je viens avec mon camion</option>' +
+    Object.keys(TRANSPORT).map(function (v) { return '<option value="' + v + '">Ajouter la livraison à ' + v + ' (+' + f(tarifTransport({ transportAbidjan: 4000 }, v)) + '/t)</option>'; }).join("") + '</select></label><a class="sanscam" href="' + SANS_CAMION + '">Pas de camion ? Parlons-en sur WhatsApp</a>' +
     '<div class="tonnes" id="cam-tonnes"></div>' +
     '<label class="champ">Autre quantité, en tonnes<input id="cam-t" type="number" inputmode="numeric" min="25" step="5" onchange="choixCamion(\'t\',this.value)"></label>' +
-    '<div class="cam-lignes" id="cam-lignes"></div><div class="total"><span>Total TTC</span><span id="cam-total"></span></div>' +
+    '<div class="cam-lignes" id="cam-lignes"></div><div class="total"><span id="cam-lib">Total TTC</span><span id="cam-total"></span></div>' +
     '<button type="button" class="commander" onclick="commanderCamion()">Commander ce camion</button>' +
     '<a class="suite" id="cam-revendeur" href="https://wa.me/2250758866886?text=' + encodeURIComponent(REVENDEUR) + '">Demander mes conditions revendeur</a>' +
     '<button type="button" class="suite" id="cam-ajout" onclick="ajouterCamion()">Ajouter aussi du fer, du sable ou de la peinture</button></div>';
@@ -556,7 +555,8 @@ function majCamion() {
     return '<button type="button" aria-pressed="' + (t === CAMION.t) + '" onclick="choixCamion(\'t\',' + t + ')"><b>' + t + ' t</b>' + t * REGLES.sacsParTonne + ' sacs<br>' + f(t * p.prix) + '</button>'; }).join("");
   document.getElementById("cam-t").value = CAMION.t;
   document.getElementById("cam-lignes").innerHTML = ligneFrais("Ciment", t + " t x " + f(p.prix) + ", soit " + f(p.prix / REGLES.sacsParTonne) + " le sac", f(t * p.prix)) +
-    (tr ? ligneFrais("Transport jusqu'à " + CAMION.mode, t + " t x " + f(tr), f(t * tr)) : ligneFrais("Transport", "avec votre camion", f(0)));
+    (tr ? ligneFrais("Livraison à " + CAMION.mode + ", en option", t + " t x " + f(tr), f(t * tr)) : "");
+  document.getElementById("cam-lib").textContent = tr ? "Total TTC, avec livraison" : "Total TTC, sans livraison";
   document.getElementById("cam-total").textContent = f(t * (p.prix + tr));
   document.getElementById("cam-revendeur").classList.toggle("cache", CAMION.profil !== "grossiste");
   document.getElementById("cam-ajout").classList.toggle("cache", CAMION.profil !== "chantier");
@@ -661,6 +661,7 @@ function majBouton() {
   var c = calcul(), n = c.items.length;
   var b = document.getElementById("commander");
   document.getElementById("bloc-mode").classList.toggle("cache", !c.t);
+  document.getElementById("lien-livraison").classList.toggle("cache", !c.t);
   document.getElementById("bloc-decharge").classList.toggle("cache", !c.t || c.mode === "camion");
   document.getElementById("panier").classList.toggle("cache", !n || pageActive === "voyage");
   if (!n) { fermerPanier(); }
@@ -670,14 +671,14 @@ function majBouton() {
     return '<div class="ligne-p"><div>' + i.produit.nom + '<small>' + s.slice(s.indexOf(" : ") + 3).split(" = ")[0].replace(" (prix sur devis)", "") + '</small></div><div style="text-align:right"><b>' + prix + '</b><br><button class="retirer" onclick="retirer(\'' + id + '\')" aria-label="Retirer ' + i.produit.nom + '">Retirer</button></div></div>';
   }).join("");
   document.getElementById("detail-frais").innerHTML =
-    (c.transport ? ligneFrais("Transport du ciment (" + c.mode + ")", "à part du prix du ciment", f(c.transport)) : "") +
+    (c.transport ? ligneFrais("Livraison du ciment à " + c.mode, "en option, à part du prix du ciment", f(c.transport)) : "") +
     (c.decharge ? '<div class="ligne-p"><span>Déchargement (environ)</span><b>' + f(c.decharge) + '</b></div>' : "");
 
   var tot = document.getElementById("total"), note = document.getElementById("note");
   tot.className = n && c.total && !c.camionSeul.length ? "total" : "total cache";
   tot.innerHTML = "<span>Total estimé TTC" + (c.devis ? " (hors articles sur devis)" : "") + "</span><span>" + f(c.total) + "</span>";
   var msg = "";
-  if (c.camionSeul.length) { msg = c.camionSeul.join(" et ") + " : seulement avec votre camion. Choisissez « Je viens avec mon camion », ou prenez du ciment Dangote pour être livré."; }
+  if (c.camionSeul.length) { msg = c.camionSeul.join(" et ") + " : seulement avec votre camion. Choisissez « Sans livraison, je viens avec mon camion », ou prenez du ciment Dangote pour être livré."; }
   else if (c.manqueDangote) { msg = "Ciment Dangote à partir de " + REGLES.minDangote + " t : ajoutez " + c.manqueDangote + " t."; }
   else if (c.t && !c.ok) { msg = "Minimum " + c.min + " t de ciment " + (c.mode === "camion" ? "avec votre camion" : "en livraison") + " : ajoutez " + (c.min - c.t) + " t."; }
   else if (c.t && !c.items.some(function (i) { return i.produit.ciment && i.produit.prix; })) { msg = "Prix confirmé par VRAICHAN sur WhatsApp."; }
@@ -687,7 +688,7 @@ function majBouton() {
   note.className = msg ? "note" : "note cache";
   note.style.color = (c.t && !c.ok) ? "var(--rouge)" : "var(--feuille)";
   document.getElementById("barre-texte").innerHTML = "<b>" + (c.camionSeul.length ? "Livraison à changer" : c.total ? f(c.total) : "Prix sur devis") + "</b>" +
-    (c.camionSeul.length ? "Seulement avec votre camion" : c.t && !c.ok ? "Encore " + (c.manqueDangote || c.min - c.t) + " t pour le minimum" : n + " produit" + (n > 1 ? "s" : "") + (c.transport ? ", dont transport " + f(c.transport) : "") + (c.devis && c.total ? ", hors devis" : ""));
+    (c.camionSeul.length ? "Seulement avec votre camion" : c.t && !c.ok ? "Encore " + (c.manqueDangote || c.min - c.t) + " t pour le minimum" : n + " produit" + (n > 1 ? "s" : "") + (c.transport ? ", dont livraison " + f(c.transport) : "") + (c.devis && c.total ? ", hors devis" : ""));
   b.disabled = n === 0;
   b.textContent = n === 0 ? "Choisissez vos produits" : (c.camionSeul.length ? "Choisir mon camion" : !c.ok ? "Ajouter " + (c.manqueDangote || c.min - c.t) + " t et commander" : "Commander");
 }
@@ -856,7 +857,7 @@ function commander() {
   if (!c.ok) { completerCiment(c); c = calcul(); if (!c.ok) { return; } }
   var lignes = c.lignes.map(function (s) { s = s.replace(/^- /, ""); var k = s.indexOf(" : "); return [s.slice(0, k), s.slice(k + 3)]; });
   var d = [];
-  if (c.t) { d.push(c.mode === "camion" ? "Ciment : le client vient avec son camion" : "Transport ciment (" + c.mode + ") : " + (c.transport ? f(c.transport) : "sur devis")); if (c.mode !== "camion") { d.push(texteDecharge(c)); } }
+  if (c.t) { d.push(c.mode === "camion" ? "Sans livraison : le client vient avec son camion" : "Livraison du ciment à " + c.mode + ", en option : " + (c.transport ? f(c.transport) : "sur devis")); if (c.mode !== "camion") { d.push(texteDecharge(c)); } }
   /* Guépard : aucun encaissement avant confirmation de la disponibilité (décision du 22/12/2026). */
   var guepard = c.items.some(function (i) { return i.produit.marque === "Ciment Guépard"; });
   if (guepard) { d.push("Ciment Guépard : disponibilité et délai confirmés par VRAICHAN avant tout paiement"); }
