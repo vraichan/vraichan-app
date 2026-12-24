@@ -528,7 +528,7 @@ function prixCamion(t) {
 function blocCamion() {
   return '<div class="camion" id="camion"><div class="qui"><button type="button" data-p="grossiste" onclick="choixCamion(\'profil\',\'grossiste\')">Grossiste, quincaillerie</button><button type="button" data-p="chantier" onclick="choixCamion(\'profil\',\'chantier\')">Chantier, entreprise</button></div>' +
     '<div class="type"><button type="button" data-c="32.5" onclick="choixCamion(\'ciment\',\'32.5\')">Dangote 32.5</button><button type="button" data-c="42.5" onclick="choixCamion(\'ciment\',\'42.5\')">Dangote 42.5</button></div>' +
-    '<label class="champ">Livraison<select id="cam-mode" onchange="choixCamion(\'mode\',this.value)"><option value="camion">Je viens avec mon camion, à l\'usine d\'Attinguié</option><option value="Abidjan">Livré à Abidjan</option>' +
+    '<label class="champ">Livraison<select id="cam-mode" onchange="choixCamion(\'mode\',this.value)"><option value="camion">Mon camion, usine d\'Attinguié</option><option value="Abidjan">Livré à Abidjan</option>' +
     ["Abengourou", "Yamoussoukro", "Bouaké", "Korhogo"].map(function (v) { return '<option value="' + v + '">Livré à ' + v + '</option>'; }).join("") + '</select></label>' +
     '<div class="tonnes" id="cam-tonnes"></div>' +
     '<label class="champ">Autre quantité, en tonnes<input id="cam-t" type="number" inputmode="numeric" min="25" step="5" onchange="choixCamion(\'t\',this.value)"></label>' +
