@@ -2,6 +2,9 @@ import SafariServices
 import UIKit
 import WebKit
 
+/// Journal, lu par l'essai automatique.
+private func note(_ t: String) { fputs("VRAICHAN \(t)\n", stderr) }
+
 @main
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
@@ -109,7 +112,7 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
     @objc private func reessayer() { montrerAccueil(); charger() }
 
     private func charger() {
-        NSLog("VRAICHAN chargement")
+        note("chargement")
         secours = false
         web.load(URLRequest(url: page, timeoutInterval: 15))
         attente?.invalidate()
@@ -122,7 +125,7 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         guard let f = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "assets")
         else { return panne() }
         secours = true
-        NSLog("VRAICHAN copie sans reseau")
+        note("copie sans reseau")
         web.loadFileURL(f, allowingReadAccessTo: f.deletingLastPathComponent())
     }
 
@@ -162,7 +165,7 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { attente?.invalidate() }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        NSLog("VRAICHAN page affichee %@", webView.url?.absoluteString ?? "")
+        note("page affichee \(webView.url?.absoluteString ?? "")")
         roue.stopAnimating()
         accueil.isHidden = true
     }
@@ -172,14 +175,14 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        NSLog("VRAICHAN page arretee")
+        note("page arretee")
         montrerAccueil()
         charger()
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         let e = error as NSError
-        NSLog("VRAICHAN echec %@ %ld", e.domain, e.code)
+        note("echec \(e.domain) \(e.code)")
         if e.code == NSURLErrorCancelled || e.domain == "WebKitErrorDomain" { return }
         if secours { panne() } else { copie() }
     }
