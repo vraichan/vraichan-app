@@ -36,7 +36,8 @@ let b = await nb(); console.log(`    écran éteint : ${b - a} positions reçues
 // Veille légère : arrive écran éteint, même en roulant. Veille profonde : seulement téléphone posé sans bouger longtemps, le GPS est alors coupé par Android.
 sh("dumpsys deviceidle enable"); console.log("    " + sh("dumpsys deviceidle force-idle light").trim()); a = await nb(); await avancer(3); b = await nb(); console.log(`    veille légère forcée : ${b - a} positions reçues sur 3 (${sh("dumpsys deviceidle get light").trim()})`); ok("veille légère : le partage continue", b - a >= 2);
 sh("dumpsys deviceidle unforce"); console.log("    " + sh("dumpsys deviceidle force-idle deep").trim()); a = await nb(); await avancer(2); console.log(`    veille profonde forcée : ${(await nb()) - a} positions reçues sur 2 (${sh("dumpsys deviceidle get deep").trim()})`);
-sh("dumpsys deviceidle unforce"); await attendre(5); a = await nb(); await avancer(3); b = await nb(); console.log(`    après la veille profonde : ${b - a} positions reçues sur 3`); ok("après une longue immobilité : le partage reprend seul", b - a >= 1);
+// Le camion repart : on simule le mouvement que le téléphone détecte.
+sh("dumpsys deviceidle unforce"); console.log("    mouvement : " + sh("dumpsys deviceidle motion").trim() + " " + sh("dumpsys deviceidle get deep").trim()); await attendre(5); a = await nb(); await avancer(3); b = await nb(); console.log(`    après la veille profonde : ${b - a} positions reçues sur 3`); ok("le camion repart après une longue immobilité : le partage reprend seul", b - a >= 1);
 
 sh("input keyevent KEYCODE_WAKEUP"); sh("wm dismiss-keyguard"); sh("am start -W -a android.settings.SETTINGS"); a = await nb(); await avancer(2); ok("autre appli ouverte : le partage continue", (await nb()) - a >= 1);
 
