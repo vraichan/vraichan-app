@@ -11,7 +11,11 @@ permissions:
 
 jobs:
   iphone:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel, macos-14, macos-15]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -37,4 +41,4 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/i && cp images/* /tmp/i/ && cd /tmp/i && git init -q && git add . && git -c user.name=essai -c user.email=contact@vraichan.com commit -qm "Images iPhone"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/essai-images-iphone
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/essai-images-iphone-${{ matrix.os }}
