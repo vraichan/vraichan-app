@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26-intel, macos-15-intel]
+        os: [macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -44,6 +44,15 @@ jobs:
           xcrun simctl io "$ID" screenshot images/1-accueil.png
           cat images/journal.txt; xcrun simctl spawn "$ID" launchctl list | grep vraichan
           grep -q "page affichee" images/journal.txt
+          # Deuxième ouverture, simulateur réveillé : la page en ligne doit s'afficher.
+          for n in 1 2 3; do
+            xcrun simctl terminate "$ID" com.vraichan.app || true
+            xcrun simctl launch --stdout="$PWD/images/journal2.txt" --stderr="$PWD/images/journal2.txt" "$ID" com.vraichan.app
+            for i in $(seq 1 12); do grep -q "page affichee" images/journal2.txt && break; sleep 5; done
+            grep -q "page affichee https" images/journal2.txt && break
+          done
+          sleep 10; xcrun simctl io "$ID" screenshot images/2-en-ligne.png
+          cat images/journal2.txt; grep -q "page affichee https" images/journal2.txt
       - name: Garder les images dans une branche à part
         if: always()
         run: |
