@@ -10,7 +10,7 @@ def arbre():
 def trouve(t,x=None):
     for m in re.finditer(r'<node [^>]*?>',x or arbre()):
         g=m.group(0)
-        if re.search(r'(text|content-desc|resource-id|hint)="[^"]*'+t+'[^"]*"',g):
+        if re.search(r'(text|content-desc|resource-id|hint)="(?!Preview|Aper)[^"]*'+t+'[^"]*"',g):
             b=list(map(int,re.search(r'bounds="\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]"',g).groups()))
             if b[3]-b[1]>8: return (b[0]+b[2])//2,(b[1]+b[3])//2
 def tape(t,essais=9,defile=True):
