@@ -388,7 +388,7 @@ var CATALOGUE = {
     titre: "Matériaux de construction",
     intro: "Prix TTC. Touchez, commandez.",
     conditions: function () { return [
-      "Ciment Bélier : prix grossiste dès 20 t d'une même marque. Seulement avec votre camion, dès 10 t.",
+      "Ciment Bélier : à partir de 20 t, seulement avec votre camion.",
       "Ciment Dangote : à partir de 25 t. Le prix est celui du ciment seul, à charger à l'usine Dangote d'Attinguié.",
       "Ciment Guépard : minimum 10 t avec votre camion ou 20 t avec la livraison, disponibilité et délai confirmés avant tout paiement.",
       "Guépard à Abidjan : seulement avec votre camion.",
@@ -407,9 +407,9 @@ var CATALOGUE = {
         { nom: "Ciment Dangote CPA 42.5R", detail: "Sac de 50 kg · béton, prise rapide · dès 25 t", unite: "t", pas: 5, ciment: true }
       ]},
       { titre: "Ciment Bélier", produits: [
-        { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, camionSeul: true, prix: 85000, gros: 82000 },
-        { nom: "Ciment Fangah CEM V 32.5", detail: "Maçonnerie, enduits", unite: "t", pas: 10, ciment: true, camionSeul: true, prix: 79000, gros: 76000 },
-        { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10, ciment: true, camionSeul: true, prix: 101250, gros: 99000 }
+        { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, camionSeul: true, prix: 82000, gros: 82000 },
+        { nom: "Ciment Fangah CEM V 32.5", detail: "Maçonnerie, enduits", unite: "t", pas: 10, ciment: true, camionSeul: true, prix: 76000, gros: 76000 },
+        { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10, ciment: true, camionSeul: true, prix: 99000, gros: 99000 }
       ]},
       { titre: "Ciment Guépard", produits: [
         { nom: "Ciment Guépard Costo 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits", unite: "t", pas: 10, ciment: true, camionAbidjan: true, prix: 76000, gros: 76000 },
@@ -477,7 +477,7 @@ function choisis() {
   return Object.keys(quantites).map(function (k) { return quantites[k]; }).filter(function (i) { return i.qte > 0; });
 }
 
-var REGLES = { seuilGros: 20, minLivre: 20, minCamion: 10, minDangote: 25, sacsParTonne: 20 };
+var REGLES = { seuilGros: 20, minLivre: 20, minCamion: 10, minDangote: 25, minBelier: 20, sacsParTonne: 20 };
 var TRANSPORT = { "Abidjan": 4500, "Abengourou": 5400, "Yamoussoukro": 6000, "Bouaké": 8500, "Korhogo": 16000 };
 
 var DECHARGE = 1000;
@@ -669,6 +669,11 @@ function changer(id, sens) {
   var it = quantites[id], n = it.qte + sens * it.produit.pas;
   /* Dangote se vend à partir de 25 t : le premier ajout propose directement 25 t. */
   if (sens > 0 && it.produit.marque === "Ciment Dangote" && !choisis().some(function (i) { return i.produit.marque === "Ciment Dangote"; })) { n = REGLES.minDangote; }
+  /* Bélier : minimum 20 t (décision du 25/12/2026). */
+  if (it.produit.marque === "Ciment Bélier" && n > 0 && n < REGLES.minBelier) {
+    var autres = choisis().reduce(function (s, i) { return s + (i !== it && i.produit.marque === "Ciment Bélier" ? i.qte : 0); }, 0);
+    if (autres + n < REGLES.minBelier) { n = sens > 0 ? REGLES.minBelier - autres : 0; }
+  }
   fixer(id, n);
 }
 
@@ -721,10 +726,11 @@ function calcul() {
   /* Option déchargement : environ 1 000 F/t, seulement en livraison. Sans l'option, le client décharge. */
   var decharge = t && mode !== "camion" && document.getElementById("decharge").checked ? t * DECHARGE : 0;
   var qd = parMarque["Ciment Dangote"] || 0, manqueDangote = qd && qd < REGLES.minDangote ? REGLES.minDangote - qd : 0;
+  var qb = parMarque["Ciment Bélier"] || 0, manqueBelier = qb && qb < REGLES.minBelier ? REGLES.minBelier - qb : 0;
   /* Bélier partout, et Guépard à Abidjan : seulement avec le camion du client (décisions du 24/12/2026). */
   var camionSeul = mode !== "camion" ? items.filter(function (i) { return i.produit.camionSeul || (mode === "Abidjan" && i.produit.camionAbidjan); }).map(function (i) { return i.produit.nom; }) : [];
   var min = mode === "camion" ? REGLES.minCamion : REGLES.minLivre;
-  return { items: items, t: t, gros: gros, grosMarques: grosMarques, manque: manque, mode: mode, transport: transport, decharge: decharge, total: total + transport + decharge, devis: devis, lignes: lignes, min: min, ok: !t || (t >= min && !manqueDangote && !camionSeul.length), camionSeul: camionSeul, manqueDangote: manqueDangote };
+  return { items: items, t: t, gros: gros, grosMarques: grosMarques, manque: manque, mode: mode, transport: transport, decharge: decharge, total: total + transport + decharge, devis: devis, lignes: lignes, min: min, ok: !t || (t >= min && !manqueDangote && !manqueBelier && !camionSeul.length), camionSeul: camionSeul, manqueDangote: manqueDangote, manqueBelier: manqueBelier };
 }
 
 function texteDecharge(c) { return c.decharge ? "Déchargement par VRAICHAN (option, environ 1 000 F/t) : " + f(c.decharge) : "Déchargement : à la charge du client"; }
@@ -756,6 +762,7 @@ function majBouton() {
   var msg = "";
   if (c.camionSeul.length) { msg = c.camionSeul.join(" et ") + " : seulement avec votre camion. Choisissez « Sans livraison, je viens avec mon camion », ou prenez du ciment Dangote pour être livré."; }
   else if (c.manqueDangote) { msg = "Ciment Dangote à partir de " + REGLES.minDangote + " t : ajoutez " + c.manqueDangote + " t."; }
+  else if (c.manqueBelier) { msg = "Ciment Bélier à partir de " + REGLES.minBelier + " t : ajoutez " + c.manqueBelier + " t."; }
   else if (c.t && !c.ok) { msg = "Minimum " + c.min + " t de ciment " + (c.mode === "camion" ? "avec votre camion" : "en livraison") + " : ajoutez " + (c.min - c.t) + " t."; }
   else if (c.t && !c.items.some(function (i) { return i.produit.ciment && i.produit.prix; })) { msg = "Prix confirmé par VRAICHAN sur WhatsApp."; }
   else if (c.t && !c.gros) { msg = "Prix grossiste dès 20 t d'une même marque : encore " + c.manque.join(", ") + "." + (c.grosMarques.length ? " Prix grossiste déjà appliqué : " + c.grosMarques.join(", ") + "." : ""); }
@@ -764,9 +771,9 @@ function majBouton() {
   note.className = msg ? "note" : "note cache";
   note.style.color = (c.t && !c.ok) ? "var(--rouge)" : "var(--feuille)";
   document.getElementById("barre-texte").innerHTML = "<b>" + (c.camionSeul.length ? "Livraison à changer" : c.total ? f(c.total) : "Prix sur devis") + "</b>" +
-    (c.camionSeul.length ? "Seulement avec votre camion" : c.t && !c.ok ? "Encore " + (c.manqueDangote || c.min - c.t) + " t pour le minimum" : n + " produit" + (n > 1 ? "s" : "") + (c.transport ? ", dont livraison " + f(c.transport) : "") + (c.devis && c.total ? ", hors devis" : ""));
+    (c.camionSeul.length ? "Seulement avec votre camion" : c.t && !c.ok ? "Encore " + (c.manqueDangote || c.manqueBelier || c.min - c.t) + " t pour le minimum" : n + " produit" + (n > 1 ? "s" : "") + (c.transport ? ", dont livraison " + f(c.transport) : "") + (c.devis && c.total ? ", hors devis" : ""));
   b.disabled = n === 0;
-  b.textContent = n === 0 ? "Choisissez vos produits" : (c.camionSeul.length ? "Choisir mon camion" : !c.ok ? "Ajouter " + (c.manqueDangote || c.min - c.t) + " t et commander" : "Commander");
+  b.textContent = n === 0 ? "Choisissez vos produits" : (c.camionSeul.length ? "Choisir mon camion" : !c.ok ? "Ajouter " + (c.manqueDangote || c.manqueBelier || c.min - c.t) + " t et commander" : "Commander");
 }
 
 function voir(cle) {
@@ -919,10 +926,10 @@ function voirDevisPdf() { window.open(demande.lien, "_blank") || (window.locatio
 
 function completerCiment(c) {
   /* Sous le minimum de ciment : on ajoute ce qui manque au ciment déjà choisi (le plus gros), au lieu de bloquer la commande. */
-  var ciments = c.items.filter(function (i) { return i.produit.ciment && (!c.manqueDangote || i.produit.marque === "Ciment Dangote"); }).sort(function (x, y) { return y.qte - x.qte; });
+  var ciments = c.items.filter(function (i) { return i.produit.ciment && (c.manqueDangote ? i.produit.marque === "Ciment Dangote" : !c.manqueBelier || i.produit.marque === "Ciment Bélier"); }).sort(function (x, y) { return y.qte - x.qte; });
   if (!ciments.length) { return; }
   var it = ciments[0], id = Object.keys(quantites).filter(function (k) { return quantites[k] === it; })[0];
-  var manque = c.manqueDangote || c.min - c.t, pas = it.produit.pas || 1;
+  var manque = c.manqueDangote || c.manqueBelier || c.min - c.t, pas = it.produit.pas || 1;
   it.qte += Math.ceil(manque / pas) * pas;
   majBouton();
 }
