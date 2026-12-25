@@ -173,7 +173,7 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
 @media(max-width:900px){.tour{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.tour{grid-template-columns:1fr 1fr}.sv{justify-content:start}.eu button,.eu div{grid-template-columns:32px 82px 1fr 50px}}
 .pel{grid-template-columns:repeat(4,minmax(0,1fr))}.fr2{background:#fff4e0;border-radius:10px;padding:12px 14px}@media(max-width:560px){.pel{grid-template-columns:1fr 1fr}}
 .etc{list-style:none;padding:0;margin:10px 0 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;counter-reset:c}.etc li{counter-increment:c;background:#e8eef7;border-radius:12px;padding:14px;color:var(--gris)}.etc li::before{content:counter(c);display:block;font-size:30px;font-weight:800;line-height:1;color:#0b3d78;margin-bottom:6px}.etc b{display:block;color:var(--encre)}@media(max-width:800px){.etc{grid-template-columns:1fr 1fr}}
-</style>
+.pvb{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.wv{background:#1dc8ff!important;border-color:#1dc8ff!important;color:#06263a!important;margin:4px 0}.pva{background:#fff8ef;border:1px solid #f3d6b4;border-radius:8px;padding:12px 14px}#pv-erreur{color:#b3261e;font-weight:700}.pv{padding-top:18px}.pv h1{font-size:clamp(22px,5vw,28px);line-height:1.15;margin:0 0 6px}.pv h2{font-size:20px;margin:0 0 8px}.pvc{background:#fff;border-radius:10px;padding:16px;margin:14px 0}.pvc p{margin:12px 0}.pvc a.secondaire{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}.pvc .commander,.pvc .secondaire{max-width:420px;margin-top:0}@media(max-width:480px){.onglets button{font-size:14.5px;padding-left:2px;padding-right:2px}.onglets .oi{display:none}}</style>
 </head>
 <body>
 <header><div class="large">
@@ -186,11 +186,46 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
   <button id="btn-btp" class="actif" onclick="voir('btp')"><svg class="oi" viewBox="0 0 26 24" aria-hidden="true"><path fill="#e07b39" d="M1 17h11v6H1zM14 17h11v6H14zM1 1h11v6H1zM14 1h11v6H14z"/><path fill="#c9602a" d="M1 9h5v6H1zM8 9h10v6H8zM20 9h5v6h-5z"/></svg>Matériaux</button>
   <button id="btn-vivrier" onclick="voir('vivrier')">Vivrier</button>
   <button id="btn-voyage" onclick="voir('voyage')"><svg class="oi" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc93c" d="M21 16v-2l-8-5V3.500a1.500 1.500 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z"/></svg>Voyage</button>
+  <button id="btn-paiement" onclick="voir('paiement')">Paiement</button>
 </div></nav>
 
 <main>
 <div id="page-btp"></div>
 <div id="page-vivrier" class="cache"></div>
+
+<div id="page-paiement" class="cache"><div class="large pv">
+<h1>Payer et envoyer votre preuve</h1>
+<p class="intro lead">Payez, puis envoyez la capture ou l'avis de virement. Nous vérifions et nous vous répondons.</p>
+<div class="carte pvc"><h2>1. Vous payez</h2>
+  <p><b>Wave</b> : touchez le bouton. Écrivez d'abord le montant plus bas si vous voulez qu'il soit déjà rempli.</p>
+  <a class="secondaire wv" id="pv-wave" href="https://pay.wave.com/m/M_ci_yUw4kyEOs0dS/c/ci/" target="_blank" rel="noopener">Payer avec Wave</a>
+  <p><b>Orange Money</b> : au <b>07 58 86 68 86</b>. Vérifiez le nom VRAICHAN avant de valider.</p>
+  <p><b>Virement ou dépôt à la banque</b> : le RIB s'affiche à la fin de votre commande. Vous ne l'avez pas ?</p>
+  <div class="pvb"><a class="secondaire" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20payer%20par%20virement.%20Merci%20de%20m%27envoyer%20votre%20RIB.%0A-%20Nom%20%3A%20%0A-%20Commande%20ou%20devis%20n%C2%B0%20%3A%20">Demander le RIB sur WhatsApp</a><a class="secondaire" href="mailto:contact@vraichan.com?subject=Demande%20de%20RIB&body=Bonjour%20VRAICHAN%2C%0A%0AJe%20souhaite%20payer%20par%20virement.%20Merci%20de%20m%27envoyer%20votre%20RIB.%0ANom%20%3A%20%0ACommande%20ou%20devis%20n%C2%B0%20%3A%20%0A">Demander le RIB par mail</a></div>
+  <p><b>Chèque</b> : à l'ordre de VRAICHAN SARL, avec le numéro de commande au dos.</p>
+  <p>Nous ne prenons <b>pas d'espèces</b>. Mettez toujours votre numéro de commande dans le motif.</p>
+  <p class="pva"><b>Attention aux fraudes.</b> Notre RIB ne change jamais par simple message. Si on vous annonce un nouveau compte, ne payez pas : appelez d'abord le <a style="white-space:nowrap" href="tel:+2252722498231">27 22 49 82 31</a>.</p>
+</div>
+<div class="carte pvc" id="preuve"><h2>2. Vous envoyez la preuve</h2>
+  <div class="pvf">
+  <label class="champ">Votre nom ou votre entreprise<input id="pv-nom" autocomplete="name" maxlength="80"></label>
+  <label class="champ">Numéro de commande ou de devis<input id="pv-ref" autocomplete="off" maxlength="40"></label>
+  <label class="champ">Montant payé (F CFA)<input id="pv-montant" inputmode="numeric" autocomplete="off" maxlength="14"></label>
+  <label class="champ">Moyen de paiement<select id="pv-moyen"><option>Wave</option><option>Orange Money</option><option>Virement bancaire</option><option>Dépôt à la banque</option><option>Chèque</option></select></label>
+  <label class="champ">Date du paiement<input id="pv-date" type="date"></label>
+  <div id="pv-fichier"><label class="champ">Photo, capture ou PDF de la preuve<input id="pv-photo" type="file" accept="image/*,application/pdf"></label></div>
+  </div>
+  <p id="pv-joindre" class="pva">Après avoir touché le bouton, <b>joignez la capture ou le PDF</b> dans WhatsApp ou dans le mail avant de fermer.</p>
+  <p id="pv-erreur" role="alert"></p>
+  <div class="pvb"><button type="button" class="commander orange" id="pv-partager">Envoyer avec la preuve jointe</button>
+  <button type="button" class="commander" id="pv-wa">Envoyer sur WhatsApp</button>
+  <button type="button" class="secondaire" id="pv-mail">Envoyer par mail</button></div>
+  <p class="petit" id="pv-aide">« Envoyer avec la preuve jointe » : choisissez WhatsApp ou votre mail, puis VRAICHAN (07 58 86 68 86 ou contact@vraichan.com).</p>
+</div>
+<div class="carte pvc"><h2>3. Nous validons</h2>
+  <p>Votre commande est validée quand <b>l'argent est arrivé sur notre compte</b>, pas à la réception de la preuve. Un virement entre deux banques peut prendre 24 à 72 h ouvrées. L'enlèvement ou la livraison vient ensuite.</p>
+</div>
+</div></div>
 
 <div id="page-voyage" class="cache"><div class="voyage">
   <div class="tete"><div class="large">
@@ -307,7 +342,8 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
   <p>WhatsApp <a href="https://wa.me/2250564160429">05 64 16 04 29</a> / <a href="https://wa.me/2250758866886">07 58 86 68 86</a></p>
   <p>Fixe <a href="tel:+2252722498231">27 22 49 82 31</a></p>
   <p><a href="mailto:contact@vraichan.com">contact@vraichan.com</a></p>
-  <p style="margin-top:16px"><a href="https://vraichan.com/compte.html">Compte pro</a></p>
+  <p style="margin-top:16px"><a href="#paiement" onclick="voir('paiement')">Paiement et preuve de virement</a></p>
+  <p><a href="https://vraichan.com/compte.html">Compte pro</a></p>
   <p><a href="https://vraichan.com/">Site vraichan.com</a></p>
   <p><a href="https://vraichan.com/confidentialite.html">Confidentialité</a></p>
   <p><a href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20devenir%20fournisseur.%20Mes%20produits%20%3A%20">Devenir fournisseur VRAICHAN</a></p>
@@ -747,7 +783,7 @@ function majBouton() {
   document.getElementById("bloc-mode").classList.toggle("cache", !c.t);
   document.getElementById("lien-livraison").classList.toggle("cache", !c.t);
   document.getElementById("bloc-decharge").classList.toggle("cache", !c.t || c.mode === "camion");
-  document.getElementById("panier").classList.toggle("cache", !n || pageActive === "voyage");
+  document.getElementById("panier").classList.toggle("cache", !n || pageActive === "voyage" || pageActive === "paiement");
   if (!n) { fermerPanier(); }
 
   document.getElementById("lignes-panier").innerHTML = c.items.map(function (i, k) {
@@ -780,7 +816,7 @@ function majBouton() {
 
 function voir(cle) {
   pageActive = cle;
-  ["btp", "vivrier", "voyage"].forEach(function (k) {
+  ["btp", "vivrier", "voyage", "paiement"].forEach(function (k) {
     document.getElementById("page-" + k).className = k === cle ? "" : "cache";
     document.getElementById("btn-" + k).className = k === cle ? "actif" : "";
     document.getElementById("btn-" + k).setAttribute("aria-pressed", k === cle);
@@ -806,8 +842,37 @@ try {
   var memo = JSON.parse(localStorage.getItem("vraichan_panier") || "{}");
   Object.keys(memo).forEach(function (k) { if (quantites[k] && memo[k] > 0) { quantites[k].qte = Math.ceil(memo[k] / quantites[k].produit.pas) * quantites[k].produit.pas; } });
 } catch (e) {}
-voir(["vivrier", "voyage"].indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : "btp");
+voir(["vivrier", "voyage", "paiement"].indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : "btp");
 lireLien();
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, WAVE = "https://pay.wave.com/m/M_ci_yUw4kyEOs0dS/c/ci/";
+  var peut = false;
+  try { peut = !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] })); } catch (e) {}
+  if (!peut) { $("pv-fichier").classList.add("cache"); $("pv-partager").classList.add("cache"); $("pv-aide").classList.add("cache"); }
+  $("pv-joindre").classList.toggle("cache", peut);
+  function montant() { return parseInt($("pv-montant").value.replace(/\D/g, ""), 10) || 0; }
+  function fcfa(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, " ") + " F CFA"; }
+  $("pv-montant").addEventListener("input", function () {
+    var n = montant(); this.value = n ? fcfa(n).replace(" F CFA", "") : "";
+    $("pv-wave").href = WAVE + (n ? "?amount=" + n : ""); $("pv-wave").textContent = n ? "Payer " + fcfa(n) + " avec Wave" : "Payer avec Wave";
+  });
+  var j = new Date(); $("pv-date").value = j.getFullYear() + "-" + ("0" + (j.getMonth() + 1)).slice(-2) + "-" + ("0" + j.getDate()).slice(-2);
+  try { var u = new URLSearchParams(location.search); if (u.get("ref")) { $("pv-ref").value = u.get("ref").slice(0, 40); } } catch (e) {}
+  function message() {
+    var err = $("pv-erreur"), trou = !$("pv-nom").value.trim() ? ["pv-nom", "Écrivez votre nom."] : !$("pv-ref").value.trim() ? ["pv-ref", "Écrivez le numéro de votre commande ou de votre devis."] : !montant() ? ["pv-montant", "Écrivez le montant payé."] : !$("pv-date").value ? ["pv-date", "Indiquez la date du paiement."] : null;
+    err.textContent = trou ? trou[1] : "";
+    if (trou) { $(trou[0]).focus(); return ""; }
+    return "Bonjour VRAICHAN, voici la preuve de mon paiement.\n- Nom : " + $("pv-nom").value.trim() + "\n- Commande ou devis : " + $("pv-ref").value.trim() + "\n- Montant : " + fcfa(montant()) + "\n- Moyen : " + $("pv-moyen").value + "\n- Date : " + $("pv-date").value.split("-").reverse().join("/");
+  }
+  $("pv-partager").onclick = function () {
+    var m = message(), fi = $("pv-photo").files[0]; if (!m) { return; }
+    if (!fi) { $("pv-erreur").textContent = "Choisissez la photo ou le PDF de la preuve."; return; }
+    if (!navigator.canShare({ files: [fi] })) { $("pv-erreur").textContent = "Ce fichier ne peut pas être envoyé ainsi. Utilisez WhatsApp ou le mail, puis joignez-le."; return; }
+    navigator.share({ files: [fi], title: "Preuve de paiement " + $("pv-ref").value.trim(), text: m }).catch(function (e) { if (e && e.name !== "AbortError") { $("pv-erreur").textContent = "L'envoi n'a pas marché. Utilisez WhatsApp ou le mail, puis joignez la preuve."; } });
+  };
+  $("pv-wa").onclick = function () { var m = message(); if (m) { location.href = "https://wa.me/2250758866886?text=" + encodeURIComponent(m + "\n\nJe joins la capture ou le PDF juste après ce message."); } };
+  $("pv-mail").onclick = function () { var m = message(); if (m) { location.href = "mailto:contact@vraichan.com?subject=" + encodeURIComponent("Preuve de paiement – " + $("pv-ref").value.trim()) + "&body=" + encodeURIComponent(m + "\n\n(Joignez ici la capture ou le PDF avant d'envoyer.)"); } };
+})();
 </script>
 <script>
 /* Registre des devis : chaque demande est enregistrée dans le Google Forms
