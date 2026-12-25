@@ -173,7 +173,7 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
 @media(max-width:900px){.tour{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.tour{grid-template-columns:1fr 1fr}.sv{justify-content:start}.eu button,.eu div{grid-template-columns:32px 82px 1fr 50px}}
 .pel{grid-template-columns:repeat(4,minmax(0,1fr))}.fr2{background:#fff4e0;border-radius:10px;padding:12px 14px}@media(max-width:560px){.pel{grid-template-columns:1fr 1fr}}
 .etc{list-style:none;padding:0;margin:10px 0 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;counter-reset:c}.etc li{counter-increment:c;background:#e8eef7;border-radius:12px;padding:14px;color:var(--gris)}.etc li::before{content:counter(c);display:block;font-size:30px;font-weight:800;line-height:1;color:#0b3d78;margin-bottom:6px}.etc b{display:block;color:var(--encre)}@media(max-width:800px){.etc{grid-template-columns:1fr 1fr}}
-.pvb{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.wv{background:#1dc8ff!important;border-color:#1dc8ff!important;color:#06263a!important;margin:4px 0}.pva{background:#fff8ef;border:1px solid #f3d6b4;border-radius:8px;padding:12px 14px}#pv-erreur{color:#b3261e;font-weight:700}.pv{padding-top:18px}.pv h1{font-size:clamp(22px,5vw,28px);line-height:1.15;margin:0 0 6px}.pv h2{font-size:20px;margin:0 0 8px}.pvc{background:#fff;border-radius:10px;padding:16px;margin:14px 0}.pvc p{margin:12px 0}.pvc a.secondaire{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}.pvc .commander,.pvc .secondaire{max-width:420px;margin-top:0}@media(max-width:480px){.onglets button{font-size:14.5px;padding-left:2px;padding-right:2px}.onglets .oi{display:none}}</style>
+.pvb>*+*{margin-top:8px}.pvb{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.wv{background:#1dc8ff!important;border-color:#1dc8ff!important;color:#06263a!important;margin:4px 0}.pva{background:#fff8ef;border:1px solid #f3d6b4;border-radius:8px;padding:12px 14px}#pv-erreur{color:#b3261e;font-weight:700}.pv{padding-top:18px}.pv h1{font-size:clamp(22px,5vw,28px);line-height:1.15;margin:0 0 6px}.pv h2{font-size:20px;margin:0 0 8px}.pvc{background:#fff;border-radius:10px;padding:16px;margin:14px 0}.pvc p{margin:12px 0}.pvc a.secondaire{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}.pvc .commander,.pvc .secondaire{max-width:420px;margin-top:0}@media(max-width:480px){.onglets button{font-size:14.5px;padding-left:2px;padding-right:2px}.onglets .oi{display:none}}</style>
 </head>
 <body>
 <header><div class="large">
@@ -846,8 +846,9 @@ voir(["vivrier", "voyage", "paiement"].indexOf(location.hash.slice(1)) >= 0 ? lo
 lireLien();
 (function () {
   var $ = function (i) { return document.getElementById(i); }, WAVE = "https://pay.wave.com/m/M_ci_yUw4kyEOs0dS/c/ci/";
-  var peut = false;
-  try { peut = !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] })); } catch (e) {}
+  // L'appli Android 1.44 et plus joint le fichier elle-même (adresse vraichan-partage:).
+  var parAppli = navigator.userAgent.indexOf("VRAICHAN-Partage") >= 0, peut = parAppli;
+  try { peut = peut || !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] })); } catch (e) {}
   if (!peut) { $("pv-fichier").classList.add("cache"); $("pv-partager").classList.add("cache"); $("pv-aide").classList.add("cache"); }
   $("pv-joindre").classList.toggle("cache", peut);
   function montant() { return parseInt($("pv-montant").value.replace(/\D/g, ""), 10) || 0; }
@@ -867,6 +868,7 @@ lireLien();
   $("pv-partager").onclick = function () {
     var m = message(), fi = $("pv-photo").files[0]; if (!m) { return; }
     if (!fi) { $("pv-erreur").textContent = "Choisissez la photo ou le PDF de la preuve."; return; }
+    if (parAppli) { location.href = "vraichan-partage:" + encodeURIComponent(m); return; }
     if (!navigator.canShare({ files: [fi] })) { $("pv-erreur").textContent = "Ce fichier ne peut pas être envoyé ainsi. Utilisez WhatsApp ou le mail, puis joignez-le."; return; }
     navigator.share({ files: [fi], title: "Preuve de paiement " + $("pv-ref").value.trim(), text: m }).catch(function (e) { if (e && e.name !== "AbortError") { $("pv-erreur").textContent = "L'envoi n'a pas marché. Utilisez WhatsApp ou le mail, puis joignez la preuve."; } });
   };

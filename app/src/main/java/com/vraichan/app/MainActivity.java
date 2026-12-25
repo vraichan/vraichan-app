@@ -1,6 +1,7 @@
 package com.vraichan.app;
 
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -11,12 +12,15 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.WindowInsets;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 
 /**
  * L'appli affiche la page en ligne : chaque mise à jour publiée arrive chez tous les clients.
@@ -29,6 +33,8 @@ public class MainActivity extends Activity {
     private static final int EN_LIGNE = 0;
     private static final int DERNIERE_RECUE = 1;
     private static final int COPIE_APK = 2;
+    private static final String PARTAGE = "vraichan-partage:";
+    private static final int CHOIX_FICHIER = 1;
     private static final long ATTENTE = 10_000L;
     private static final long PERIME = 30 * 60_000L;
 
@@ -43,6 +49,8 @@ public class MainActivity extends Activity {
     private int etape;
     private boolean effacerHistorique;
     private long quitteA;
+    private ValueCallback<Uri[]> attendFichier;
+    private Uri preuve;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,10 +60,14 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         // Permet à la page de savoir qu'elle est ouverte dans l'appli.
-        s.setUserAgentString(s.getUserAgentString() + " VRAICHAN-Appli");
+        s.setUserAgentString(s.getUserAgentString() + " VRAICHAN-Appli VRAICHAN-Partage");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                if (url.startsWith(PARTAGE)) {
+                    partager(Uri.decode(url.substring(PARTAGE.length())));
+                    return true;
+                }
                 if (url.startsWith("file:") || estPageAppli(url)) {
                     return false;
                 }
@@ -96,8 +108,69 @@ public class MainActivity extends Activity {
                 }
             }
         });
+        // Preuve de paiement : photo ou PDF choisi par le client.
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> retour, FileChooserParams demande) {
+                rendreFichier(null);
+                attendFichier = retour;
+                Intent choix = new Intent(Intent.ACTION_GET_CONTENT);
+                choix.addCategory(Intent.CATEGORY_OPENABLE);
+                choix.setType("*/*");
+                choix.putExtra(Intent.EXTRA_MIME_TYPES, new String[] {"image/*", "application/pdf"});
+                try {
+                    startActivityForResult(choix, CHOIX_FICHIER);
+                } catch (Exception e) {
+                    rendreFichier(null);
+                }
+                return true;
+            }
+        });
         charger(EN_LIGNE);
         setContentView(cadre());
+    }
+
+    @Override
+    protected void onActivityResult(int demande, int resultat, Intent donnees) {
+        if (demande != CHOIX_FICHIER) {
+            super.onActivityResult(demande, resultat, donnees);
+            return;
+        }
+        Uri choisi = resultat == RESULT_OK && donnees != null ? donnees.getData() : null;
+        // Seulement un fichier donné par le sélecteur, jamais un fichier interne de l'appli.
+        if (choisi != null && !"content".equals(choisi.getScheme())) {
+            choisi = null;
+        }
+        preuve = choisi;
+        rendreFichier(choisi);
+    }
+
+    private void rendreFichier(Uri choisi) {
+        if (attendFichier != null) {
+            attendFichier.onReceiveValue(choisi == null ? null : new Uri[] {choisi});
+            attendFichier = null;
+        }
+    }
+
+    /** Ouvre WhatsApp, le mail… avec le message et la preuve déjà jointe. Le client choisit et envoie lui-même. */
+    private void partager(String message) {
+        try {
+            if (preuve == null) {
+                throw new IllegalStateException();
+            }
+            String type = getContentResolver().getType(preuve);
+            Intent envoi = new Intent(Intent.ACTION_SEND);
+            envoi.setType(type == null ? "image/*" : type);
+            envoi.putExtra(Intent.EXTRA_STREAM, preuve);
+            envoi.putExtra(Intent.EXTRA_TEXT, message);
+            envoi.putExtra(Intent.EXTRA_SUBJECT, "Preuve de paiement");
+            envoi.putExtra(Intent.EXTRA_EMAIL, new String[] {"contact@vraichan.com"});
+            envoi.setClipData(ClipData.newRawUri("preuve", preuve));
+            envoi.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(envoi, "Envoyer la preuve à VRAICHAN"));
+        } catch (Exception e) {
+            Toast.makeText(this, "Choisissez de nouveau la photo ou le PDF.", Toast.LENGTH_LONG).show();
+        }
     }
 
     /** Android 15 et plus : la page s'arrête aux barres du téléphone et au clavier, sur fond vert VRAICHAN. */
