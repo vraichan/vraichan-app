@@ -4,6 +4,7 @@ name: Appli iPhone
 on:
   push:
     branches: [iphone]
+    paths: [ios/**, '!ios/captures/**', app/src/main/assets/**, .github/workflows/iphone.yml]
   workflow_dispatch:
 
 permissions:
@@ -14,12 +15,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-26-intel, macos-15]
+        os: [macos-26-intel, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen
+      - name: Installer xcodegen
+        run: |
+          curl -fsSL -o /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.42.0/xcodegen.zip
+          unzip -q /tmp/x.zip -d /tmp/x && echo "/tmp/x/xcodegen/bin" >> "$GITHUB_PATH"
       - name: Construire
         run: |
           xcodebuild -version

@@ -1,0 +1,33 @@
+name: Envoyer à l'App Store
+# À lancer à la main, une fois le compte Apple Developer payé et les trois secrets ajoutés par le gérant :
+# APPLE_ISSUER, APPLE_KEY_ID, APPLE_KEY_P8 (App Store Connect > Utilisateurs et accès > Intégrations), et la variable APPLE_TEAM.
+# Dépose la version dans App Store Connect (TestFlight). La mise en vente se valide ensuite dans App Store Connect.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  envoi:
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier les accès
+        env: { K: "${{ secrets.APPLE_KEY_P8 }}", T: "${{ vars.APPLE_TEAM }}" }
+        run: |
+          [ -n "$K" ] && [ -n "$T" ] || { echo "Compte Apple pas encore prêt : secrets manquants."; exit 1; }
+          mkdir -p ~/k && printf '%s' "$K" > ~/k/cle.p8 && chmod 600 ~/k/cle.p8
+      - name: Installer xcodegen
+        run: |
+          curl -fsSL -o /tmp/x.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.42.0/xcodegen.zip
+          unzip -q /tmp/x.zip -d /tmp/x && echo "/tmp/x/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: Construire, signer et déposer
+        run: |
+          cd ios && xcodegen generate
+          A="-allowProvisioningUpdates -authenticationKeyPath $HOME/k/cle.p8 -authenticationKeyID ${{ secrets.APPLE_KEY_ID }} -authenticationKeyIssuerID ${{ secrets.APPLE_ISSUER }}"
+          xcodebuild -project VRAICHAN.xcodeproj -scheme VRAICHAN -configuration Release -destination 'generic/platform=iOS' -archivePath a.xcarchive DEVELOPMENT_TEAM=${{ vars.APPLE_TEAM }} CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGN_STYLE=Automatic $A archive | tail -20
+          cat > o.plist <<P
+          <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>${{ vars.APPLE_TEAM }}</string></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath a.xcarchive -exportOptionsPlist o.plist -exportPath e $A | tail -20
+      - if: always()
+        run: rm -rf ~/k
