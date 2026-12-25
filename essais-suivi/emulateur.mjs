@@ -33,8 +33,10 @@ ok("service au premier plan, avec sa notification", /isForeground=true/.test(ser
 let a = await nb(); sh("input keyevent KEYCODE_SLEEP"); await attendre(3); ok("écran éteint", /mWakefulness=(Asleep|Dozing)/.test(sh("dumpsys power"))); await avancer(4);
 let b = await nb(); console.log(`    écran éteint : ${b - a} positions reçues sur 4`); ok("écran éteint : le partage continue", b - a >= 3 && /mWakefulness=(Asleep|Dozing)/.test(sh("dumpsys power")));
 
-sh("dumpsys deviceidle enable"); console.log("    " + sh("dumpsys deviceidle force-idle deep").trim()); a = await nb(); await avancer(3); b = await nb(); console.log(`    veille profonde forcée : ${b - a} positions reçues sur 3 (${sh("dumpsys deviceidle get deep").trim()})`);
-sh("dumpsys deviceidle unforce"); await attendre(20); const c = await nb(); console.log(`    après la veille profonde : ${c - a} sur 3`); ok("veille profonde : aucune position perdue à la sortie", c - a >= 2);
+// Veille légère : arrive écran éteint, même en roulant. Veille profonde : seulement téléphone posé sans bouger longtemps, le GPS est alors coupé par Android.
+sh("dumpsys deviceidle enable"); console.log("    " + sh("dumpsys deviceidle force-idle light").trim()); a = await nb(); await avancer(3); b = await nb(); console.log(`    veille légère forcée : ${b - a} positions reçues sur 3 (${sh("dumpsys deviceidle get light").trim()})`); ok("veille légère : le partage continue", b - a >= 2);
+sh("dumpsys deviceidle unforce"); console.log("    " + sh("dumpsys deviceidle force-idle deep").trim()); a = await nb(); await avancer(2); console.log(`    veille profonde forcée : ${(await nb()) - a} positions reçues sur 2 (${sh("dumpsys deviceidle get deep").trim()})`);
+sh("dumpsys deviceidle unforce"); await attendre(5); a = await nb(); await avancer(3); b = await nb(); console.log(`    après la veille profonde : ${b - a} positions reçues sur 3`); ok("après une longue immobilité : le partage reprend seul", b - a >= 1);
 
 sh("input keyevent KEYCODE_WAKEUP"); sh("wm dismiss-keyguard"); sh("am start -W -a android.settings.SETTINGS"); a = await nb(); await avancer(2); ok("autre appli ouverte : le partage continue", (await nb()) - a >= 1);
 

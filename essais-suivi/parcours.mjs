@@ -92,6 +92,8 @@ await avancer(3); const fin = await cl.request.post(B + "/rest/v1/rpc/suivi_clie
 // 9. Autres cas
 const au = await telephone(); await au.goto(B + "/suivi/#" + "0".repeat(32)); await au.waitForSelector("text=Ce lien ne correspond à aucune livraison"); ok("lien inventé : rien à voir", !(await au.isVisible("#carte")));
 await cl.goto(B + "/suivi/"); await cl.waitForTimeout(300); ok("sans lien : la liste de ses livraisons sur ce téléphone", (await texte(cl, "#liste")).includes("ESSAI-001"));
+await au.goto(B + "/suivi/"); await au.fill("#lien", "http://x/suivi/#123"); await au.click("#ouvrir"); ok("lien collé incomplet : signalé", (await texte(au, "#texte")).includes("pas complet"));
+await au.fill("#lien", lienClient); await au.click("#ouvrir"); await au.waitForSelector("text=Votre livraison est arrivée"); ok("lien collé : ouvre la livraison", true);
 for (const [k, p] of Object.entries({ eq, cl, ch, au, refus })) ok("aucune erreur de page (" + k + ")", (console.log(p.erreurs.join("\n")), p.erreurs.length === 0));
 const debord = await ch.evaluate(() => document.documentElement.scrollWidth <= innerWidth); ok("la page tient sur un téléphone", debord);
 await nav.close(); console.log(`\n${n} vérifications, 0 échec`);
