@@ -13,3 +13,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "VRAICHAN"
 include ':app'
+include ':chauffeur'

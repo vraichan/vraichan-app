@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+/* Appli du chauffeur, séparée de l'appli des clients : elle seule demande la position du téléphone. */
+android {
+    namespace 'com.vraichan.chauffeur'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.vraichan.chauffeur'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '0.1-essai'
+    }
+
+    signingConfigs {
+        if (System.getenv('CLE_FICHIER')) {
+            vraichan {
+                storeFile file(System.getenv('CLE_FICHIER'))
+                storeType 'PKCS12'
+                storePassword System.getenv('CLE_MDP')
+                keyAlias 'vraichan'
+                keyPassword System.getenv('CLE_MDP')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig System.getenv('CLE_FICHIER') ? signingConfigs.vraichan : signingConfigs.debug
+            manifestPlaceholders = [clair: 'false']
+        }
+        debug {
+            // Pour les essais sur émulateur seulement : base locale sans https.
+            manifestPlaceholders = [clair: 'true']
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

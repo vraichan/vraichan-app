@@ -1,0 +1,80 @@
+name: Essai du suivi GPS
+
+# Branche d'essai seulement. Ne publie rien : ni page, ni version pour les clients. Tout tourne avec des données fictives.
+on:
+  push:
+    branches: [suivi-gps]
+
+permissions:
+  contents: read
+
+jobs:
+  telephone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        android: [29, 34]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: vraichan/vraichan-site
+          ref: suivi-gps
+          path: site
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Page du chauffeur identique à celle du site
+        run: essais-suivi/copier-pages.sh site --verifier
+
+      - name: Construire l'appli Chauffeur (vraie, puis reliée à la base d'essai)
+        run: |
+          gradle :chauffeur:assembleRelease --no-daemon -q
+          sed -i -e 's#URL: "[^"]*"#URL: "http://10.0.2.2:8080"#' -e 's#PAGE: "[^"]*"#PAGE: "http://10.0.2.2:8080/suivi/"#' chauffeur/src/main/assets/suivi/config.js
+          gradle :chauffeur:assembleDebug --no-daemon -q
+
+      - name: Base d'essai locale
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres psql -qc "alter user postgres password 'essai'"
+          curl -sSfL https://github.com/PostgREST/postgrest/releases/download/v12.2.3/postgrest-v12.2.3-linux-static-x64.tar.xz | tar xJ
+          PGURL=postgresql://postgres:essai@127.0.0.1:5432 POSTGREST=$PWD/postgrest essais-suivi/lancer.sh site
+          PGURL=postgresql://postgres:essai@127.0.0.1:5432 node essais-suivi/droits.mjs
+
+      - name: Démarrer le téléphone simulé
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          O="$ANDROID_HOME/cmdline-tools/latest/bin"; I="system-images;android-${{ matrix.android }};default;x86_64"
+          "$O/sdkmanager" --install emulator platform-tools "$I" </dev/null | tail -1
+          echo no | "$O/avdmanager" create avd -n essai -k "$I" -d pixel_4
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/emulateur.log 2>&1 &
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          for i in $(seq 100); do [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
+          sleep 10
+
+      - name: Livraison fictive, écran éteint et sans réseau
+        run: node essais-suivi/emulateur.mjs chauffeur/build/outputs/apk/debug/chauffeur-debug.apk images
+
+      - name: Journal en cas d'échec
+        if: failure()
+        run: tail -5 /tmp/emulateur.log; "$ANDROID_HOME/platform-tools/adb" logcat -d | grep -iE 'vraichan|AndroidRuntime|chromium' | tail -80
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: images-android-${{ matrix.android }}
+          path: images
+      - uses: actions/upload-artifact@v4
+        if: matrix.android == 34
+        with:
+          name: VRAICHAN-Chauffeur-essai
+          path: chauffeur/build/outputs/apk/release/*.apk
