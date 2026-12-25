@@ -1,0 +1,33 @@
+name: VRAICHAN
+options:
+  bundleIdPrefix: com.vraichan
+  deploymentTarget: { iOS: "15.0" }
+targets:
+  VRAICHAN:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Assets.xcassets
+      - PrivacyInfo.xcprivacy
+      - { path: ../app/src/main/assets, type: folder, buildPhase: resources, name: copie }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.vraichan.app
+        MARKETING_VERSION: "1.41"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: VRAICHAN
+        CFBundleDevelopmentRegion: fr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: { UIColorName: "" }
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.shopping
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]

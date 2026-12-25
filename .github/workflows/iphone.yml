@@ -1,0 +1,40 @@
+name: Appli iPhone
+
+# Construit l'appli iPhone et prend des images. Ne publie rien : la mise sur l'App Store demande le compte Apple.
+on:
+  push:
+    branches: [iphone]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  iphone:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Construire
+        run: |
+          xcodebuild -version
+          cd ios && xcodegen generate
+          xcodebuild -project VRAICHAN.xcodeproj -scheme VRAICHAN -configuration Release -sdk iphonesimulator -derivedDataPath d CODE_SIGNING_ALLOWED=NO build | tail -30
+          xcodebuild -project VRAICHAN.xcodeproj -scheme VRAICHAN -configuration Release -sdk iphoneos -derivedDataPath d CODE_SIGNING_ALLOWED=NO build | tail -5
+          ls d/Build/Products/Release-iphonesimulator/VRAICHAN.app | head -30
+      - name: Essayer sur un iPhone simulé
+        run: |
+          mkdir -p images
+          ID=$(xcrun simctl list devices available | grep -E 'iPhone .*Pro Max' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl list devices available | grep "$ID"
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" ios/d/Build/Products/Release-iphonesimulator/VRAICHAN.app
+          xcrun simctl launch "$ID" com.vraichan.app; sleep 30
+          xcrun simctl io "$ID" screenshot images/1-accueil.png
+          xcrun simctl spawn "$ID" launchctl list | grep vraichan
+      - name: Garder les images dans une branche à part
+        if: always()
+        run: |
+          mkdir -p /tmp/i && cp images/* /tmp/i/ && cd /tmp/i && git init -q && git add . && git -c user.name=essai -c user.email=contact@vraichan.com commit -qm "Images iPhone"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/essai-images-iphone

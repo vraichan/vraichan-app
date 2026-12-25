@@ -1,3 +1,6 @@
 *.p12
 *.jks
 *.keystore
+ios/*.xcodeproj
+ios/d/
+ios/Info.plist

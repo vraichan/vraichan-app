@@ -1,0 +1,127 @@
+import SafariServices
+import UIKit
+import WebKit
+
+@main
+final class AppDelegate: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        window = UIWindow(frame: UIScreen.main.bounds)
+        window?.rootViewController = PageController()
+        window?.makeKeyAndVisible()
+        return true
+    }
+}
+
+/// Affiche la page en ligne : chaque mise à jour publiée arrive chez tous les clients.
+/// Sans réseau : la copie livrée dans l'appli.
+final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate {
+    private let page = URL(string: "https://vraichan.github.io/vraichan-app/")!
+    private let vert = UIColor(red: 0x24 / 255, green: 0x47 / 255, blue: 0x1b / 255, alpha: 1)
+    private var web: WKWebView!
+    private var secours = false
+    private var quitte: Date?
+    private var attente: Timer?
+
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = vert
+        let reglages = WKWebViewConfiguration()
+        reglages.applicationNameForUserAgent = "VRAICHAN-Appli iOS"
+        web = WKWebView(frame: .zero, configuration: reglages)
+        web.navigationDelegate = self
+        web.uiDelegate = self
+        web.allowsBackForwardNavigationGestures = true
+        web.isOpaque = false
+        web.backgroundColor = UIColor(red: 0.945, green: 0.957, blue: 0.933, alpha: 1)
+        web.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(web)
+        let g = view.safeAreaLayoutGuide
+        NSLayoutConstraint.activate([
+            web.topAnchor.constraint(equalTo: g.topAnchor), web.bottomAnchor.constraint(equalTo: g.bottomAnchor),
+            web.leadingAnchor.constraint(equalTo: g.leadingAnchor), web.trailingAnchor.constraint(equalTo: g.trailingAnchor)
+        ])
+        let tirer = UIRefreshControl()
+        tirer.addTarget(self, action: #selector(actualiser(_:)), for: .valueChanged)
+        web.scrollView.refreshControl = tirer
+        let centre = NotificationCenter.default
+        centre.addObserver(self, selector: #selector(pause), name: UIApplication.didEnterBackgroundNotification, object: nil)
+        centre.addObserver(self, selector: #selector(retour), name: UIApplication.willEnterForegroundNotification, object: nil)
+        charger()
+    }
+
+    private func charger() {
+        secours = false
+        web.load(URLRequest(url: page, timeoutInterval: 15))
+        attente?.invalidate()
+        attente = Timer.scheduledTimer(withTimeInterval: 15, repeats: false) { [weak self] _ in self?.copie() }
+    }
+
+    private func copie() {
+        attente?.invalidate()
+        guard !secours, let f = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "assets")
+        else { return }
+        secours = true
+        web.loadFileURL(f, allowingReadAccessTo: f.deletingLastPathComponent())
+    }
+
+    @objc private func actualiser(_ c: UIRefreshControl) { charger(); c.endRefreshing() }
+    @objc private func pause() { quitte = Date() }
+    @objc private func retour() {
+        if let q = quitte, Date().timeIntervalSince(q) > 1800 { charger() }
+    }
+
+    private func dansLAppli(_ u: URL) -> Bool {
+        u.isFileURL || (u.host == page.host && [page.path, page.path + "/", page.path + "/index.html"].contains(u.path))
+    }
+
+    private func dehors(_ u: URL) {
+        let web = u.scheme == "http" || u.scheme == "https"
+        if web && u.host != "wa.me" && u.host != "pay.wave.com" {
+            present(SFSafariViewController(url: u), animated: true)
+        } else {
+            UIApplication.shared.open(u)
+        }
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let u = action.request.url, action.targetFrame?.isMainFrame ?? true,
+              !dansLAppli(u), u.scheme != "about" else { return decisionHandler(.allow) }
+        decisionHandler(.cancel)
+        dehors(u)
+    }
+
+    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
+                 for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        if let u = action.request.url, action.targetFrame == nil, dansLAppli(u) { webView.load(action.request) }
+        return nil
+    }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { attente?.invalidate() }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        let e = error as NSError
+        if e.code == NSURLErrorCancelled || e.domain == "WebKitErrorDomain" { return }
+        copie()
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+        let a = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        a.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+        present(a, animated: true)
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        let a = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        a.addAction(UIAlertAction(title: "Annuler", style: .cancel) { _ in completionHandler(false) })
+        a.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
+        present(a, animated: true)
+    }
+}
