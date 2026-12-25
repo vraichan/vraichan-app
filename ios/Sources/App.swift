@@ -52,6 +52,7 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         view.backgroundColor = vert
         let reglages = WKWebViewConfiguration()
         reglages.applicationNameForUserAgent = "VRAICHAN-Appli iOS"
+        reglages.allowsInlineMediaPlayback = true
         web = WKWebView(frame: .zero, configuration: reglages)
         web.navigationDelegate = self
         web.uiDelegate = self
