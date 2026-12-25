@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: suivi-essai
+  cancel-in-progress: true
+
 jobs:
   telephone:
     runs-on: ubuntu-latest
@@ -57,6 +61,7 @@ jobs:
 
       - name: Démarrer le téléphone simulé
         run: |
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           O="$ANDROID_HOME/cmdline-tools/latest/bin"; I="system-images;android-${{ matrix.android }};default;x86_64"
@@ -64,7 +69,7 @@ jobs:
           echo no | "$O/avdmanager" create avd -n essai -k "$I" -d pixel_4
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           nohup "$ANDROID_HOME/emulator/emulator" -avd essai -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/emulateur.log 2>&1 &
-          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          timeout 90 "$ANDROID_HOME/platform-tools/adb" wait-for-device || { tail -30 /tmp/emulateur.log; exit 1; }
           for i in $(seq 100); do [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
           sleep 10
 
