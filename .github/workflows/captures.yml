@@ -1,0 +1,20 @@
+name: Images de la fiche App Store
+# Prend les écrans aux tailles demandées par Apple (iPhone 6,9 pouces et iPad 13 pouces).
+on:
+  push:
+    branches: [iphone]
+    paths: [ios/captures/**, .github/workflows/captures.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          npm init -y >/dev/null && npm i playwright@1.49.1 && npx playwright install --with-deps chromium
+          mkdir -p images && cp ios/captures/prendre.js . && node prendre.js
+          cd images && git init -q && git add . && git -c user.name=essai -c user.email=contact@vraichan.com commit -qm "Images de la fiche"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/essai-images-fiche
