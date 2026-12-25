@@ -14,7 +14,20 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         window = UIWindow(frame: UIScreen.main.bounds)
         window?.rootViewController = PageController()
         window?.makeKeyAndVisible()
+        // Appui long sur l'icône : appeler ou écrire sans ouvrir la page.
+        application.shortcutItems = [
+            UIApplicationShortcutItem(type: "https://wa.me/2250758866886", localizedTitle: "Écrire sur WhatsApp",
+                                      localizedSubtitle: nil, icon: UIApplicationShortcutIcon(type: .message)),
+            UIApplicationShortcutItem(type: "tel:+2252722498231", localizedTitle: "Appeler VRAICHAN",
+                                      localizedSubtitle: nil, icon: UIApplicationShortcutIcon(systemImageName: "phone.fill"))
+        ]
         return true
+    }
+
+    func application(_ application: UIApplication, performActionFor item: UIApplicationShortcutItem,
+                     completionHandler: @escaping (Bool) -> Void) {
+        guard let u = URL(string: item.type) else { return completionHandler(false) }
+        application.open(u, options: [:], completionHandler: completionHandler)
     }
 }
 
