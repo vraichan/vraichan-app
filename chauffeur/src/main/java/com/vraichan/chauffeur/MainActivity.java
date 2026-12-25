@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.location.LocationManager;
 import android.net.Uri;
@@ -13,9 +14,13 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -26,7 +31,9 @@ import java.util.regex.Pattern;
  */
 public class MainActivity extends Activity {
 
-    private static final String PAGE = "file:///android_asset/suivi/chauffeur.html";
+    // La page se présente comme celle du site, mais ses fichiers viennent toujours de l'appli.
+    private static final String SITE = "https://vraichan.com/";
+    private static final String PAGE = SITE + "suivi/chauffeur.html";
     private static final Pattern JETON = Pattern.compile("[0-9a-f]{32}");
     private WebView web;
 
@@ -37,9 +44,27 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(true);       // la page est dans l'appli
+        s.setAllowFileAccess(false);
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);       // essais : base locale sans https
+        }
         web.addJavascriptInterface(new Gps(), "VraichanGPS");
         web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                String u = r.getUrl().toString().split("[?#]", 2)[0];
+                if (!u.startsWith(SITE)) {
+                    return null;          // appels à la base
+                }
+                try {
+                    String type = u.endsWith(".html") ? "text/html" : u.endsWith(".js") ? "text/javascript"
+                            : u.endsWith(".css") ? "text/css" : u.endsWith(".png") ? "image/png" : "font/woff2";
+                    return new WebResourceResponse(type, "utf-8", getAssets().open(u.substring(SITE.length())));
+                } catch (IOException e) {
+                    return new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
+                }
+            }
+
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 if (url.split("#", 2)[0].equals(PAGE)) {

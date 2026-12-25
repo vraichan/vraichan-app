@@ -28,7 +28,7 @@ http.createServer(async (q, r) => {
   }
   if (u.pathname.startsWith("/rest/v1/")) {
     const h = { ...q.headers }; delete h.host; delete h.connection; if (!/^Bearer ey/.test(h.authorization || "")) delete h.authorization;
-    const p = http.request({ host: "127.0.0.1", port: 3001, path: q.url.replace("/rest/v1", ""), method: q.method, headers: h }, (s) => { r.writeHead(s.statusCode, { ...s.headers, ...H }); s.pipe(r); });
+    const p = http.request({ host: "127.0.0.1", port: 3001, path: q.url.replace("/rest/v1", ""), method: q.method, headers: h }, (s) => { for (const k in s.headers) if (k.startsWith("access-control")) delete s.headers[k]; r.writeHead(s.statusCode, { ...s.headers, ...H }); s.pipe(r); });
     p.on("error", () => j({ message: "base" }, 502)); return q.pipe(p);
   }
   if (u.pathname === "/suivi/config.js") {

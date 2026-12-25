@@ -13,7 +13,7 @@ async function toucher(texte, essais = 15) {
     let x = ""; try { sh("uiautomator dump /sdcard/v.xml >/dev/null 2>&1"); x = sh("cat /sdcard/v.xml"); } catch {}
     const m = [...x.matchAll(/<node [^>]*>/g)].map((k) => k[0]).find((k) => k.includes(texte) && !k.includes('bounds="[0,0][0,0]"'));
     if (m) { const [, a, b, c, d] = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(m).map(Number); sh(`input tap ${(a + c) >> 1} ${(b + d) >> 1}`); return; }
-    if (i === essais - 1) { photo("introuvable"); console.log(x.slice(0, 6000)); }
+    if (i === essais - 1) { photo("introuvable"); console.log([...x.matchAll(/ text="([^"]+)"/g)].map((k) => k[1]).join(" | ")); }
     await attendre(2);
   }
   throw new Error("texte introuvable à l'écran : " + texte);
