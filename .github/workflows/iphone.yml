@@ -38,9 +38,12 @@ jobs:
           xcrun simctl list devices available | grep "$ID"
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
           xcrun simctl install "$ID" ios/d/Build/Products/Release-iphonesimulator/VRAICHAN.app
-          xcrun simctl launch "$ID" com.vraichan.app; sleep 30
+          xcrun simctl launch --stdout="$PWD/images/journal.txt" --stderr="$PWD/images/journal.txt" "$ID" com.vraichan.app
+          sleep 3; xcrun simctl io "$ID" screenshot images/0-ouverture.png
+          for i in $(seq 1 40); do grep -q "page affichee" images/journal.txt && break; sleep 10; done; sleep 12
           xcrun simctl io "$ID" screenshot images/1-accueil.png
-          xcrun simctl spawn "$ID" launchctl list | grep vraichan
+          cat images/journal.txt; xcrun simctl spawn "$ID" launchctl list | grep vraichan
+          grep -q "page affichee" images/journal.txt
       - name: Garder les images dans une branche à part
         if: always()
         run: |

@@ -24,6 +24,10 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
     private var secours = false
     private var quitte: Date?
     private var attente: Timer?
+    private let accueil = UIView()
+    private let roue = UIActivityIndicatorView(style: .large)
+    private let mot = UILabel()
+    private let encore = UIButton(type: .system)
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 
@@ -48,13 +52,64 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
         let tirer = UIRefreshControl()
         tirer.addTarget(self, action: #selector(actualiser(_:)), for: .valueChanged)
         web.scrollView.refreshControl = tirer
+        preparerAccueil()
         let centre = NotificationCenter.default
         centre.addObserver(self, selector: #selector(pause), name: UIApplication.didEnterBackgroundNotification, object: nil)
         centre.addObserver(self, selector: #selector(retour), name: UIApplication.willEnterForegroundNotification, object: nil)
         charger()
     }
 
+    /// Logo et roue pendant le chargement, pour ne jamais montrer un écran vide.
+    private func preparerAccueil() {
+        accueil.backgroundColor = web.backgroundColor
+        accueil.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(accueil)
+        let logo = UIImageView(image: UIImage(named: "Logo"))
+        logo.layer.cornerRadius = 26
+        logo.clipsToBounds = true
+        roue.color = vert
+        mot.textColor = vert
+        mot.font = .preferredFont(forTextStyle: .body)
+        mot.numberOfLines = 0
+        mot.textAlignment = .center
+        encore.setTitle("Réessayer", for: .normal)
+        encore.titleLabel?.font = .preferredFont(forTextStyle: .headline)
+        encore.tintColor = vert
+        encore.addTarget(self, action: #selector(reessayer), for: .touchUpInside)
+        let pile = UIStackView(arrangedSubviews: [logo, roue, mot, encore])
+        pile.axis = .vertical
+        pile.alignment = .center
+        pile.spacing = 20
+        pile.translatesAutoresizingMaskIntoConstraints = false
+        accueil.addSubview(pile)
+        NSLayoutConstraint.activate([
+            accueil.topAnchor.constraint(equalTo: web.topAnchor), accueil.bottomAnchor.constraint(equalTo: web.bottomAnchor),
+            accueil.leadingAnchor.constraint(equalTo: web.leadingAnchor), accueil.trailingAnchor.constraint(equalTo: web.trailingAnchor),
+            pile.centerXAnchor.constraint(equalTo: accueil.centerXAnchor), pile.centerYAnchor.constraint(equalTo: accueil.centerYAnchor),
+            pile.widthAnchor.constraint(lessThanOrEqualTo: accueil.widthAnchor, constant: -48),
+            logo.widthAnchor.constraint(equalToConstant: 120), logo.heightAnchor.constraint(equalToConstant: 120)
+        ])
+        montrerAccueil()
+    }
+
+    private func montrerAccueil() {
+        accueil.isHidden = false
+        roue.startAnimating()
+        mot.text = "Chargement des prix…"
+        encore.isHidden = true
+    }
+
+    private func panne() {
+        accueil.isHidden = false
+        roue.stopAnimating()
+        mot.text = "La page ne s'ouvre pas. Vérifiez votre connexion."
+        encore.isHidden = false
+    }
+
+    @objc private func reessayer() { montrerAccueil(); charger() }
+
     private func charger() {
+        NSLog("VRAICHAN chargement")
         secours = false
         web.load(URLRequest(url: page, timeoutInterval: 15))
         attente?.invalidate()
@@ -63,9 +118,11 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
 
     private func copie() {
         attente?.invalidate()
-        guard !secours, let f = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "assets")
-        else { return }
+        if secours { return }
+        guard let f = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "assets")
+        else { return panne() }
         secours = true
+        NSLog("VRAICHAN copie sans reseau")
         web.loadFileURL(f, allowingReadAccessTo: f.deletingLastPathComponent())
     }
 
@@ -104,10 +161,27 @@ final class PageController: UIViewController, WKNavigationDelegate, WKUIDelegate
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { attente?.invalidate() }
 
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        NSLog("VRAICHAN page affichee %@", webView.url?.absoluteString ?? "")
+        roue.stopAnimating()
+        accueil.isHidden = true
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        if (error as NSError).code != NSURLErrorCancelled { accueil.isHidden = true }
+    }
+
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        NSLog("VRAICHAN page arretee")
+        montrerAccueil()
+        charger()
+    }
+
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         let e = error as NSError
+        NSLog("VRAICHAN echec %@ %ld", e.domain, e.code)
         if e.code == NSURLErrorCancelled || e.domain == "WebKitErrorDomain" { return }
-        copie()
+        if secours { panne() } else { copie() }
     }
 
     func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
