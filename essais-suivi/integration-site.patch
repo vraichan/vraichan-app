@@ -1,0 +1,13 @@
+diff --git a/gestion.html b/gestion.html
+index dbd0824..0697b5e 100644
+--- a/gestion.html
++++ b/gestion.html
+@@ -12,7 +12,7 @@
+ <body>
+ <header><div class="wrap">
+   <a href="./"><img src="logo.png" alt="VRAICHAN SARL"></a>
+-  <nav><a href="./">Site</a><a href="compte.html">Espace client</a><a href="#" id="lien-deco" class="cache">Me déconnecter</a></nav>
++  <nav><a href="./">Site</a><a href="suivi/equipe.html">Livraisons</a><a href="compte.html">Espace client</a><a href="#" id="lien-deco" class="cache">Me déconnecter</a></nav>
+ </div></header>
+ <main><div class="wrap">
+   <h1>Gestion des comptes clients</h1>

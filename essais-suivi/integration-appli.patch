@@ -1,0 +1,46 @@
+# Dépôt vraichan-app
+diff --git a/app/src/main/assets/index.html b/app/src/main/assets/index.html
+index 37ed6ac..9c7be2e 100644
+--- a/app/src/main/assets/index.html
++++ b/app/src/main/assets/index.html
+@@ -234,6 +234,7 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
+   <p>Fixe <a href="tel:+2252722498231">27 22 49 82 31</a></p>
+   <p><a href="mailto:contact@vraichan.com">contact@vraichan.com</a></p>
+   <p style="margin-top:16px"><a href="https://vraichan.com/compte.html">Compte pro</a></p>
++  <p><a href="https://vraichan.com/suivi/">Suivre ma livraison</a></p>
+   <p><a href="https://vraichan.com/">Site vraichan.com</a></p>
+   <p><a href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20devenir%20fournisseur.%20Mes%20produits%20%3A%20">Devenir fournisseur VRAICHAN</a></p>
+   <p><a href="https://vraichan.com/gestion.html" style="color:#b4c6ab">Espace équipe</a></p>
+diff --git a/app/src/main/java/com/vraichan/app/MainActivity.java b/app/src/main/java/com/vraichan/app/MainActivity.java
+index 4eee939..f05ead7 100644
+--- a/app/src/main/java/com/vraichan/app/MainActivity.java
++++ b/app/src/main/java/com/vraichan/app/MainActivity.java
+@@ -21,6 +21,7 @@ import android.webkit.WebViewClient;
+ public class MainActivity extends Activity {
+ 
+     private static final String PAGE = "https://vraichan.github.io/vraichan-app/";
++    private static final String SUIVI = "https://vraichan.com/suivi/";
+     private static final String COPIE = "file:///android_asset/index.html";
+     private static final int EN_LIGNE = 0;
+     private static final int DERNIERE_RECUE = 1;
+@@ -98,7 +99,7 @@ public class MainActivity extends Activity {
+ 
+     private static boolean estPageAppli(String url) {
+         String u = url.split("[?#]", 2)[0];
+-        return u.equals(PAGE) || u.equals(PAGE + "index.html");
++        return u.equals(PAGE) || u.equals(PAGE + "index.html") || u.equals(SUIVI);
+     }
+ 
+     private void charger(int nouvelleEtape) {
+diff --git a/docs/index.html b/docs/index.html
+index 37ed6ac..9c7be2e 100644
+--- a/docs/index.html
++++ b/docs/index.html
+@@ -234,6 +234,7 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
+   <p>Fixe <a href="tel:+2252722498231">27 22 49 82 31</a></p>
+   <p><a href="mailto:contact@vraichan.com">contact@vraichan.com</a></p>
+   <p style="margin-top:16px"><a href="https://vraichan.com/compte.html">Compte pro</a></p>
++  <p><a href="https://vraichan.com/suivi/">Suivre ma livraison</a></p>
+   <p><a href="https://vraichan.com/">Site vraichan.com</a></p>
+   <p><a href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20souhaite%20devenir%20fournisseur.%20Mes%20produits%20%3A%20">Devenir fournisseur VRAICHAN</a></p>
+   <p><a href="https://vraichan.com/gestion.html" style="color:#b4c6ab">Espace équipe</a></p>

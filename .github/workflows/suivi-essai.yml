@@ -40,6 +40,13 @@ jobs:
           sed -i -e 's#URL: "[^"]*"#URL: "http://10.0.2.2:8080"#' -e 's#PAGE: "[^"]*"#PAGE: "http://10.0.2.2:8080/suivi/"#' chauffeur/src/main/assets/suivi/config.js
           gradle :chauffeur:assembleDebug --no-daemon -q
 
+      - name: Les modifications prévues pour l'appli des clients se posent et compilent
+        if: matrix.android == 34
+        run: |
+          git apply --check essais-suivi/integration-appli.patch && git apply essais-suivi/integration-appli.patch
+          gradle :app:compileReleaseJavaWithJavac --no-daemon -q
+          git -C site apply --check ../essais-suivi/integration-site.patch
+
       - name: Base d'essai locale
         run: |
           sudo systemctl start postgresql
