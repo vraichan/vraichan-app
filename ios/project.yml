@@ -28,6 +28,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: { UIColorName: "" }
         ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: "Pour photographier votre preuve de paiement et nous l'envoyer."
         LSApplicationCategoryType: public.app-category.shopping
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
