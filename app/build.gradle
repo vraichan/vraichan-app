@@ -10,8 +10,8 @@ android {
         applicationId 'com.vraichan.app'
         minSdk 21
         targetSdk 36
-        versionCode 42
-        versionName '1.41'
+        versionCode 43
+        versionName '1.42'
     }
 
     /* Signature permanente : fournie par le secret GitHub SIGNATURE_APK (voir build.yml). */
