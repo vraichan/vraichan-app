@@ -2,17 +2,21 @@ package com.vraichan.app;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.view.WindowInsets;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 
 /**
  * L'appli affiche la page en ligne : chaque mise à jour publiée arrive chez tous les clients.
@@ -93,7 +97,23 @@ public class MainActivity extends Activity {
             }
         });
         charger(EN_LIGNE);
-        setContentView(web);
+        setContentView(cadre());
+    }
+
+    /** Android 15 et plus : la page s'arrête aux barres du téléphone et au clavier, sur fond vert VRAICHAN. */
+    private FrameLayout cadre() {
+        FrameLayout cadre = new FrameLayout(this);
+        cadre.setBackgroundColor(Color.rgb(0x24, 0x47, 0x1b));
+        cadre.addView(web);
+        if (Build.VERSION.SDK_INT >= 30) {
+            cadre.setOnApplyWindowInsetsListener((v, w) -> {
+                Insets i = w.getInsets(WindowInsets.Type.systemBars()
+                        | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                v.setPadding(i.left, i.top, i.right, i.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
+        return cadre;
     }
 
     private static boolean estPageAppli(String url) {
