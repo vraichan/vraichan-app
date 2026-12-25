@@ -846,8 +846,9 @@ voir(["vivrier", "voyage", "paiement"].indexOf(location.hash.slice(1)) >= 0 ? lo
 lireLien();
 (function () {
   var $ = function (i) { return document.getElementById(i); }, WAVE = "https://pay.wave.com/m/M_ci_yUw4kyEOs0dS/c/ci/";
-  var peut = false;
-  try { peut = !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] })); } catch (e) {}
+  // L'appli Android 1.44 et plus joint le fichier elle-même (adresse vraichan-partage:).
+  var parAppli = navigator.userAgent.indexOf("VRAICHAN-Partage") >= 0, peut = parAppli;
+  try { peut = peut || !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.png", { type: "image/png" })] })); } catch (e) {}
   if (!peut) { $("pv-fichier").classList.add("cache"); $("pv-partager").classList.add("cache"); $("pv-aide").classList.add("cache"); }
   $("pv-joindre").classList.toggle("cache", peut);
   function montant() { return parseInt($("pv-montant").value.replace(/\D/g, ""), 10) || 0; }
@@ -867,6 +868,7 @@ lireLien();
   $("pv-partager").onclick = function () {
     var m = message(), fi = $("pv-photo").files[0]; if (!m) { return; }
     if (!fi) { $("pv-erreur").textContent = "Choisissez la photo ou le PDF de la preuve."; return; }
+    if (parAppli) { location.href = "vraichan-partage:" + encodeURIComponent(m); return; }
     if (!navigator.canShare({ files: [fi] })) { $("pv-erreur").textContent = "Ce fichier ne peut pas être envoyé ainsi. Utilisez WhatsApp ou le mail, puis joignez-le."; return; }
     navigator.share({ files: [fi], title: "Preuve de paiement " + $("pv-ref").value.trim(), text: m }).catch(function (e) { if (e && e.name !== "AbortError") { $("pv-erreur").textContent = "L'envoi n'a pas marché. Utilisez WhatsApp ou le mail, puis joignez la preuve."; } });
   };
