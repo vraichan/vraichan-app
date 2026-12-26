@@ -383,7 +383,7 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
   <div class="feuille" role="dialog" aria-modal="true" aria-label="Recevoir mon devis">
     <div id="etape-1">
       <h3 id="d-titre">Recevoir mon devis</h3>
-      <span class="petit">Vous avez votre devis tout de suite, à l'écran et en PDF.</span>
+      <span class="petit" id="d-sous">Vous avez votre devis tout de suite, à l'écran et en PDF.</span>
       <div class="recap" id="d-recap"></div>
       <label class="champ">Nom ou entreprise<input id="d-nom" autocomplete="name"></label>
       <label class="champ">Numéro WhatsApp<input id="d-tel" type="tel" autocomplete="tel" placeholder="07 00 00 00 00"></label>
@@ -1094,7 +1094,7 @@ function commander() {
   if (c.t && c.mode === "camion") { document.getElementById("d-lieu").value = ""; document.getElementById("bloc-d-lieu").className = "champ cache"; }
 }
 
-function bouton(t) { document.getElementById("d-titre").textContent = t; document.getElementById("d-valider").textContent = t; }
+function bouton(t) { document.getElementById("d-titre").textContent = t; document.getElementById("d-valider").textContent = t; document.getElementById("d-sous").textContent = t === "Recevoir mon devis" ? "Vous avez votre devis tout de suite, à l'écran et en PDF." : "Vous recevez un numéro tout de suite, puis notre réponse."; }
 /* Une question de plus dans le formulaire, selon la demande. */
 function question(q, titre) {
   demande.plus = q.replace(" (facultatif)", ""); document.getElementById("d-plus-l").textContent = q; document.getElementById("bloc-d-plus").className = "champ";
