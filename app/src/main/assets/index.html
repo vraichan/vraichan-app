@@ -447,8 +447,8 @@ var CATALOGUE = {
     ]; },
     groupes: [
       { titre: "Ciment Dangote", produits: [
-        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits · dès 25 t, livraison en option", unite: "t", pas: 5, ciment: true, prix: 75000, gros: 75000, transportAbidjan: 4000 },
-        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 25 t, livraison en option", unite: "t", pas: 5, ciment: true, prix: 81000, gros: 81000, transportAbidjan: 4000 },
+        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits · dès 25 t, livraison en option · dès 100 t de Dangote : 74 000 F la tonne", unite: "t", pas: 5, ciment: true, prix: 75000, gros: 75000, p100: 74000, transportAbidjan: 4000 },
+        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 25 t, livraison en option · dès 100 t de Dangote : 80 000 F la tonne", unite: "t", pas: 5, ciment: true, prix: 81000, gros: 81000, p100: 80000, transportAbidjan: 4000 },
         { nom: "Ciment Dangote CPA 42.5R", detail: "Sac de 50 kg · béton, prise rapide · dès 25 t", unite: "t", pas: 5, ciment: true }
       ]},
       { titre: "Ciment Bélier", produits: [
@@ -808,6 +808,8 @@ function calcul() {
   var manque = marques.filter(function (m) { return parMarque[m] < REGLES.seuilGros; }).map(function (m) { return (REGLES.seuilGros - parMarque[m]) + " t de " + m; });
   items.forEach(function (i) {
     var p = i.produit, pu = p.ciment ? ((parMarque[p.marque] >= REGLES.seuilGros ? p.gros : p.prix) || 0) : (p.prix || 0);
+    /* Dangote dès 100 t, 32.5 et 42.5 ensemble : 1 000 F de moins par tonne (accord du gérant, 26/12/2026). */
+    if (pu && p.p100 && parMarque[p.marque] >= 100) { pu = Math.min(pu, p.p100); }
     if (!pu) { devis = true; }
     total += pu * i.qte;
     lignes.push("- " + p.nom + " : " + i.qte + " " + (i.qte > 1 ? p.unite : p.unite.replace(/[sx]$/, "")) + (p.ciment ? " (" + i.qte * REGLES.sacsParTonne + " sacs)" : "") + (pu ? " x " + f(pu) + " = " + f(pu * i.qte) : p.indic ? " (" + p.indic + ", à confirmer)" : " (prix sur devis)"));
