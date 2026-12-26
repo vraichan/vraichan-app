@@ -511,10 +511,10 @@ var CATALOGUE = {
         { nom: "Caméra solaire de chantier", detail: "En option · disponibilité confirmée avant tout paiement", unite: "caméras", pas: 1 }
       ]},
       { titre: "Peinture Logis", produits: [
-        { nom: "LogiEco blanc 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 13000, pal: [[50, 12800], [200, 12500]] },
-        { nom: "LogiEnduit blanc 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 13500, pal: [[50, 13300], [200, 13000]] },
+        { nom: "LogiEco blanc 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 13000 },
+        { nom: "LogiEnduit blanc 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 13500 },
         { nom: "Logigres blanc 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 21000 },
-        { nom: "LogiMat blanc 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 21000, pal: [[50, 20500], [200, 19500]] },
+        { nom: "LogiMat blanc 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 21000 },
         { nom: "Logigres blanc fongicide 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 21500 },
         { nom: "Logigres pastel 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 22700 },
         { nom: "Logigres pastel fongicide 30 kg", detail: "Seau", unite: "seaux", pas: 1, prix: 23800 },
@@ -552,7 +552,7 @@ var SOTICI = [["Évacuation économique","Eaux usées de la maison, petits budge
 SOTICI.forEach(function (g) {
   var p = g[4].map(function (x) { return x[1]; }).filter(Boolean);
   CATALOGUE.btp.groupes.push({ titre: "Tuyaux SOTICI : " + g[0], pli: g[4].length + " tailles, " + (p.length ? "dès " + Math.min.apply(null, p) + (g[2] === "m" ? " F le mètre" : " F la pièce") + (p.length < g[4].length ? (g[2] === "m" ? ", grandes tailles sur devis" : ", autres tailles sur devis") : "") : "prix sur devis"), produits: g[4].map(function (x) {
-    return { nom: x[0], detail: g[1] + (x[1] && g[2] === "m" ? " Barre de 6 m : " + (x[1] * 6).toLocaleString("fr-FR") + " F. Dès 50 barres : " + f(Math.ceil(x[1] * .97 / 5) * 5) + " le mètre ; dès 200 barres : " + f(Math.ceil(x[1] * .95 / 5) * 5) + "." : "") + " Stock, longueur et livraison confirmés avant tout paiement.", unite: g[2], pas: x[1] && g[2] === "m" ? 6 : 1, prix: x[1], pal: x[1] && g[2] === "m" ? [[300, Math.ceil(x[1] * .97 / 5) * 5], [1200, Math.ceil(x[1] * .95 / 5) * 5]] : null, img: g[3] };
+    return { nom: x[0], detail: g[1] + (x[1] && g[2] === "m" ? " Barre de 6 m : " + (x[1] * 6).toLocaleString("fr-FR") + " F." : "") + " Stock, longueur et livraison confirmés avant tout paiement.", unite: g[2], pas: x[1] && g[2] === "m" ? 6 : 1, prix: x[1], img: g[3] };
   }) });
 });
 
@@ -618,7 +618,7 @@ function vignette(p) {
 
 function sacs(p) { return p.sac ? 1000 / p.sac : REGLES.sacsParTonne; }
 /* Paliers : plus la quantité monte, plus le prix baisse, seulement où la marge est vérifiée (décision du gérant, 26/12/2026, 13 h 54).
-   Ciment : tonnage total de la marque. Peinture et tuyaux : quantité du produit. */
+   Ciment : tonnage total de la marque. Peinture et tuyaux : aucune remise (26/12/2026, 14 h). */
 function prixPalier(p, q, pu) { (p.pal || []).forEach(function (x) { if (q >= x[0]) { pu = Math.min(pu, x[1]); } }); return pu; }
 function paliers(p, id) {
   if (p.pal && p.unite !== "m") {
