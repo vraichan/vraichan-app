@@ -434,7 +434,7 @@ var CATALOGUE = {
     intro: "Prix TTC. Touchez, commandez.",
     conditions: function () { return [
       "Ciment Bélier : à partir de 20 t, seulement avec votre camion.",
-      "Ciment Dangote : à partir de 20 t. Le prix est celui du ciment seul, à charger à l'usine Dangote d'Attinguié.",
+      "Ciment Dangote : à partir de 25 t. Le prix est celui du ciment seul, à charger à l'usine Dangote d'Attinguié.",
       "Ciment BIGCIM : dès 20 t, stock confirmé avant paiement. Livraison en option à Abidjan seulement.",
       "Ciment Guépard : dès 20 t, stock confirmé avant paiement.",
       "Guépard à Abidjan : seulement avec votre camion.",
@@ -449,9 +449,9 @@ var CATALOGUE = {
     ]; },
     groupes: [
       { titre: "Ciment Dangote", produits: [
-        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits · dès 20 t, livraison en option", unite: "t", pas: 5, ciment: true, prix: 75000, gros: 75000, pal: [[40, 74500], [100, 74000]], transportAbidjan: 4000 },
-        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 20 t, livraison en option", unite: "t", pas: 5, ciment: true, prix: 81000, gros: 81000, pal: [[40, 80500], [100, 80000]], transportAbidjan: 4000 },
-        { nom: "Ciment Dangote CPA 42.5R", detail: "Sac de 50 kg · béton, prise rapide · dès 20 t", unite: "t", pas: 5, ciment: true }
+        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits · dès 25 t, livraison en option", unite: "t", pas: 5, ciment: true, prix: 75000, gros: 75000, pal: [[40, 74500]], transportAbidjan: 4000 },
+        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 25 t, livraison en option", unite: "t", pas: 5, ciment: true, prix: 81000, gros: 81000, pal: [[40, 80500]], transportAbidjan: 4000 },
+        { nom: "Ciment Dangote CPA 42.5R", detail: "Sac de 50 kg · béton, prise rapide · dès 25 t", unite: "t", pas: 5, ciment: true }
       ]},
       { titre: "Ciment BIGCIM", produits: [
         { nom: "Ciment BIGCIM CPJ 32.5R", detail: "Sac de 40 kg · maçonnerie, enduits · dès 20 t, stock confirmé avant paiement, livraison en option", unite: "t", pas: 10, ciment: true, sac: 40, prix: 74000, gros: 74000, villes: { "Abidjan": 2000 } },
@@ -459,18 +459,18 @@ var CATALOGUE = {
         { nom: "Ciment BIGCIM CPA 52.5N", detail: "Sac de 40 kg · hautes performances · dès 20 t, stock confirmé avant paiement, livraison en option", unite: "t", pas: 10, ciment: true, sac: 40, prix: 96000, gros: 96000, villes: { "Abidjan": 2000 } }
       ]},
       { titre: "Ciment Bélier", produits: [
-        { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, camionSeul: true, prix: 82000, gros: 82000, pal: [[40, 81500], [100, 81000]] },
-        { nom: "Ciment Fangah CEM V 32.5", detail: "Maçonnerie, enduits", unite: "t", pas: 10, ciment: true, camionSeul: true, prix: 76000, gros: 76000, pal: [[40, 75500], [100, 75000]] },
-        { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10, ciment: true, camionSeul: true, prix: 99000, gros: 99000, pal: [[40, 98500], [100, 98000]] }
+        { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, camionSeul: true, prix: 82000, gros: 82000, pal: [[40, 81500]] },
+        { nom: "Ciment Fangah CEM V 32.5", detail: "Maçonnerie, enduits", unite: "t", pas: 10, ciment: true, camionSeul: true, prix: 76000, gros: 76000, pal: [[40, 75500]] },
+        { nom: "Ciment SuperBric CEM I 52.5", detail: "Hautes performances", unite: "t", pas: 10, ciment: true, camionSeul: true, prix: 99000, gros: 99000, pal: [[40, 98500]] }
       ]},
       { titre: "Ciment Guépard", produits: [
-        { nom: "Ciment Guépard Costo 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits · dès 20 t", unite: "t", pas: 10, ciment: true, camionAbidjan: true, prix: 76000, gros: 76000, pal: [[40, 75500], [100, 75000]] },
-        { nom: "Ciment Guépard Enduro 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 20 t", unite: "t", pas: 10, ciment: true, camionAbidjan: true, prix: 82000, gros: 82000, pal: [[40, 81500], [100, 81000]] },
-        { nom: "Ciment Guépard Turbo 42.5R", detail: "Sac de 50 kg · béton, prise rapide · dès 20 t", unite: "t", pas: 10, ciment: true, camionAbidjan: true, prix: 88500, gros: 88500, pal: [[40, 88000], [100, 87500]] },
-        { nom: "Ciment Guépard Perfecto 52.5N", detail: "Sac de 50 kg · hautes performances · dès 20 t", unite: "t", pas: 10, ciment: true, camionAbidjan: true, prix: 99000, gros: 99000, pal: [[40, 98500], [100, 98000]] }
+        { nom: "Ciment Guépard Costo 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits · dès 20 t", unite: "t", pas: 10, ciment: true, camionAbidjan: true, prix: 76000, gros: 76000 },
+        { nom: "Ciment Guépard Enduro 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 20 t", unite: "t", pas: 10, ciment: true, camionAbidjan: true, prix: 82000, gros: 82000 },
+        { nom: "Ciment Guépard Turbo 42.5R", detail: "Sac de 50 kg · béton, prise rapide · dès 20 t", unite: "t", pas: 10, ciment: true, camionAbidjan: true, prix: 88500, gros: 88500 },
+        { nom: "Ciment Guépard Perfecto 52.5N", detail: "Sac de 50 kg · hautes performances · dès 20 t", unite: "t", pas: 10, ciment: true, camionAbidjan: true, prix: 99000, gros: 99000 }
       ]},
       { titre: "Ciment Diamond", produits: [
-        { nom: "Ciment Diamond CPJ 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 20 t, sur commande, disponibilité confirmée avant tout paiement", unite: "t", pas: 10, ciment: true, prix: 80000, gros: 80000, pal: [[40, 79750], [100, 79500]] }
+        { nom: "Ciment Diamond CPJ 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 20 t, sur commande, disponibilité confirmée avant tout paiement", unite: "t", pas: 10, ciment: true, prix: 80000, gros: 80000 }
       ]},
       { titre: "Fer à béton Fer Ivoire", produits: [
         { nom: "Fer HA 6", detail: "Fer Ivoire FE400 · barre de 12 m · dès 20 t au total, diamètres au choix", unite: "t", pas: 5 },
@@ -562,7 +562,7 @@ function choisis() {
   return Object.keys(quantites).map(function (k) { return quantites[k]; }).filter(function (i) { return i.qte > 0; });
 }
 
-var REGLES = { seuilGros: 20, minLivre: 20, minCamion: 20, minDangote: 20, minMarque: 20, minFer: 20, sacsParTonne: 20 };
+var REGLES = { seuilGros: 20, minLivre: 20, minCamion: 20, minDangote: 25, minMarque: 20, minFer: 20, sacsParTonne: 20 };
 var TRANSPORT = { "Abidjan": 4000, "Abengourou": 5400, "Yamoussoukro": 6000, "Bouaké": 8500, "Korhogo": 16000 };
 
 var DECHARGE = 1000;
@@ -617,12 +617,12 @@ function vignette(p) {
 }
 
 function sacs(p) { return p.sac ? 1000 / p.sac : REGLES.sacsParTonne; }
-/* Paliers : plus la quantité monte, plus le prix baisse, toujours au-dessus du prix d'achat (demande du gérant, 26/12/2026).
+/* Paliers : plus la quantité monte, plus le prix baisse, seulement où la marge est vérifiée (décision du gérant, 26/12/2026, 13 h 54).
    Ciment : tonnage total de la marque. Peinture et tuyaux : quantité du produit. */
 function prixPalier(p, q, pu) { (p.pal || []).forEach(function (x) { if (q >= x[0]) { pu = Math.min(pu, x[1]); } }); return pu; }
 function paliers(p, id) {
   if (p.pal && p.unite !== "m") {
-    return '<div class="paliers" id="pal-' + id + '">' + [[p.ciment ? 20 : 1, p.prix]].concat(p.pal).map(function (x) {
+    return '<div class="paliers" id="pal-' + id + '">' + [[p.ciment ? (p.marque === "Ciment Dangote" ? REGLES.minDangote : REGLES.minMarque) : 1, p.prix]].concat(p.pal).map(function (x) {
       return '<button type="button" data-t="' + x[0] + '" onclick="fixer(\'' + id + '\',' + x[0] + ')">Dès ' + x[0] + (p.ciment ? ' t' : x[0] > 1 ? ' seaux' : ' seau') + '<b>' + f(x[1]) + '</b></button>'; }).join("") + '</div>';
   }
   if (!p.ciment || !p.prix || p.gros >= p.prix) { return ""; }
@@ -695,7 +695,7 @@ function allerRayon(r) {
 }
 
 /* ---------- Commande par camion (Dangote) : profil, ciment, livraison, tonnes, puis commande ---------- */
-var CAMION = { profil: "grossiste", ciment: "42.5", mode: "camion", t: 20 };
+var CAMION = { profil: "grossiste", ciment: "42.5", mode: "camion", t: 25 };
 var MODE_PROFIL = { grossiste: "camion", chantier: "camion" };
 var SANS_CAMION = "https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20n%27ai%20pas%20de%20camion%20et%20je%20souhaite%20parler%20de%20la%20livraison.%0A-%20Produit%20%3A%20%0A-%20Quantit%C3%A9%20%3A%20%0A-%20Ville%20ou%20commune%20%3A%20";
 var REVENDEUR = "Bonjour VRAICHAN, je suis revendeur de ciment.\n- Nom de la quincaillerie : \n- Ville : \n- Volume par mois (tonnes) : \n- Ciment (32.5 ou 42.5) : \n- Camion : le mien / livraison\n\nMerci de m'envoyer vos conditions revendeur.";
@@ -709,7 +709,7 @@ function blocCamion() {
     '<label class="champ">Livraison, en option<select id="cam-mode" onchange="choixCamion(\'mode\',this.value)"><option value="camion">Sans livraison, je viens avec mon camion</option>' +
     Object.keys(TRANSPORT).map(function (v) { return '<option value="' + v + '">Ajouter la livraison à ' + v + ' (+' + f(tarifTransport({ transportAbidjan: 4000 }, v)) + '/t)</option>'; }).join("") + '</select></label><a class="sanscam" href="' + SANS_CAMION + '"><span class="sc"><span class="scp"><img src="https://images.pexels.com/photos/14214416/pexels-photo-14214416.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=160&amp;h=110&amp;fit=crop" alt=""><i aria-hidden="true">✕</i></span><b aria-hidden="true">➜</b><svg class="wal" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25d366"/><path fill="#fff" d="M12 4.500a7.500 7.500 0 0 0-6.450 11.300L4.500 19.500l3.800-1A7.500 7.500 0 1 0 12 4.500zm3.700 10.200c-.2.500-1.100 1-1.500 1-.4.100-.9.100-1.500-.1a9 9 0 0 1-3.700-3.300c-.5-.7-.8-1.300-.8-1.900s.3-1.100.6-1.400c.2-.2.4-.2.5-.2h.4c.1 0 .3 0 .4.300l.6 1.400c0 .1.100.2 0 .3l-.5.7c-.1.100-.1.200 0 .4.300.6 1.200 1.700 2.500 2.200.2.100.3.100.4-.1l.7-.8c.1-.2.2-.1.4-.1l1.300.7c.2.100.3.100.3.200s0 .4-.1.700z"/></svg></span><span>Pas de camion ? Écrivez-nous</span></a>' +
     '<div class="tonnes" id="cam-tonnes"></div>' +
-    '<label class="champ">Autre quantité, en tonnes<input id="cam-t" type="number" inputmode="numeric" min="20" step="5" onchange="choixCamion(\'t\',this.value)"></label>' +
+    '<label class="champ">Autre quantité, en tonnes<input id="cam-t" type="number" inputmode="numeric" min="25" step="5" onchange="choixCamion(\'t\',this.value)"></label>' +
     '<div class="cam-lignes" id="cam-lignes"></div><div class="total"><span id="cam-lib">Total TTC</span><span id="cam-total"></span></div>' +
     '<button type="button" class="commander" onclick="commanderCamion()">Commander ce camion</button>' +
     '<a class="suite" id="cam-revendeur" href="https://wa.me/2250758866886?text=' + encodeURIComponent(REVENDEUR) + '" onclick="conditionsRevendeur();return false">Demander mes conditions revendeur</a>' +
@@ -727,7 +727,7 @@ function majCamion() {
   bloc.querySelectorAll("[data-c]").forEach(function (b) { appuye(b, b.getAttribute("data-c") === CAMION.ciment); });
   document.getElementById("cam-mode").value = CAMION.mode;
   var p = quantites[idDangote()].produit, tr = tarifTransport(p, CAMION.mode), t = CAMION.t, pt = prixPalier(p, t, p.prix);
-  document.getElementById("cam-tonnes").innerHTML = [20, 40, 100].map(function (t) {
+  document.getElementById("cam-tonnes").innerHTML = [REGLES.minDangote, 30, 40].map(function (t) {
     return '<button type="button" aria-pressed="' + (t === CAMION.t) + '" onclick="choixCamion(\'t\',' + t + ')"><b>' + t + ' t</b>' + t * REGLES.sacsParTonne + ' sacs<br>' + f(t * prixPalier(p, t, p.prix)) + '</button>'; }).join("");
   document.getElementById("cam-t").value = CAMION.t;
   document.getElementById("cam-lignes").innerHTML = ligneFrais("Ciment", t + " t x " + f(pt) + ", soit " + f(pt / REGLES.sacsParTonne) + " le sac", f(t * pt)) +
@@ -769,7 +769,7 @@ function lireLien() {
 }
 
 /* ---------- Quantités ---------- */
-/* 20 t minimum : sable et gravier par produit ; Bélier, Guépard et Diamond par marque (décision du 26/12/2026). Dangote aussi à 20 t depuis 13 h 07 le même jour. */
+/* 20 t minimum : sable et gravier par produit ; Bélier, Guépard et Diamond par marque (décision du 26/12/2026). Dangote à 25 t (décision du gérant, 26/12/2026, 13 h 51). */
 var MARQUES_MIN = ["Ciment BIGCIM", "Ciment Bélier", "Ciment Guépard", "Ciment Diamond"];
 function granulat(it) { return it.produit.marque === "Granulats SISAG"; }
 function fixer(id, v) {
@@ -781,7 +781,7 @@ function fixer(id, v) {
 
 function changer(id, sens) {
   var it = quantites[id], n = it.qte + sens * it.produit.pas;
-  /* Dangote se vend à partir de 20 t : le premier ajout propose directement 20 t. */
+  /* Dangote se vend à partir de 25 t : le premier ajout propose directement 25 t. */
   if (sens > 0 && it.produit.marque === "Ciment Dangote" && !choisis().some(function (i) { return i.produit.marque === "Ciment Dangote"; })) { n = REGLES.minDangote; }
   if (granulat(it) && sens < 0 && n < REGLES.minMarque) { n = 0; }
   if (MARQUES_MIN.indexOf(it.produit.marque) >= 0 && n > 0 && n < REGLES.minMarque) {
