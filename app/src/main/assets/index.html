@@ -933,6 +933,14 @@ var CHAMPS = { ref: "entry.1409002146", type: "entry.1849156257", nom: "entry.18
    La clé ci-dessous est la clé publique, prévue pour être dans l'appli : la sécurité est assurée par les règles de la base. */
 var SUPABASE_URL = "https://kcudisouwysvjtuqhlvq.supabase.co";
 var SUPABASE_CLE = "sb_publishable_VwjiChOrS1XuZmRjbB8-uw_2pnTVVNl";
+/* Envoi automatique par mail : à passer à true quand la fonction « envoyer-devis » est installée et essayée. */
+var ENVOI_MAIL = false;
+function envoyerMail(d) {
+  if (!ENVOI_MAIL) { return; }
+  fetch(SUPABASE_URL + "/functions/v1/envoyer-devis", { method: "POST", headers: { "Content-Type": "application/json", "apikey": SUPABASE_CLE },
+    body: JSON.stringify({ ref: d.ref, type: d.type, nom: d.nom, tel: d.tel, mail: d.mail, lieu: d.lieu, lignes: d.lignes, details: d.details, lien: d.lien }) })
+    .then(function (r) { return r.json(); }).then(function (r) { if (r.etat === "envoye" && demande === d) { document.getElementById("d-reponse").append(" C'est parti aussi par mail à " + d.mail + "."); } }, function () {});
+}
 function enregistrerBase(d) {
   if (!d.tel) { return Promise.reject(new Error("mail seul : registre")); } /* La base demande un numéro. */
   return (
@@ -1027,6 +1035,7 @@ function validerDevis() {
     if (!r[0] && !r[1]) { demande.ref = ""; b.textContent = "Réessayer"; document.getElementById("d-erreur").textContent = "Votre demande n'est pas partie : vérifiez internet, puis réessayez. Vous pouvez aussi nous appeler au 27 22 49 82 31."; return; }
     demande.recue = true;
     montrerDevis();
+    envoyerMail(demande);
   });
 }
 
