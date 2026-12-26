@@ -434,7 +434,7 @@ var CATALOGUE = {
     conditions: function () { return [
       "Ciment Bélier : à partir de 20 t, seulement avec votre camion.",
       "Ciment Dangote : à partir de 20 t. Le prix est celui du ciment seul, à charger à l'usine Dangote d'Attinguié.",
-      "Ciment BIGCIM : dès 20 t, stock confirmé avant paiement. Livraison à Yamoussoukro et Bouaké dès 40 t.",
+      "Ciment BIGCIM : dès 20 t, stock confirmé avant paiement. Livraison en option à Abidjan seulement.",
       "Ciment Guépard : dès 20 t, stock confirmé avant paiement.",
       "Guépard à Abidjan : seulement avec votre camion.",
       "Livraison du ciment, en option : si vous n'avez pas de camion, elle s'ajoute sur sa propre ligne. Abidjan 4 000 F/t (Dangote) ou 2 000 F/t (BIGCIM), Abengourou 5 400 F/t, Yamoussoukro 6 000 F/t, Bouaké 8 500 F/t, Korhogo 16 000 F/t.",
@@ -453,9 +453,9 @@ var CATALOGUE = {
         { nom: "Ciment Dangote CPA 42.5R", detail: "Sac de 50 kg · béton, prise rapide · dès 20 t", unite: "t", pas: 5, ciment: true }
       ]},
       { titre: "Ciment BIGCIM", produits: [
-        { nom: "Ciment BIGCIM CPJ 32.5R", detail: "Sac de 40 kg · maçonnerie, enduits · dès 20 t, stock confirmé avant paiement, livraison en option", unite: "t", pas: 10, ciment: true, sac: 40, prix: 74000, gros: 74000, villes: { "Abidjan": 2000, "Yamoussoukro": 6000, "Bouaké": 8500 } },
-        { nom: "Ciment BIGCIM CPJ 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 20 t, stock confirmé avant paiement, livraison en option", unite: "t", pas: 10, ciment: true, sac: 50, prix: 80000, gros: 80000, villes: { "Abidjan": 2000, "Yamoussoukro": 6000, "Bouaké": 8500 } },
-        { nom: "Ciment BIGCIM CPA 52.5N", detail: "Sac de 40 kg · hautes performances · dès 20 t, stock confirmé avant paiement, livraison en option", unite: "t", pas: 10, ciment: true, sac: 40, prix: 96000, gros: 96000, villes: { "Abidjan": 2000, "Yamoussoukro": 6000, "Bouaké": 8500 } }
+        { nom: "Ciment BIGCIM CPJ 32.5R", detail: "Sac de 40 kg · maçonnerie, enduits · dès 20 t, stock confirmé avant paiement, livraison en option", unite: "t", pas: 10, ciment: true, sac: 40, prix: 74000, gros: 74000, villes: { "Abidjan": 2000 } },
+        { nom: "Ciment BIGCIM CPJ 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 20 t, stock confirmé avant paiement, livraison en option", unite: "t", pas: 10, ciment: true, sac: 50, prix: 80000, gros: 80000, villes: { "Abidjan": 2000 } },
+        { nom: "Ciment BIGCIM CPA 52.5N", detail: "Sac de 40 kg · hautes performances · dès 20 t, stock confirmé avant paiement, livraison en option", unite: "t", pas: 10, ciment: true, sac: 40, prix: 96000, gros: 96000, villes: { "Abidjan": 2000 } }
       ]},
       { titre: "Ciment Bélier", produits: [
         { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, camionSeul: true, prix: 82000, gros: 82000, pal: [[40, 81500], [100, 81000]] },
@@ -763,8 +763,6 @@ function lireLien() {
 /* ---------- Quantités ---------- */
 /* 20 t minimum : sable et gravier par produit ; Bélier, Guépard et Diamond par marque (décision du 26/12/2026). Dangote aussi à 20 t depuis 13 h 07 le même jour. */
 var MARQUES_MIN = ["Ciment BIGCIM", "Ciment Bélier", "Ciment Guépard", "Ciment Diamond"];
-/* BIGCIM : 20 t ; livré à Yamoussoukro ou Bouaké, 40 t au moins. */
-function minMarque(m, mode) { return m === "Ciment BIGCIM" && mode !== "camion" && mode !== "Abidjan" ? 40 : REGLES.minMarque; }
 function granulat(it) { return it.produit.marque === "Granulats SISAG"; }
 function fixer(id, v) {
   var it = quantites[id], pas = it.produit.pas, n = Math.max(0, parseFloat(v) || 0);
@@ -835,7 +833,7 @@ function calcul() {
   /* Option déchargement : environ 1 000 F/t, seulement en livraison. Sans l'option, le client décharge. */
   var decharge = t && mode !== "camion" && document.getElementById("decharge").checked ? t * DECHARGE : 0;
   var qd = parMarque["Ciment Dangote"] || 0, manqueDangote = qd && qd < REGLES.minDangote ? REGLES.minDangote - qd : 0;
-  var marqueCourte = MARQUES_MIN.filter(function (m) { return parMarque[m] && parMarque[m] < minMarque(m, mode); })[0] || "", manqueMarque = marqueCourte ? minMarque(marqueCourte, mode) - parMarque[marqueCourte] : 0;
+  var marqueCourte = MARQUES_MIN.filter(function (m) { return parMarque[m] && parMarque[m] < REGLES.minMarque; })[0] || "", manqueMarque = marqueCourte ? REGLES.minMarque - parMarque[marqueCourte] : 0;
   /* Fer : 20 t au total, diamètres mélangés (décision du 26/12/2026). */
   var fer = items.reduce(function (s, i) { return s + (/^Fer HA/.test(i.produit.nom) ? i.qte : 0); }, 0), manqueFer = fer && fer < REGLES.minFer ? REGLES.minFer - fer : 0;
   /* Bélier partout, et Guépard à Abidjan : seulement avec le camion du client (décisions du 24/12/2026). */
@@ -874,7 +872,7 @@ function majBouton() {
   if (c.camionSeul.length) { msg = c.camionSeul.join(" et ") + " : seulement avec votre camion. Choisissez « Sans livraison, je viens avec mon camion », ou prenez du ciment Dangote pour être livré."; }
   else if (c.manqueFer) { msg = "Fer à béton : 20 t au total, mélangez les diamètres. Vous avez " + c.fer + " t, ajoutez " + c.manqueFer + " t."; }
   else if (c.manqueDangote) { msg = "Ciment Dangote à partir de " + REGLES.minDangote + " t : ajoutez " + c.manqueDangote + " t."; }
-  else if (c.manqueMarque) { msg = c.marqueCourte + " à partir de " + minMarque(c.marqueCourte, c.mode) + " t : ajoutez " + c.manqueMarque + " t."; }
+  else if (c.manqueMarque) { msg = c.marqueCourte + " à partir de " + REGLES.minMarque + " t : ajoutez " + c.manqueMarque + " t."; }
   else if (c.t && !c.ok) { msg = "Minimum " + c.min + " t de ciment " + (c.mode === "camion" ? "avec votre camion" : "en livraison") + " : ajoutez " + (c.min - c.t) + " t."; }
   else if (c.t && !c.items.some(function (i) { return i.produit.ciment && i.produit.prix; })) { msg = "Prix confirmé par VRAICHAN avant tout paiement."; }
   else if (c.t && !c.gros) { msg = "Prix grossiste dès 20 t d'une même marque : encore " + c.manque.join(", ") + "." + (c.grosMarques.length ? " Prix grossiste déjà appliqué : " + c.grosMarques.join(", ") + "." : ""); }
