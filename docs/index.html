@@ -945,7 +945,7 @@ var CHAMPS = { ref: "entry.1409002146", type: "entry.1849156257", nom: "entry.18
 var SUPABASE_URL = "https://kcudisouwysvjtuqhlvq.supabase.co";
 var SUPABASE_CLE = "sb_publishable_VwjiChOrS1XuZmRjbB8-uw_2pnTVVNl";
 /* Envoi automatique par mail : à passer à true quand la fonction « envoyer-devis » est installée et essayée. */
-var ENVOI_MAIL = false;
+var ENVOI_MAIL = true;
 function envoyerMail(d) {
   if (!ENVOI_MAIL) { return; }
   fetch(SUPABASE_URL + "/functions/v1/envoyer-devis", { method: "POST", headers: { "Content-Type": "application/json", "apikey": SUPABASE_CLE },
