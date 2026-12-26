@@ -1,0 +1,2 @@
+VRAICHAN chargement
+VRAICHAN page affichee https://vraichan.github.io/vraichan-app/
