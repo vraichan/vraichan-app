@@ -687,13 +687,23 @@ function ajouterCamion() { mettreCamion(); allerRayon("Fer"); }
 /* Lien direct depuis vraichan.com : ?profil=grossiste&ciment=42.5&t=30&mode=Abidjan */
 function lireLien() {
   try { var q = localStorage.getItem("vraichan_profil"); if (MODE_PROFIL[q]) { CAMION.profil = q; CAMION.mode = MODE_PROFIL[q]; } } catch (e) {}
-  var l = {}; location.search.slice(1).split("&").forEach(function (x) { var i = x.indexOf("="); try { if (i > 0) { l[x.slice(0, i)] = decodeURIComponent(x.slice(i + 1)); } } catch (e) {} });
+  var l = {}; location.search.slice(1).split("&").forEach(function (x) { var i = x.indexOf("="); try { if (i > 0) { l[x.slice(0, i)] = decodeURIComponent(x.slice(i + 1).replace(/\+/g, " ")); } } catch (e) {} });
   if (MODE_PROFIL.hasOwnProperty(l.profil)) { CAMION.profil = l.profil; CAMION.mode = MODE_PROFIL[l.profil]; }
   if (l.ciment === "32.5" || l.ciment === "42.5") { CAMION.ciment = l.ciment; }
   if (l.mode === "camion" || TRANSPORT.hasOwnProperty(l.mode)) { CAMION.mode = l.mode; }
   if (+l.t >= REGLES.minDangote && +l.t <= 2000) { CAMION.t = Math.ceil(+l.t / 5) * 5; }
   majCamion();
   if (l.t) { document.getElementById("camion").scrollIntoView(); }
+  /* Fiche d'un produit sur vraichan.com : ?produit=Fer HA 8&q=100 : le produit est mis dans la commande, qui s'ouvre. */
+  if (l.produit) {
+    var id = Object.keys(quantites).filter(function (k) { return quantites[k].produit.nom === l.produit; })[0];
+    if (id) {
+      if (+l.q > 0 && +l.q <= 20000) { fixer(id, +l.q); }
+      if (!quantites[id].qte || (quantites[id].produit.marque === "Ciment Bélier" && quantites[id].qte < REGLES.minBelier)) { quantites[id].qte = 0; changer(id, 1); }
+      ouvrirPanier();
+      try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    }
+  }
 }
 
 /* ---------- Quantités ---------- */
