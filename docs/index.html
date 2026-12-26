@@ -365,7 +365,7 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
     <label class="champ" id="bloc-mode">Livraison du ciment, à part
     <select id="mode" onchange="majBouton()">
     <option value="camion">Sans livraison, je viens avec mon camion</option>
-    <option value="livraison">Je veux être livré : on en discute</option>
+    <option value="livraison">Livraison sur chantier (en option) : on en discute</option>
     </select></label>
     <a class="sanscam" id="lien-livraison" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20n%27ai%20pas%20de%20camion%20et%20je%20souhaite%20parler%20de%20la%20livraison.%0A-%20Produit%20%3A%20%0A-%20Quantit%C3%A9%20%3A%20%0A-%20Ville%20ou%20commune%20%3A%20">Pas de camion ? Parlons-en sur WhatsApp</a>
     <label id="bloc-decharge" class="decharge cache"><input type="checkbox" id="decharge"></label>
@@ -431,27 +431,27 @@ var CATALOGUE = {
     conditions: function () { return [
       "Ciment Bélier : à partir de 20 t, seulement avec votre camion.",
       "Ciment Dangote : à partir de 25 t. Le prix est celui du ciment seul, à charger à l'usine Dangote d'Attinguié.",
-      "Ciment BIGCIM : dès 20 t, à charger à l'usine du PK 24, autoroute du Nord, stock confirmé avant paiement. La livraison se discute à part avec nous, selon la ville et la quantité.",
+      "Ciment BIGCIM : dès 20 t, à charger à l'usine du PK 24, autoroute du Nord, stock confirmé avant paiement. Livraison sur chantier en option : on en discute ensemble, selon la ville et la quantité.",
       "Ciment Guépard : dès 20 t, stock confirmé avant paiement.",
       "Guépard à Abidjan : seulement avec votre camion.",
-      "Prix du ciment seul. La livraison se discute à part avec nous, selon la ville et la quantité.",
+      "Prix du ciment seul. Livraison sur chantier en option : on en discute ensemble, selon la ville et la quantité.",
       "Fer à béton FE 400 : à partir de 20 t au total, diamètres au choix (mélange possible), par 5 t. Prix du jour sur devis.",
       "Ciment Diamond : dès 20 t, sur commande.",
-      "Sable et gravier SISAG : dès 20 t par produit, prix au départ de la carrière d'Attinguié, livraison en option, sur devis.",
+      "Sable et gravier SISAG : dès 20 t par produit, prix au départ de la carrière d'Attinguié, livraison sur chantier en option, sur devis.",
       "Photos des granulats, des agglos, des conteneurs, du fer, des couleurs et du vivrier : photos d'illustration, recadrées. Sable : Johnnybam, <a href=\"https://commons.wikimedia.org/wiki/File:Pile_of_Sand_for_Building_in_Anambra_State.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.fr\">CC BY-SA 4.0</a>. Gravier 15/25 : Billbeee, <a href=\"https://commons.wikimedia.org/wiki/File:20mm-aggregate.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by/3.0/deed.fr\">CC BY 3.0</a>. Granit concassé : Vallydate, <a href=\"https://commons.wikimedia.org/wiki/File:Quarry_activity.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.fr\">CC BY-SA 4.0</a>. Grave : Johnnybam, <a href=\"https://commons.wikimedia.org/wiki/File:Crushed_Granite_Stones_for_Construction.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.fr\">CC BY-SA 4.0</a>.",
       "Paiement à la commande par virement ou dépôt bancaire (AFG Bank). Chèque, Wave et Orange Money (07 58 86 68 86) restent possibles. Pas d'espèces. Enlèvement ou livraison après réception de l'argent sur notre compte.",
       "Changement de prix ou litige : écrivez-nous à contact@vraichan.com ou sur WhatsApp avec la référence de votre commande. Nous examinons chaque cas avec vous."
     ]; },
     groupes: [
       { titre: "Ciment Dangote", produits: [
-        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits · dès 25 t, livraison en option", unite: "t", pas: 5, ciment: true, prix: 75000, gros: 75000, pal: [[40, 74500]] },
-        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 25 t, livraison en option", unite: "t", pas: 5, ciment: true, prix: 81000, gros: 81000, pal: [[40, 80500]] },
+        { nom: "Ciment Dangote CEM II 32.5R", detail: "Sac de 50 kg · maçonnerie, enduits · dès 25 t, livraison sur chantier en option", unite: "t", pas: 5, ciment: true, prix: 75000, gros: 75000, pal: [[40, 74500]] },
+        { nom: "Ciment Dangote CEM II 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 25 t, livraison sur chantier en option", unite: "t", pas: 5, ciment: true, prix: 81000, gros: 81000, pal: [[40, 80500]] },
         { nom: "Ciment Dangote CPA 42.5R", detail: "Sac de 50 kg · béton, prise rapide · dès 25 t", unite: "t", pas: 5, ciment: true }
       ]},
       { titre: "Ciment BIGCIM", produits: [
-        { nom: "Ciment BIGCIM CPJ 32.5R", detail: "Sac de 40 ou 50 kg · maçonnerie, enduits · dès 20 t, stock confirmé avant paiement, livraison en option", unite: "t", pas: 10, ciment: true, sac: [40, 50], prix: 74000, gros: 74000 },
-        { nom: "Ciment BIGCIM CPJ 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 20 t, stock confirmé avant paiement, livraison en option", unite: "t", pas: 10, ciment: true, sac: 50, prix: 80000, gros: 80000 },
-        { nom: "Ciment BIGCIM CPA 52.5N", detail: "Sac de 40 kg · hautes performances · dès 20 t, stock confirmé avant paiement, livraison en option", unite: "t", pas: 10, ciment: true, sac: 40, prix: 96000, gros: 96000 }
+        { nom: "Ciment BIGCIM CPJ 32.5R", detail: "Sac de 40 ou 50 kg · maçonnerie, enduits · dès 20 t, stock confirmé avant paiement, livraison sur chantier en option", unite: "t", pas: 10, ciment: true, sac: [40, 50], prix: 74000, gros: 74000 },
+        { nom: "Ciment BIGCIM CPJ 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 20 t, stock confirmé avant paiement, livraison sur chantier en option", unite: "t", pas: 10, ciment: true, sac: 50, prix: 80000, gros: 80000 },
+        { nom: "Ciment BIGCIM CPA 52.5N", detail: "Sac de 40 kg · hautes performances · dès 20 t, stock confirmé avant paiement, livraison sur chantier en option", unite: "t", pas: 10, ciment: true, sac: 40, prix: 96000, gros: 96000 }
       ]},
       { titre: "Ciment Bélier", produits: [
         { nom: "Ciment Extra CEM II 42.5", detail: "Tout usage, béton et maçonnerie", unite: "t", pas: 10, ciment: true, camionSeul: true, prix: 82000, gros: 82000, pal: [[40, 81500]] },
@@ -475,16 +475,16 @@ var CATALOGUE = {
         { nom: "Fer HA 14", detail: "Fer Ivoire FE400 · barre de 12 m · dès 20 t au total, diamètres au choix", unite: "t", pas: 5 }
       ]},
       { titre: "Granulats SISAG", photo: "granit-concasse.jpg", legende: "Photo d'illustration : granit concassé. Ce n'est pas la carrière de SISAG.", produits: [
-        { nom: "Gravier 5/15 (départ carrière)", detail: "SISAG Attinguié · dès 20 t, sur commande, livraison en option", unite: "t", pas: 10 },
-        { nom: "Gravier 15/25 (départ carrière)", detail: "SISAG Attinguié · dès 20 t, sur commande, livraison en option", unite: "t", pas: 10 },
-        { nom: "Sable concassé 0/4 (départ carrière)", detail: "Béton et maçonnerie · lavé ou non lavé · dès 20 t, sur commande, livraison en option", unite: "t", pas: 10 },
-        { nom: "Sable concassé 0/5 (départ carrière)", detail: "Agglos et pavés · lavé ou non lavé · dès 20 t, sur commande, livraison en option", unite: "t", pas: 10 },
-        { nom: "Sable concassé 0/6 (départ carrière)", detail: "Béton et maçonnerie · lavé ou non lavé · dès 20 t, sur commande, livraison en option", unite: "t", pas: 10 },
+        { nom: "Gravier 5/15 (départ carrière)", detail: "SISAG Attinguié · dès 20 t, sur commande, livraison sur chantier en option", unite: "t", pas: 10 },
+        { nom: "Gravier 15/25 (départ carrière)", detail: "SISAG Attinguié · dès 20 t, sur commande, livraison sur chantier en option", unite: "t", pas: 10 },
+        { nom: "Sable concassé 0/4 (départ carrière)", detail: "Béton et maçonnerie · lavé ou non lavé · dès 20 t, sur commande, livraison sur chantier en option", unite: "t", pas: 10 },
+        { nom: "Sable concassé 0/5 (départ carrière)", detail: "Agglos et pavés · lavé ou non lavé · dès 20 t, sur commande, livraison sur chantier en option", unite: "t", pas: 10 },
+        { nom: "Sable concassé 0/6 (départ carrière)", detail: "Béton et maçonnerie · lavé ou non lavé · dès 20 t, sur commande, livraison sur chantier en option", unite: "t", pas: 10 },
         { nom: "Sable de lagune", detail: "Dès 20 t, selon disponibilité · livraison en option", unite: "t", pas: 10 },
         { nom: "Sable de fleuve", detail: "Dès 20 t, selon disponibilité · livraison en option", unite: "t", pas: 10 },
-        { nom: "Gravillon 4/6 (départ carrière)", detail: "Revêtement, drainage · dès 20 t, sur commande, livraison en option", unite: "t", pas: 10 },
-        { nom: "Gravillon 6/10 (départ carrière)", detail: "Revêtement, drainage · dès 20 t, sur commande, livraison en option", unite: "t", pas: 10 },
-        { nom: "Grave GNT 0/31,5 (départ carrière)", detail: "SISAG Attinguié · dès 20 t, sur commande, livraison en option", unite: "t", pas: 10 },
+        { nom: "Gravillon 4/6 (départ carrière)", detail: "Revêtement, drainage · dès 20 t, sur commande, livraison sur chantier en option", unite: "t", pas: 10 },
+        { nom: "Gravillon 6/10 (départ carrière)", detail: "Revêtement, drainage · dès 20 t, sur commande, livraison sur chantier en option", unite: "t", pas: 10 },
+        { nom: "Grave GNT 0/31,5 (départ carrière)", detail: "SISAG Attinguié · dès 20 t, sur commande, livraison sur chantier en option", unite: "t", pas: 10 },
         { nom: "Moellons", detail: "Carrière d'Attinguié · dès 20 t, sur commande", unite: "t", pas: 10 }
       ]},
       { titre: "Agglos et briques", produits: [
@@ -649,7 +649,7 @@ function construire(cle) {
       '<div class="rayons">' + rayons.map(function (r) { return '<button type="button" onclick="allerRayon(\'' + r + '\')">' + (r === "Fer" ? "Fer à béton" : r === "Caméra" ? "Caméra solaire" : r) + '</button>'; }).join("") + '</div>';
   }
   if (c.conditions) {
-    html += '<details class="conditions"><summary>Minimum, paiement et livraison en option</summary><ul>' + c.conditions().map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ul></details>';
+    html += '<details class="conditions"><summary>Minimum, paiement et livraison sur chantier en option</summary><ul>' + c.conditions().map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ul></details>';
   }
   html += '</div>';
   c.groupes.forEach(function (g) {
@@ -706,7 +706,7 @@ function blocCamion() {
   return '<div class="camion" id="camion"><div class="qui"><button type="button" data-p="grossiste" onclick="choixCamion(\'profil\',\'grossiste\')">🏪 Grossiste, quincaillerie</button><button type="button" data-p="chantier" onclick="choixCamion(\'profil\',\'chantier\')">🏗️ Chantier, entreprise</button></div>' +
     '<div class="type"><button type="button" data-c="32.5" onclick="choixCamion(\'ciment\',\'32.5\')"><img class="oi" src="img/dangote-32-5r.png" alt="">Dangote 32.5</button><button type="button" data-c="42.5" onclick="choixCamion(\'ciment\',\'42.5\')"><img class="oi" src="img/dangote-3x-425n.png" alt="">Dangote 42.5</button></div>' +
     '<label class="champ">Livraison, à part<select id="cam-mode" onchange="choixCamion(\'mode\',this.value)"><option value="camion">Sans livraison, je viens avec mon camion</option>' +
-    '<option value="livraison">Je veux être livré : on en discute</option></select></label><a class="sanscam" href="' + SANS_CAMION + '"><span class="sc"><span class="scp"><img src="https://images.pexels.com/photos/14214416/pexels-photo-14214416.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=160&amp;h=110&amp;fit=crop" alt=""><i aria-hidden="true">✕</i></span><b aria-hidden="true">➜</b><svg class="wal" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25d366"/><path fill="#fff" d="M12 4.500a7.500 7.500 0 0 0-6.450 11.300L4.500 19.500l3.800-1A7.500 7.500 0 1 0 12 4.500zm3.700 10.200c-.2.500-1.100 1-1.500 1-.4.100-.9.100-1.500-.1a9 9 0 0 1-3.700-3.300c-.5-.7-.8-1.300-.8-1.900s.3-1.100.6-1.400c.2-.2.4-.2.5-.2h.4c.1 0 .3 0 .4.300l.6 1.400c0 .1.100.2 0 .3l-.5.7c-.1.100-.1.200 0 .4.300.6 1.200 1.700 2.500 2.200.2.100.3.100.4-.1l.7-.8c.1-.2.2-.1.4-.1l1.300.7c.2.100.3.100.3.200s0 .4-.1.700z"/></svg></span><span>Pas de camion ? Écrivez-nous</span></a>' +
+    '<option value="livraison">Livraison sur chantier (en option) : on en discute</option></select></label><a class="sanscam" href="' + SANS_CAMION + '"><span class="sc"><span class="scp"><img src="https://images.pexels.com/photos/14214416/pexels-photo-14214416.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=160&amp;h=110&amp;fit=crop" alt=""><i aria-hidden="true">✕</i></span><b aria-hidden="true">➜</b><svg class="wal" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25d366"/><path fill="#fff" d="M12 4.500a7.500 7.500 0 0 0-6.450 11.300L4.500 19.500l3.800-1A7.500 7.500 0 1 0 12 4.500zm3.700 10.200c-.2.500-1.100 1-1.500 1-.4.100-.9.100-1.500-.1a9 9 0 0 1-3.700-3.300c-.5-.7-.8-1.300-.8-1.900s.3-1.100.6-1.400c.2-.2.4-.2.5-.2h.4c.1 0 .3 0 .4.300l.6 1.400c0 .1.100.2 0 .3l-.5.7c-.1.100-.1.200 0 .4.300.6 1.200 1.700 2.500 2.200.2.100.3.100.4-.1l.7-.8c.1-.2.2-.1.4-.1l1.300.7c.2.100.3.100.3.200s0 .4-.1.700z"/></svg></span><span>Pas de camion ? Écrivez-nous</span></a>' +
     '<div class="tonnes" id="cam-tonnes"></div>' +
     '<label class="champ">Autre quantité, en tonnes<input id="cam-t" type="number" inputmode="numeric" min="25" step="5" onchange="choixCamion(\'t\',this.value)"></label>' +
     '<div class="cam-lignes" id="cam-lignes"></div><div class="total"><span id="cam-lib">Total TTC</span><span id="cam-total"></span></div>' +
