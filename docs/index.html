@@ -809,7 +809,7 @@ function calcul() {
     var p = i.produit, pu = p.ciment ? ((parMarque[p.marque] >= REGLES.seuilGros ? p.gros : p.prix) || 0) : (p.prix || 0);
     if (!pu) { devis = true; }
     total += pu * i.qte;
-    lignes.push("- " + p.nom + " : " + i.qte + " " + (i.qte > 1 ? p.unite : p.unite.replace(/s$/, "")) + (p.ciment ? " (" + i.qte * REGLES.sacsParTonne + " sacs)" : "") + (pu ? " x " + f(pu) + " = " + f(pu * i.qte) : p.indic ? " (" + p.indic + ", à confirmer)" : " (prix sur devis)"));
+    lignes.push("- " + p.nom + " : " + i.qte + " " + (i.qte > 1 ? p.unite : p.unite.replace(/[sx]$/, "")) + (p.ciment ? " (" + i.qte * REGLES.sacsParTonne + " sacs)" : "") + (pu ? " x " + f(pu) + " = " + f(pu * i.qte) : p.indic ? " (" + p.indic + ", à confirmer)" : " (prix sur devis)"));
   });
   var transport = 0;
   /* Transport à part : 4 000 F/t jusqu'à Abidjan pour le Dangote, tarif de la ville pour le reste. */
