@@ -432,7 +432,7 @@ var CATALOGUE = {
       "Guépard à Abidjan : seulement avec votre camion.",
       "Livraison du ciment, en option : si vous n'avez pas de camion, elle s'ajoute sur sa propre ligne. Abidjan 4 000 F/t (Dangote), Abengourou 5 400 F/t, Yamoussoukro 6 000 F/t, Bouaké 8 500 F/t, Korhogo 16 000 F/t.",
       "Déchargement en option, en supplément (environ +1 000 F/t). Prix à confirmer à la commande.",
-      "Fer à béton FE 400 : prix du jour sur devis.",
+      "Fer à béton FE 400 : à partir de 20 t au total, diamètres au choix (mélange possible), par 5 t. Prix du jour sur devis.",
       "Granulats SISAG : prix au départ de la carrière d'Attinguié, livraison en option, sur devis.",
       "Photos des granulats, du fer, des couleurs et du vivrier : photos d'illustration, recadrées. Gravier 15/25 : Billbeee, <a href=\"https://commons.wikimedia.org/wiki/File:20mm-aggregate.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by/3.0/deed.fr\">CC BY 3.0</a>. Granit concassé : Vallydate, <a href=\"https://commons.wikimedia.org/wiki/File:Quarry_activity.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.fr\">CC BY-SA 4.0</a>. Grave : Johnnybam, <a href=\"https://commons.wikimedia.org/wiki/File:Crushed_Granite_Stones_for_Construction.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.fr\">CC BY-SA 4.0</a>.",
       "Paiement à la commande par virement ou dépôt bancaire (AFG Bank). Chèque, Wave et Orange Money (07 58 86 68 86) restent possibles. Pas d'espèces. Enlèvement ou livraison après réception de l'argent sur notre compte.",
@@ -459,11 +459,11 @@ var CATALOGUE = {
         { nom: "Ciment Diamond CPJ 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · sur commande, disponibilité confirmée avant tout paiement", unite: "t", pas: 10, ciment: true, prix: 80000, gros: 80000 }
       ]},
       { titre: "Fer à béton Fer Ivoire", produits: [
-        { nom: "Fer HA 6", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10 },
-        { nom: "Fer HA 8", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10 },
-        { nom: "Fer HA 10", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10 },
-        { nom: "Fer HA 12", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10 },
-        { nom: "Fer HA 14", detail: "Fer Ivoire FE400 · barre de 12 m", unite: "barres", pas: 10 }
+        { nom: "Fer HA 6", detail: "Fer Ivoire FE400 · barre de 12 m · dès 20 t au total, diamètres au choix", unite: "t", pas: 5 },
+        { nom: "Fer HA 8", detail: "Fer Ivoire FE400 · barre de 12 m · dès 20 t au total, diamètres au choix", unite: "t", pas: 5 },
+        { nom: "Fer HA 10", detail: "Fer Ivoire FE400 · barre de 12 m · dès 20 t au total, diamètres au choix", unite: "t", pas: 5 },
+        { nom: "Fer HA 12", detail: "Fer Ivoire FE400 · barre de 12 m · dès 20 t au total, diamètres au choix", unite: "t", pas: 5 },
+        { nom: "Fer HA 14", detail: "Fer Ivoire FE400 · barre de 12 m · dès 20 t au total, diamètres au choix", unite: "t", pas: 5 }
       ]},
       { titre: "Granulats SISAG", photo: "granit-concasse.jpg", legende: "Photo d'illustration : granit concassé. Ce n'est pas la carrière de SISAG.", produits: [
         { nom: "Gravier 5/15 (départ carrière)", detail: "SISAG Attinguié · sur commande, livraison en option", unite: "t", pas: 10, prix: 14000 },
@@ -515,7 +515,7 @@ function choisis() {
   return Object.keys(quantites).map(function (k) { return quantites[k]; }).filter(function (i) { return i.qte > 0; });
 }
 
-var REGLES = { seuilGros: 20, minLivre: 20, minCamion: 10, minDangote: 25, minBelier: 20, sacsParTonne: 20 };
+var REGLES = { seuilGros: 20, minLivre: 20, minCamion: 10, minDangote: 25, minBelier: 20, minFer: 20, sacsParTonne: 20 };
 var TRANSPORT = { "Abidjan": 4500, "Abengourou": 5400, "Yamoussoukro": 6000, "Bouaké": 8500, "Korhogo": 16000 };
 
 var DECHARGE = 1000;
@@ -775,10 +775,12 @@ function calcul() {
   var decharge = t && mode !== "camion" && document.getElementById("decharge").checked ? t * DECHARGE : 0;
   var qd = parMarque["Ciment Dangote"] || 0, manqueDangote = qd && qd < REGLES.minDangote ? REGLES.minDangote - qd : 0;
   var qb = parMarque["Ciment Bélier"] || 0, manqueBelier = qb && qb < REGLES.minBelier ? REGLES.minBelier - qb : 0;
+  /* Fer : 20 t au total, diamètres mélangés (décision du 26/12/2026). */
+  var fer = items.reduce(function (s, i) { return s + (/^Fer HA/.test(i.produit.nom) ? i.qte : 0); }, 0), manqueFer = fer && fer < REGLES.minFer ? REGLES.minFer - fer : 0;
   /* Bélier partout, et Guépard à Abidjan : seulement avec le camion du client (décisions du 24/12/2026). */
   var camionSeul = mode !== "camion" ? items.filter(function (i) { return i.produit.camionSeul || (mode === "Abidjan" && i.produit.camionAbidjan); }).map(function (i) { return i.produit.nom; }) : [];
   var min = mode === "camion" ? REGLES.minCamion : REGLES.minLivre;
-  return { items: items, t: t, gros: gros, grosMarques: grosMarques, manque: manque, mode: mode, transport: transport, decharge: decharge, total: total + transport + decharge, devis: devis, lignes: lignes, min: min, ok: !t || (t >= min && !manqueDangote && !manqueBelier && !camionSeul.length), camionSeul: camionSeul, manqueDangote: manqueDangote, manqueBelier: manqueBelier };
+  return { items: items, t: t, gros: gros, grosMarques: grosMarques, manque: manque, mode: mode, transport: transport, decharge: decharge, total: total + transport + decharge, devis: devis, lignes: lignes, min: min, ok: !t || (t >= min && !manqueDangote && !manqueBelier && !camionSeul.length), camionSeul: camionSeul, manqueDangote: manqueDangote, manqueBelier: manqueBelier, fer: fer, manqueFer: manqueFer };
 }
 
 function texteDecharge(c) { return c.decharge ? "Déchargement par VRAICHAN (option, environ 1 000 F/t) : " + f(c.decharge) : "Déchargement : à la charge du client"; }
@@ -809,6 +811,7 @@ function majBouton() {
   tot.innerHTML = "<span>Total estimé TTC" + (c.devis ? " (hors articles sur devis)" : "") + "</span><span>" + f(c.total) + "</span>";
   var msg = "";
   if (c.camionSeul.length) { msg = c.camionSeul.join(" et ") + " : seulement avec votre camion. Choisissez « Sans livraison, je viens avec mon camion », ou prenez du ciment Dangote pour être livré."; }
+  else if (c.manqueFer) { msg = "Fer à béton : 20 t au total, mélangez les diamètres. Vous avez " + c.fer + " t, ajoutez " + c.manqueFer + " t."; }
   else if (c.manqueDangote) { msg = "Ciment Dangote à partir de " + REGLES.minDangote + " t : ajoutez " + c.manqueDangote + " t."; }
   else if (c.manqueBelier) { msg = "Ciment Bélier à partir de " + REGLES.minBelier + " t : ajoutez " + c.manqueBelier + " t."; }
   else if (c.t && !c.ok) { msg = "Minimum " + c.min + " t de ciment " + (c.mode === "camion" ? "avec votre camion" : "en livraison") + " : ajoutez " + (c.min - c.t) + " t."; }
@@ -817,11 +820,11 @@ function majBouton() {
   else if (c.t && c.gros) { msg = "Prix grossiste appliqué au ciment (" + c.t + " t)."; }
   note.textContent = msg;
   note.className = msg ? "note" : "note cache";
-  note.style.color = (c.t && !c.ok) ? "var(--rouge)" : "var(--feuille)";
+  note.style.color = (c.manqueFer || (c.t && !c.ok)) ? "var(--rouge)" : "var(--feuille)";
   document.getElementById("barre-texte").innerHTML = "<b>" + (c.camionSeul.length ? "Livraison à changer" : c.total ? f(c.total) : "Prix sur devis") + "</b>" +
-    (c.camionSeul.length ? "Seulement avec votre camion" : c.t && !c.ok ? "Encore " + (c.manqueDangote || c.manqueBelier || c.min - c.t) + " t pour le minimum" : n + " produit" + (n > 1 ? "s" : "") + (c.transport ? ", dont livraison " + f(c.transport) : "") + (c.devis && c.total ? ", hors devis" : ""));
+    (c.camionSeul.length ? "Seulement avec votre camion" : c.manqueFer ? "Fer : encore " + c.manqueFer + " t à choisir" : c.t && !c.ok ? "Encore " + (c.manqueDangote || c.manqueBelier || c.min - c.t) + " t pour le minimum" : n + " produit" + (n > 1 ? "s" : "") + (c.transport ? ", dont livraison " + f(c.transport) : "") + (c.devis && c.total ? ", hors devis" : ""));
   b.disabled = n === 0;
-  b.textContent = n === 0 ? "Choisissez vos produits" : (c.camionSeul.length ? "Choisir mon camion" : !c.ok ? "Ajouter " + (c.manqueDangote || c.manqueBelier || c.min - c.t) + " t et commander" : "Commander");
+  b.textContent = n === 0 ? "Choisissez vos produits" : (c.camionSeul.length ? "Choisir mon camion" : c.manqueFer ? "Choisir encore " + c.manqueFer + " t de fer" : !c.ok ? "Ajouter " + (c.manqueDangote || c.manqueBelier || c.min - c.t) + " t et commander" : "Commander");
 }
 
 function voir(cle) {
@@ -850,7 +853,9 @@ construire("btp");
 construire("vivrier");
 try {
   var memo = JSON.parse(localStorage.getItem("vraichan_panier") || "{}");
-  Object.keys(memo).forEach(function (k) { if (quantites[k] && memo[k] > 0) { quantites[k].qte = Math.ceil(memo[k] / quantites[k].produit.pas) * quantites[k].produit.pas; } });
+  /* Le fer se compte en tonnes depuis le 26/12/2026 : un ancien panier en barres est ignoré. */
+  var ferT = localStorage.getItem("vraichan_fer_t"); localStorage.setItem("vraichan_fer_t", "1");
+  Object.keys(memo).forEach(function (k) { if (quantites[k] && memo[k] > 0 && (ferT || !/^Fer /.test(quantites[k].produit.nom))) { quantites[k].qte = Math.ceil(memo[k] / quantites[k].produit.pas) * quantites[k].produit.pas; } });
 } catch (e) {}
 voir(["vivrier", "voyage", "paiement"].indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : "btp");
 lireLien();
@@ -1016,6 +1021,7 @@ function completerCiment(c) {
 function commander() {
   var c = calcul();
   if (c.camionSeul.length) { ouvrirPanier(); document.getElementById("mode").focus(); return; }
+  if (c.manqueFer) { fermerPanier(); allerRayon("Fer"); return; }
   if (!c.ok) { completerCiment(c); c = calcul(); if (!c.ok) { return; } }
   var lignes = c.lignes.map(function (s) { s = s.replace(/^- /, ""); var k = s.indexOf(" : "); return [s.slice(0, k), s.slice(k + 3)]; });
   var d = [];
