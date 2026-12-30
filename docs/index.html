@@ -800,6 +800,16 @@ function lireLien() {
   if (+l.t >= REGLES.minDangote && +l.t <= 2000) { CAMION.t = Math.ceil(+l.t / 5) * 5; }
   majCamion();
   if (l.t) { suivreCamion(); document.getElementById("camion").scrollIntoView(); }
+  /* Calculateur de vraichan.com : ?panier=Fer HA 10~20|Agglo 15 creux~1000 remplace la commande, qui s'ouvre (30/12/2026). */
+  if (l.panier) {
+    var noms = {}; Object.keys(quantites).forEach(function (k) { noms[quantites[k].produit.nom] = k; });
+    var vus = l.panier.split("|").slice(0, 60).map(function (x) { var j = x.lastIndexOf("~"); return [noms[x.slice(0, j)], +x.slice(j + 1)]; }).filter(function (x) { return x[0] && x[1] > 0 && x[1] <= 100000; });
+    if (vus.length) {
+      viderPanier(); vus.forEach(function (x) { fixer(x[0], x[1]); });
+      document.getElementById("mode").value = l.mode === "livraison" ? "livraison" : "camion"; majBouton(); ouvrirPanier();
+      try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    }
+  }
   /* Fiche d'un produit sur vraichan.com : ?produit=Fer HA 8&q=100 : le produit est mis dans la commande, qui s'ouvre. */
   if (l.produit) {
     /* Anciens noms, liens déjà partagés. */
