@@ -360,14 +360,15 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
 
 <div class="panier cache" id="panier"><div class="large">
   <div class="texte" id="barre-texte" aria-live="polite"></div>
-  <button class="commander orange" onclick="ouvrirPanier()">Voir ma commande</button>
+  <button class="commander orange" id="voir-panier" onclick="ouvrirPanier()">Voir le panier</button>
 </div></div>
 
 <div class="fond cache" id="fond-panier" onclick="if (event.target === this) { fermerPanier(); }">
   <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="t-panier">
-    <h3 id="t-panier">Ma commande</h3>
+    <h3 id="t-panier">Mon panier</h3>
+    <p id="panier-vide" class="cache">Votre panier est vide. Touchez « Ajouter au panier » sur un produit.</p>
     <div id="lignes-panier"></div>
-    <button class="retirer" onclick="viderPanier()">Vider la commande</button>
+    <button class="retirer" id="vider" onclick="viderPanier()">Vider le panier</button>
     <label class="champ" id="bloc-mode">Livraison du ciment, à part
     <select id="mode" onchange="majBouton()">
     <option value="camion">Sans livraison, je viens avec mon camion</option>
@@ -404,6 +405,7 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
       <div class="recap" id="d-recap-2"></div>
       <span class="petit" id="d-reponse"></span>
       <button class="commander" style="margin-top:12px" onclick="voirDevisPdf()">⬇️ Télécharger en PDF</button>
+      <a class="secondaire cache" id="d-retour-site" href="https://vraichan.com/?panier=vide">↩️ Retour au site VRAICHAN</a>
       <button class="secondaire" onclick="envoyerDevisWa()">💬 Discuter sur WhatsApp, si vous voulez</button>
       <div id="d-attente" class="payer cache"><b>Ne payez pas encore</b>
         <div class="petit" id="d-attente-t"></div></div>
@@ -718,7 +720,7 @@ function construire(cle) {
       html += '<div class="produit" id="p-' + id + '" data-mots="' + sansAccent(p.nom + " " + g.titre + " " + p.detail) + '"><div class="vignette">' + vignette(p) + '</div>' +
         '<div><div class="nom">' + p.nom + '</div>' + prixCourt(p, id) + '<details class="us"><summary>ℹ️ Détails</summary>' + p.detail + (p.camionSeul || p.camionAbidjan ? '. À charger avec votre camion.' : '') + '</details></div>' + paliers(p, id) +
         '<div class="action"><span class="sacs" id="s-' + id + '"></span>' +
-        '<button type="button" class="ajouter" id="a-' + id + '" onclick="changer(\'' + id + '\',1)" aria-label="Ajouter ' + p.nom + '">Ajouter</button>' +
+        '<button type="button" class="ajouter" id="a-' + id + '" onclick="changer(\'' + id + '\',1)" aria-label="Ajouter au panier : ' + p.nom + '">Ajouter au panier</button>' +
         '<div class="qte cache" id="c-' + id + '"><button type="button" onclick="changer(\'' + id + '\',-1)" aria-label="Diminuer">−</button>' +
         '<input id="q-' + id + '" type="number" inputmode="numeric" min="0" step="' + p.pas + '" aria-label="Quantité de ' + p.nom + '" onchange="fixer(\'' + id + '\',this.value)"><span>' + p.unite + '</span>' +
         '<button type="button" onclick="changer(\'' + id + '\',1)" aria-label="Augmenter">+</button></div></div></div>';
@@ -767,20 +769,14 @@ function blocCamion() {
     '<div class="tonnes" id="cam-tonnes"></div>' +
     '<label class="champ">Autre quantité, en tonnes<input id="cam-t" type="number" inputmode="numeric" min="25" step="5" onchange="choixCamion(\'t\',this.value)"></label>' +
     '<div class="cam-lignes" id="cam-lignes"></div><div class="total"><span id="cam-lib">Total TTC</span><span id="cam-total"></span></div>' +
-    '<button type="button" class="commander" onclick="commanderCamion()">Commander ce camion</button>' +
-    '<a class="suite" id="cam-revendeur" href="https://wa.me/2250758866886?text=' + encodeURIComponent(REVENDEUR) + '" onclick="conditionsRevendeur();return false">Demander mes conditions revendeur</a>' +
-    '<button type="button" class="suite" id="cam-ajout" onclick="ajouterCamion()">Ajouter aussi du fer, du sable ou de la peinture</button></div>';
+    '<button type="button" class="commander" id="cam-panier" onclick="camionAuPanier()">Ajouter au panier</button>' +
+    '<a class="suite" id="cam-revendeur" href="https://wa.me/2250758866886?text=' + encodeURIComponent(REVENDEUR) + '" onclick="conditionsRevendeur();return false">Demander mes conditions revendeur</a></div>';
 }
 function choixCamion(cle, v) {
   if (cle === "t") { v = Math.max(REGLES.minDangote, Math.ceil((parseFloat(v) || 0) / 5) * 5); }
   CAMION[cle] = v;
   if (cle === "profil") { CAMION.mode = MODE_PROFIL[v]; try { localStorage.setItem("vraichan_profil", v); } catch (e) {} }
-  majCamion(); suivreCamion();
-}
-/* Une commande qui ne contient que du Dangote suit le camion choisi : un seul total à l'écran (30/12/2026). */
-function suivreCamion() {
-  var c = choisis();
-  if (c.length && c.every(function (i) { return i.produit.marque === "Ciment Dangote" && !i.produit.conf; })) { mettreCamion(); }
+  majCamion();
 }
 function majCamion() {
   var bloc = document.getElementById("camion"), appuye = function (b, oui) { b.setAttribute("aria-pressed", oui); };
@@ -796,17 +792,17 @@ function majCamion() {
   document.getElementById("cam-lib").textContent = CAMION.mode === "camion" ? "Total TTC, ciment seul" : "Total TTC, ciment seul (livraison à discuter)";
   document.getElementById("cam-total").textContent = f(t * (pt + tr));
   document.getElementById("cam-revendeur").classList.toggle("cache", CAMION.profil !== "grossiste");
-  document.getElementById("cam-ajout").classList.toggle("cache", CAMION.profil !== "chantier");
+  libelleCamion();
 }
-/* Le camion choisi remplace le ciment déjà dans la commande ; les autres produits restent. */
-function mettreCamion() {
-  Object.keys(quantites).forEach(function (k) { if (quantites[k].produit.ciment) { quantites[k].qte = 0; } });
+/* Le camion choisi s'ajoute au panier, à côté des autres produits (demande du gérant, 30/12/2026). */
+function camionDedans() { var it = quantites[idDangote()]; return !!it && it.qte === CAMION.t; }
+function camionAuPanier() {
+  if (camionDedans()) { ouvrirPanier(); return; }
   quantites[idDangote()].qte = CAMION.t;
   document.getElementById("mode").value = CAMION.mode;
   majBouton();
 }
-function commanderCamion() { mettreCamion(); commander(); }
-function ajouterCamion() { mettreCamion(); allerRayon("Fer"); }
+function libelleCamion() { var b = document.getElementById("cam-panier"); if (b) { b.textContent = camionDedans() ? "✓ Voir le panier" : "Ajouter au panier"; } }
 /* Lien direct depuis vraichan.com : ?profil=grossiste&ciment=42.5&t=30&mode=Abidjan */
 function lireLien() {
   try { var q = localStorage.getItem("vraichan_profil"); if (MODE_PROFIL[q]) { CAMION.profil = q; CAMION.mode = MODE_PROFIL[q]; } } catch (e) {}
@@ -816,14 +812,16 @@ function lireLien() {
   if (l.mode === "camion" || TRANSPORT.hasOwnProperty(l.mode)) { CAMION.mode = l.mode; }
   if (+l.t >= REGLES.minDangote && +l.t <= 2000) { CAMION.t = Math.ceil(+l.t / 5) * 5; }
   majCamion();
-  if (l.t) { suivreCamion(); document.getElementById("camion").scrollIntoView(); }
+  if (l.t) { document.getElementById("camion").scrollIntoView(); }
   /* Calculateur de vraichan.com : ?panier=Fer HA 10~20|Agglo 15 creux~1000 remplace la commande, qui s'ouvre (30/12/2026). */
   if (l.panier) {
     var noms = {}; Object.keys(quantites).forEach(function (k) { noms[quantites[k].produit.nom] = k; });
     var vus = l.panier.split("|").slice(0, 60).map(function (x) { var j = x.lastIndexOf("~"); return [noms[x.slice(0, j)], +x.slice(j + 1)]; }).filter(function (x) { return x[0] && x[1] > 0 && x[1] <= 100000; });
     if (vus.length) {
       viderPanier(); vus.forEach(function (x) { fixer(x[0], x[1]); });
-      document.getElementById("mode").value = l.mode === "livraison" ? "livraison" : "camion"; majBouton(); ouvrirPanier();
+      document.getElementById("mode").value = l.mode === "livraison" ? "livraison" : "camion"; majBouton();
+      /* go=1 : le client a déjà vu son panier sur vraichan.com, il passe directement à la commande. */
+      if (l.go) { DU_SITE = true; if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", function () { commander(); }); } else { commander(); } } else { ouvrirPanier(); }
       try { history.replaceState(null, "", location.pathname); } catch (e) {}
     }
   }
@@ -867,6 +865,7 @@ function changer(id, sens) {
 }
 
 function retirer(id) { fixer(id, 0); }
+var DU_SITE = false;
 function viderPanier() { Object.keys(quantites).forEach(function (k) { quantites[k].qte = 0; }); majBouton(); }
 
 function majProduits() {
@@ -933,8 +932,11 @@ function majBouton() {
   var b = document.getElementById("commander");
   document.getElementById("bloc-mode").classList.toggle("cache", !c.t);
   document.getElementById("lien-livraison").classList.toggle("cache", !c.t);
-  document.getElementById("panier").classList.toggle("cache", !n || pageActive === "voyage" || pageActive === "paiement");
-  if (!n) { fermerPanier(); }
+  document.getElementById("panier").classList.toggle("cache", pageActive === "voyage" || pageActive === "paiement");
+  document.getElementById("voir-panier").textContent = "Voir le panier" + (n ? " (" + n + ")" : "");
+  document.getElementById("panier-vide").classList.toggle("cache", n > 0);
+  document.getElementById("vider").classList.toggle("cache", !n);
+  libelleCamion();
 
   document.getElementById("lignes-panier").innerHTML = c.items.map(function (i, k) {
     var s = c.lignes[k], prix = s.indexOf(" = ") > 0 ? s.split(" = ").pop() : "À confirmer", id = Object.keys(quantites).filter(function (x) { return quantites[x] === i; })[0];
@@ -958,9 +960,10 @@ function majBouton() {
   note.textContent = msg;
   note.className = msg ? "note" : "note cache";
   note.style.color = (c.manqueFer || (c.t && !c.ok)) ? "var(--rouge)" : "var(--feuille)";
-  document.getElementById("barre-texte").innerHTML = "<b>" + (c.camionSeul.length ? "Livraison à changer" : c.total ? f(c.total) : "Prix à confirmer") + "</b>" +
+  document.getElementById("barre-texte").innerHTML = !n ? "Votre panier est vide" : "<b>" + (c.camionSeul.length ? "Livraison à changer" : c.total ? f(c.total) : "Prix à confirmer") + "</b>" +
     (c.camionSeul.length ? "Seulement avec votre camion" : c.manqueFer ? "Fer : encore " + c.manqueFer + " t à choisir" : c.t && !c.ok ? "Encore " + (c.manqueDangote || c.manqueMarque || c.min - c.t) + " t pour le minimum" : n + " produit" + (n > 1 ? "s" : "") + (c.transport ? ", dont livraison " + f(c.transport) : "") + (c.devis && c.total ? ", hors articles à confirmer" : ""));
   b.disabled = n === 0;
+  b.classList.toggle("cache", n === 0);
   b.textContent = n === 0 ? "Choisissez vos produits" : (c.camionSeul.length ? "Choisir mon camion" : c.manqueFer ? "Choisir encore " + c.manqueFer + " t de fer" : !c.ok ? "Ajouter " + (c.manqueDangote || c.manqueMarque || c.min - c.t) + " t et commander" : "Commander");
 }
 
@@ -1192,6 +1195,7 @@ function montrerDevis() {
   document.getElementById("d-fini").textContent = demande.total ? "Voici votre devis" : "Demande reçue";
   document.getElementById("d-recap-2").textContent = demande.type + demande.lignes.map(function (l) { return "\n• " + l[0] + " : " + l[1]; }).join("") + demande.details.map(function (x) { return "\n• " + x; }).join("");
   document.getElementById("d-reponse").innerHTML = "";
+  document.getElementById("d-retour-site").classList.toggle("cache", !(DU_SITE && btp));
   document.getElementById("d-reponse").append((!attendre ? "Vous pouvez payer dès maintenant, juste en dessous. Dès que l'argent est reçu, nous fixons le jour avec vous. " : demande.total ? "Nous confirmons le prix, le stock et la livraison. " : btp ? "Nous préparons le prix. " : "Nous étudions votre demande. ") + "Nous vous répondons " + canaux(demande) + ".");
   document.getElementById("d-attente-t").textContent = demande.sansPaiement ? "À confirmer : " + demande.sansPaiement + ". Nous confirmons d'abord le prix, la disponibilité et le délai, puis nous vous indiquons comment payer." : "Nous confirmons d'abord le prix et la disponibilité, puis nous vous indiquons comment payer.";
   document.getElementById("d-ref").textContent = demande.ref; document.getElementById("d-ref-pay").textContent = demande.ref;
