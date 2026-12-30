@@ -7,7 +7,7 @@
 <meta name="description" content="Ciment Bélier, Dangote et Guépard, fer à béton, granulats et peinture : calculez votre prix et commandez en ligne chez VRAICHAN, Abidjan.">
 <meta name="theme-color" content="#24471b">
 <meta property="og:title" content="Commander chez VRAICHAN">
-<meta property="og:description" content="Ciment, fer, granulats, peinture : votre total calculé tout de suite. WhatsApp 07 58 86 68 86, fixe 27 22 49 82 31.">
+<meta property="og:description" content="Ciment, fer, granulats, peinture : votre total calculé tout de suite. WhatsApp 05 64 16 04 29 ou 07 58 86 68 86, fixe 27 22 49 82 31.">
 <meta property="og:image" content="https://vraichan.com/logo-og.png">
 <meta property="og:url" content="https://vraichan.github.io/vraichan-app/">
 <meta name="apple-mobile-web-app-title" content="VRAICHAN">
@@ -368,7 +368,6 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
     <option value="livraison">Livraison sur chantier (en option) : on en discute</option>
     </select></label>
     <a class="sanscam" id="lien-livraison" href="https://wa.me/2250758866886?text=Bonjour%20VRAICHAN%2C%20je%20n%27ai%20pas%20de%20camion%20et%20je%20souhaite%20parler%20de%20la%20livraison.%0A-%20Produit%20%3A%20%0A-%20Quantit%C3%A9%20%3A%20%0A-%20Ville%20ou%20commune%20%3A%20">Pas de camion ? Parlons-en sur WhatsApp</a>
-    <label id="bloc-decharge" class="decharge cache"><input type="checkbox" id="decharge"></label>
     <div id="detail-frais"></div>
     <div id="total" class="total cache"></div>
     <div id="note" class="note cache" aria-live="polite"></div>
@@ -561,7 +560,6 @@ var REGLES = { seuilGros: 20, minLivre: 20, minCamion: 20, minDangote: 25, minMa
 /* La livraison se discute à part : aucun prix de transport affiché (décision du 26/12/2026). */
 var TRANSPORT = { "livraison": 0 };
 
-var DECHARGE = 1000;
 
 function f(n) { return Math.round(n).toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g, " ") + " F"; }
 
@@ -668,7 +666,7 @@ function construire(cle) {
     });
     html += '</div>' + (g.pli ? '</details>' : '') + '</section>';
   });
-  document.getElementById("page-" + cle).innerHTML = html + (cle === "btp" ? '<p class="vide cache" id="aucun">Aucun produit trouvé. Demandez-le-nous sur WhatsApp au <a href="https://wa.me/2250758866886">07 58 86 68 86</a>.</p>' : "") + '</div>';
+  document.getElementById("page-" + cle).innerHTML = html + (cle === "btp" ? '<p class="vide cache" id="aucun">Aucun produit trouvé. Demandez-le-nous sur WhatsApp au <a href="https://wa.me/2250564160429">05 64 16 04 29</a> ou au <a href="https://wa.me/2250758866886">07 58 86 68 86</a>.</p>' : "") + '</div>';
 }
 
 function sansAccent(s) { s = s.toLowerCase(); return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s; }
@@ -837,8 +835,6 @@ function calcul() {
   var transport = 0;
   /* Transport : jamais dans le total, il se discute à part. */
   if (mode !== "camion") { items.forEach(function (i) { var p = i.produit; if (p.ciment && p.prix) { transport += i.qte * tarifTransport(p, mode); } }); }
-  /* Option déchargement : environ 1 000 F/t, seulement en livraison. Sans l'option, le client décharge. */
-  var decharge = t && mode !== "camion" && document.getElementById("decharge").checked ? t * DECHARGE : 0;
   var qd = parMarque["Ciment Dangote"] || 0, manqueDangote = qd && qd < REGLES.minDangote ? REGLES.minDangote - qd : 0;
   var marqueCourte = MARQUES_MIN.filter(function (m) { return parMarque[m] && parMarque[m] < REGLES.minMarque; })[0] || "", manqueMarque = marqueCourte ? REGLES.minMarque - parMarque[marqueCourte] : 0;
   /* Fer : 20 t au total, diamètres mélangés (décision du 26/12/2026). */
@@ -846,10 +842,9 @@ function calcul() {
   /* Bélier partout, et Guépard à Abidjan : seulement avec le camion du client (décisions du 24/12/2026). */
   var camionSeul = mode !== "camion" ? items.filter(function (i) { return i.produit.camionSeul; }).map(function (i) { return i.produit.nom; }) : [];
   var min = mode === "camion" ? REGLES.minCamion : REGLES.minLivre;
-  return { items: items, t: t, gros: gros, grosMarques: grosMarques, manque: manque, mode: mode, transport: transport, decharge: decharge, total: total + transport + decharge, devis: devis, lignes: lignes, min: min, ok: !t || (t >= min && !manqueDangote && !manqueMarque && !camionSeul.length), camionSeul: camionSeul, manqueDangote: manqueDangote, manqueMarque: manqueMarque, marqueCourte: marqueCourte, fer: fer, manqueFer: manqueFer };
+  return { items: items, t: t, gros: gros, grosMarques: grosMarques, manque: manque, mode: mode, transport: transport, total: total + transport, devis: devis, lignes: lignes, min: min, ok: !t || (t >= min && !manqueDangote && !manqueMarque && !camionSeul.length), camionSeul: camionSeul, manqueDangote: manqueDangote, manqueMarque: manqueMarque, marqueCourte: marqueCourte, fer: fer, manqueFer: manqueFer };
 }
 
-function texteDecharge(c) { return c.decharge ? "Déchargement par VRAICHAN (option, environ 1 000 F/t) : " + f(c.decharge) : "Déchargement : à la charge du client"; }
 
 
 var pageActive = "btp";
@@ -860,7 +855,6 @@ function majBouton() {
   var b = document.getElementById("commander");
   document.getElementById("bloc-mode").classList.toggle("cache", !c.t);
   document.getElementById("lien-livraison").classList.toggle("cache", !c.t);
-  document.getElementById("bloc-decharge").classList.add("cache");
   document.getElementById("panier").classList.toggle("cache", !n || pageActive === "voyage" || pageActive === "paiement");
   if (!n) { fermerPanier(); }
 
@@ -869,8 +863,7 @@ function majBouton() {
     return '<div class="ligne-p"><div>' + i.produit.nom + '<small>' + s.slice(s.indexOf(" : ") + 3).split(" = ")[0].replace(" (prix sur devis)", "") + '</small></div><div style="text-align:right"><b>' + prix + '</b><br><button class="retirer" onclick="retirer(\'' + id + '\')" aria-label="Retirer ' + i.produit.nom + '">Retirer</button></div></div>';
   }).join("");
   document.getElementById("detail-frais").innerHTML =
-    (c.transport ? ligneFrais("Livraison du ciment à " + c.mode, "en option, à part du prix du ciment", f(c.transport)) : "") +
-    (c.decharge ? '<div class="ligne-p"><span>Déchargement (environ)</span><b>' + f(c.decharge) + '</b></div>' : "");
+    (c.transport ? ligneFrais("Livraison du ciment à " + c.mode, "en option, à part du prix du ciment", f(c.transport)) : "");
 
   var tot = document.getElementById("total"), note = document.getElementById("note");
   tot.className = n && c.total && !c.camionSeul.length ? "total" : "total cache";
