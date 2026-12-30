@@ -11,7 +11,7 @@
 - Assistance : https://vraichan.com/#contact
 - Site : https://vraichan.com
 - Confidentialité : https://vraichan.com/confidentialite.html
-- Version : 1.71 · Identifiant : com.vraichan.app
+- Version : 1.81 · Identifiant : com.vraichan.app
 - Images : branche `essai-images-fiche`
   - iPhone moyen, demandé par Apple : `iphone-*.png`, 1206 x 2622
   - iPhone grand : `iphone-grand-*.png`, 1320 x 2868
@@ -25,16 +25,21 @@ MATÉRIAUX
 - Ciment Dangote, BIGCIM, Bélier, Guépard et Diamond : prix à la tonne et au sac
 - Peinture Logis : prix au seau
 - Tuyaux et raccords SOTICI : prix au mètre ou à la pièce
-- Fer à béton, sable, gravier, agglos, tôles et conteneurs : sur devis
+- Fer à béton, sable, gravier, agglos et tôles : prix à la tonne, à la pièce ou au mètre
+- Conteneurs : location au mois ou achat, prix affichés
+- Caméra solaire de chantier : prix affiché
 - Total calculé avant de commander
 - Avec votre camion, ou livraison en option selon le produit et la ville
+
+INFORMATIQUE ET BUREAU
+- Cartouches, imprimantes, photocopieurs, scanners et fournitures : prix affichés
 
 VOYAGE
 - Sasso Conseil, la marque voyage de VRAICHAN : billets d'avion, tourisme, études à l'étranger
 - Sasso Conseil ne délivre pas de visa : la décision appartient à l'ambassade ou au consulat
 
 VIVRIER
-- Produits frais, sur devis
+- Produits frais, prix du jour confirmé à la commande
 
 COMMENT COMMANDER
 Choisissez vos produits, vérifiez le total et envoyez la commande par WhatsApp. Vous pouvez aussi recevoir votre devis en PDF. Nous confirmons le prix, la disponibilité et le délai avant tout paiement.
