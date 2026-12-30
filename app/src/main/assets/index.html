@@ -446,7 +446,7 @@ var CATALOGUE = {
       "Fer à béton FE 400 : à partir de 20 t au total, diamètres au choix (mélange possible), par 5 t. Prix et stock confirmés avant tout paiement.",
       "Ciment Diamond : dès 20 t, sur commande.",
       "Matériel informatique : cartouches d'origine du fabricant, sur commande. Prix net à payer, aucune TVA à ajouter. Rien à payer avant notre confirmation du prix et du délai. VRAICHAN est un revendeur indépendant ; HP, Canon, Kyocera et RISO sont les marques de leurs propriétaires. Photos : HP, Canon et Kyocera ; fournitures : RDNE Stock project, Pexels.",
-      "Sable et gravier : dès 20 t par produit, prix au départ de la carrière. Agglos : dès 1 000 pièces. Livraison sur chantier en option.",
+      "Sable et gravier : dès 20 t par produit, prix au départ de la carrière ; sable de lagune au camion plein, dès 18 t. Agglos : dès 1 000 pièces. Livraison sur chantier en option.",
       "Conteneurs : location dès 3 mois, transport à part ; premier mois et caution payés avant la livraison, une fois la disponibilité confirmée.",
       "Photos des granulats, des agglos, des conteneurs, du fer, des couleurs et du vivrier : photos d'illustration, recadrées. Sable : Johnnybam, <a href=\"https://commons.wikimedia.org/wiki/File:Pile_of_Sand_for_Building_in_Anambra_State.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.fr\">CC BY-SA 4.0</a>. Gravier 15/25 : Billbeee, <a href=\"https://commons.wikimedia.org/wiki/File:20mm-aggregate.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by/3.0/deed.fr\">CC BY 3.0</a>. Granit concassé : Vallydate, <a href=\"https://commons.wikimedia.org/wiki/File:Quarry_activity.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.fr\">CC BY-SA 4.0</a>. Grave : Johnnybam, <a href=\"https://commons.wikimedia.org/wiki/File:Crushed_Granite_Stones_for_Construction.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.fr\">CC BY-SA 4.0</a>.",
       "Paiement à la commande par virement ou dépôt bancaire (AFG Bank). Chèque, Wave et Orange Money (07 58 86 68 86) restent possibles. Pas d'espèces. Enlèvement ou livraison après réception de l'argent sur notre compte.",
@@ -488,7 +488,7 @@ var CATALOGUE = {
         { nom: "Gravier 5/15 (départ carrière)", detail: "Béton : dalle, poteau, poutre · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 7500 },
         { nom: "Gravier 15/25 (départ carrière)", detail: "Gros béton : fondation, semelle · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 13300 },
         { nom: "Sable concassé 0/5 (départ carrière)", detail: "Agglos et pavés · lavé ou non lavé · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 6400 },
-        { nom: "Sable de lagune", detail: "Selon disponibilité · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 6000 },
+        { nom: "Sable de lagune", detail: "Selon disponibilité · vendu au camion plein : 12 m³ (environ 18 t), 18 m³ (27 t) ou 24 m³ (36 t) · départ Abidjan, sur commande · poids, prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 9, min: 18, prix: 3500, eq: "63 000 F le camion de 12 m³" },
         { nom: "Sable de fleuve", detail: "Selon disponibilité · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 8000 }
       ]},
       { titre: "Granulats SISAG", photo: "granit-concasse.jpg", legende: "Photo d'illustration : granit concassé. Ce n'est pas la carrière de SISAG.", produits: [
@@ -828,10 +828,12 @@ function lireLien() {
 /* 20 t minimum : sable et gravier par produit ; Bélier, Guépard et Diamond par marque (décision du 26/12/2026). Dangote à 25 t (décision du gérant, 26/12/2026, 13 h 51). */
 var MARQUES_MIN = ["Ciment BIGCIM", "Ciment Bélier", "Ciment Guépard", "Ciment Diamond"];
 function granulat(it) { return /^Granulats/.test(it.produit.marque); }
+/* Sable de lagune : seulement au camion plein, 18, 27 ou 36 t (décision du 30/12/2026). */
+function minGranulat(it) { return it.produit.min || REGLES.minMarque; }
 function fixer(id, v) {
   var it = quantites[id], pas = it.produit.pas, n = Math.max(0, parseFloat(v) || 0);
   it.qte = Math.ceil(n / pas) * pas;
-  if (granulat(it) && it.qte && it.qte < REGLES.minMarque) { it.qte = REGLES.minMarque; }
+  if (granulat(it) && it.qte && it.qte < minGranulat(it)) { it.qte = minGranulat(it); }
   majBouton();
 }
 
@@ -839,7 +841,7 @@ function changer(id, sens) {
   var it = quantites[id], n = it.qte + sens * it.produit.pas;
   /* Dangote se vend à partir de 25 t : le premier ajout propose directement 25 t. */
   if (sens > 0 && it.produit.marque === "Ciment Dangote" && !choisis().some(function (i) { return i.produit.marque === "Ciment Dangote"; })) { n = REGLES.minDangote; }
-  if (granulat(it) && sens < 0 && n < REGLES.minMarque) { n = 0; }
+  if (granulat(it) && sens < 0 && n < minGranulat(it)) { n = 0; }
   if (MARQUES_MIN.indexOf(it.produit.marque) >= 0 && n > 0 && n < REGLES.minMarque) {
     var autres = choisis().reduce(function (s, i) { return s + (i !== it && i.produit.marque === it.produit.marque ? i.qte : 0); }, 0);
     if (autres + n < REGLES.minMarque) { n = sens > 0 ? REGLES.minMarque - autres : 0; }
@@ -973,7 +975,7 @@ try {
   var memo = JSON.parse(localStorage.getItem("vraichan_panier") || "{}");
   /* Le fer se compte en tonnes depuis le 26/12/2026 : un ancien panier en barres est ignoré. */
   var ferT = localStorage.getItem("vraichan_fer_t"); localStorage.setItem("vraichan_fer_t", "1");
-  Object.keys(memo).forEach(function (k) { if (quantites[k] && memo[k] > 0 && (ferT || !/^Fer /.test(quantites[k].produit.nom))) { quantites[k].qte = Math.ceil(memo[k] / quantites[k].produit.pas) * quantites[k].produit.pas; if (granulat(quantites[k]) && quantites[k].qte < REGLES.minMarque) { quantites[k].qte = REGLES.minMarque; } } });
+  Object.keys(memo).forEach(function (k) { if (quantites[k] && memo[k] > 0 && (ferT || !/^Fer /.test(quantites[k].produit.nom))) { quantites[k].qte = Math.ceil(memo[k] / quantites[k].produit.pas) * quantites[k].produit.pas; if (granulat(quantites[k]) && quantites[k].qte < minGranulat(quantites[k])) { quantites[k].qte = minGranulat(quantites[k]); } } });
 } catch (e) {}
 voir(["vivrier", "voyage", "paiement"].indexOf(location.hash.slice(1)) >= 0 ? location.hash.slice(1) : "btp");
 lireLien();
