@@ -409,7 +409,7 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
         <div class="petit" id="d-attente-t"></div></div>
       <div id="d-payer" class="payer">
         <b>Payez maintenant pour lancer votre commande</b><br>
-        <span class="petit" id="d-montant-l">Montant à payer : <b id="d-montant" style="font-size:1.15em;color:var(--feuille)"></b></span>
+        <span class="petit" id="d-montant-l">Montant à payer : <b id="d-montant" style="font-size:1.15em;color:var(--feuille)"></b> <button class="copier" id="d-copier-montant">Copier</button></span>
         <span class="petit" id="d-sans-montant" style="display:none">Montant confirmé par notre équipe (article à confirmer).</span>
         <div class="petit">🏦 <b>Virement ou dépôt bancaire</b> : VRAICHAN SARL · AFG Bank, agence Biétry<br>
           RIB : <b>CI260 01001 801888460001 77</b> <button class="copier" onclick="copier(this,'CI260 01001 801888460001 77')">Copier</button><br>
@@ -418,6 +418,9 @@ footer .appli{display:inline-block;background:var(--orange);color:var(--encre);f
         <div class="petit">Aussi possible : <b>Wave ou Orange Money</b> : <b>07 58 86 68 86</b> (VRAICHAN SARL)
           <button class="copier" onclick="copier(this,'0758866886')">Copier</button></div>
         <button class="commander cache" id="d-wave" style="background:#1dc8ff;color:#06263a;margin-top:8px" onclick="payerWave()">Payer avec Wave</button>
+        <div class="petit cache" id="d-wave-aide">Un compte Wave de particulier est limité à 2 000 000 F. Au-delà, payez avec un compte Wave Business ou par virement.</div>
+        <a class="secondaire om" id="d-om" href="tel:%23144*1%23">Payer avec Orange Money</a>
+        <div class="petit" id="d-om-aide" role="status"></div>
         <div class="petit"><b>Nous ne prenons pas d'espèces.</b></div>
         <div class="petit">Motif du paiement : <b id="d-ref-pay"></b> <button class="copier" id="d-copier-ref">Copier</button></div>
         <button class="secondaire" onclick="preuvePaiement()">J'ai payé : envoyer la preuve sur WhatsApp</button>
@@ -755,7 +758,12 @@ function choixCamion(cle, v) {
   if (cle === "t") { v = Math.max(REGLES.minDangote, Math.ceil((parseFloat(v) || 0) / 5) * 5); }
   CAMION[cle] = v;
   if (cle === "profil") { CAMION.mode = MODE_PROFIL[v]; try { localStorage.setItem("vraichan_profil", v); } catch (e) {} }
-  majCamion();
+  majCamion(); suivreCamion();
+}
+/* Une commande qui ne contient que du Dangote suit le camion choisi : un seul total à l'écran (30/12/2026). */
+function suivreCamion() {
+  var c = choisis();
+  if (c.length && c.every(function (i) { return i.produit.marque === "Ciment Dangote" && !i.produit.conf; })) { mettreCamion(); }
 }
 function majCamion() {
   var bloc = document.getElementById("camion"), appuye = function (b, oui) { b.setAttribute("aria-pressed", oui); };
@@ -791,7 +799,7 @@ function lireLien() {
   if (l.mode === "camion" || TRANSPORT.hasOwnProperty(l.mode)) { CAMION.mode = l.mode; }
   if (+l.t >= REGLES.minDangote && +l.t <= 2000) { CAMION.t = Math.ceil(+l.t / 5) * 5; }
   majCamion();
-  if (l.t) { document.getElementById("camion").scrollIntoView(); }
+  if (l.t) { suivreCamion(); document.getElementById("camion").scrollIntoView(); }
   /* Fiche d'un produit sur vraichan.com : ?produit=Fer HA 8&q=100 : le produit est mis dans la commande, qui s'ouvre. */
   if (l.produit) {
     /* Anciens noms, liens déjà partagés. */
@@ -1155,7 +1163,7 @@ function montrerDevis() {
   document.getElementById("d-fini").textContent = demande.total ? "Voici votre devis" : "Demande reçue";
   document.getElementById("d-recap-2").textContent = demande.type + demande.lignes.map(function (l) { return "\n• " + l[0] + " : " + l[1]; }).join("") + demande.details.map(function (x) { return "\n• " + x; }).join("");
   document.getElementById("d-reponse").innerHTML = "";
-  document.getElementById("d-reponse").append((demande.total ? "Nous confirmons le prix, le stock et la livraison. " : btp ? "Nous préparons le prix. " : "Nous étudions votre demande. ") + "Nous vous répondons " + canaux(demande) + ".");
+  document.getElementById("d-reponse").append((!attendre ? "Vous pouvez payer dès maintenant, juste en dessous. Dès que l'argent est reçu, nous fixons le jour avec vous. " : demande.total ? "Nous confirmons le prix, le stock et la livraison. " : btp ? "Nous préparons le prix. " : "Nous étudions votre demande. ") + "Nous vous répondons " + canaux(demande) + ".");
   document.getElementById("d-attente-t").textContent = demande.sansPaiement ? "À confirmer : " + demande.sansPaiement + ". Nous confirmons d'abord le prix, la disponibilité et le délai, puis nous vous indiquons comment payer." : "Nous confirmons d'abord le prix et la disponibilité, puis nous vous indiquons comment payer.";
   document.getElementById("d-ref").textContent = demande.ref; document.getElementById("d-ref-pay").textContent = demande.ref;
   document.querySelectorAll(".d-ref-x").forEach(function (e) { e.textContent = demande.ref; });
@@ -1164,6 +1172,18 @@ function montrerDevis() {
   document.getElementById("d-sans-montant").style.display = demande.total ? "none" : "";
   document.getElementById("d-wave").className = (WAVE_LIEN && demande.total) ? "commander" : "commander cache";
   document.getElementById("d-wave").textContent = demande.total ? "Payer " + f(demande.total) + " avec Wave" : "Payer avec Wave";
+  document.getElementById("d-wave-aide").classList.toggle("cache", !(demande.total > 2000000));
+  document.getElementById("d-copier-montant").onclick = function () { copier(this, String(Math.round(demande.total))); };
+  /* Orange Money : même geste que l'onglet Paiement (30/12/2026). */
+  var om = document.getElementById("d-om"), omAide = document.getElementById("d-om-aide"), ios = /iPhone|iPad|iPod/.test(navigator.userAgent), aTaper = Math.round(demande.total);
+  om.classList.toggle("cache", !demande.total); omAide.classList.toggle("cache", !demande.total);
+  om.textContent = "Payer " + f(demande.total) + " avec Orange Money";
+  omAide.textContent = ios ? "Sur iPhone, le bouton copie notre numéro. Composez ensuite #144*1#, collez le numéro, puis tapez " + aTaper + "." : "Le bouton copie notre numéro et ouvre #144*1#. Collez le numéro, puis tapez " + aTaper + ".";
+  om.onclick = function (e) {
+    demande.moyen = "Orange Money"; if (ios) { e.preventDefault(); }
+    var fait = function () { omAide.textContent = "Numéro 07 58 86 68 86 copié. " + (ios ? "Composez #144*1#, collez le numéro, puis tapez " : "Dans le menu, collez le numéro, puis tapez ") + aTaper + ". Vérifiez le nom VRAICHAN avant de valider."; };
+    try { navigator.clipboard.writeText("0758866886").then(fait, fait); } catch (x) { fait(); }
+  };
   if (!attendre) { window.commandeAPayer(demande); try { localStorage.setItem("vraichan_a_payer", JSON.stringify({ ref: demande.ref, total: Math.round(demande.total), nom: demande.nom, le: Date.now() })); } catch (e) {} }
   document.getElementById("d-copier-ref").onclick = function () { copier(this, demande.ref); };
   document.getElementById("d-payer").classList.toggle("cache", attendre);
