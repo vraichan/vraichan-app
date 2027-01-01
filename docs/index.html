@@ -83,6 +83,7 @@ section.groupe h2,.voyage h2{font-size:22px;line-height:1.2;letter-spacing:-.01e
 .paliers>*{flex:1;border:0;border-left:1.5px solid var(--ligne);background:#fff;padding:7px 6px 8px;text-align:left;font-size:13px;line-height:1.3;color:var(--gris);font-variant-numeric:tabular-nums}
 .paliers>*:first-child{border-left:0}
 .paliers b{display:block;font-size:16px;font-weight:720;color:var(--encre);white-space:nowrap}
+.paliers.eq{flex-wrap:wrap}.paliers.eq>*{flex:1 1 42%;border-top:1.5px solid var(--ligne);margin-top:-1.5px}.vignette .vt{font-size:13px;line-height:1.2;text-align:center;color:#24471b;background:#edf3e8;border-radius:8px;padding:10px 4px;width:100%}
 .paliers .actif{background:var(--orange);color:var(--encre)}
 .action{grid-column:1/-1;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sacs{font-size:14px;color:var(--gris)}
@@ -454,6 +455,8 @@ var CATALOGUE = {
       "Sable et gravier : dès 20 t par produit, prix au départ de la carrière ; sable de lagune au camion plein, dès environ 22 t. Agglos : dès 1 000 pièces. Livraison sur chantier en option.",
       "Placo et faux plafonds : prix net à payer, aucune TVA à ajouter. Prix, stock et mesures confirmés avant tout paiement. Livraison sur chantier en option. Photos : photos d'illustration, Pexels.",
       "Tôles : 2 300 F le mètre pour la tôle bac ordinaire ; pour les autres, le prix du jour vous est écrit avant tout paiement. Faîtières, tirefonds et clous à tôle : demandez-les avec vos tôles. Photos d'illustration : Universelle Industries (fabricant à Yopougon) et Pexels.",
+      "Meubles, machines, vitrines, remorques et portes : sur commande. Prix net à payer ; pour les produits importés, droits et taxes d'importation compris. Le minimum est écrit sur chaque produit. Prix, délai et certificats reçus du fabricant confirmés par écrit avant tout paiement. Carte grise, montage et livraison à part.",
+      "Ciment en vrac : pour silo, dès 25 t, prix du jour écrit avant tout paiement.",
       "Conteneurs : location dès 3 mois, transport à part ; premier mois et caution payés avant la livraison, une fois la disponibilité confirmée.",
       "Photos des granulats, des agglos, des conteneurs, du fer, des couleurs et du vivrier : photos d'illustration, recadrées. Sable : Johnnybam, <a href=\"https://commons.wikimedia.org/wiki/File:Pile_of_Sand_for_Building_in_Anambra_State.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.fr\">CC BY-SA 4.0</a>. Gravier 15/25 : Billbeee, <a href=\"https://commons.wikimedia.org/wiki/File:20mm-aggregate.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by/3.0/deed.fr\">CC BY 3.0</a>. Granit concassé : Vallydate, <a href=\"https://commons.wikimedia.org/wiki/File:Quarry_activity.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.fr\">CC BY-SA 4.0</a>. Grave : Johnnybam, <a href=\"https://commons.wikimedia.org/wiki/File:Crushed_Granite_Stones_for_Construction.jpg\">Wikimedia Commons</a>, <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.fr\">CC BY-SA 4.0</a>.",
       "Paiement à la commande par virement ou dépôt bancaire (AFG Bank). Chèque, Wave et Orange Money (07 58 86 68 86) restent possibles. Pas d'espèces. Enlèvement ou livraison après réception de l'argent sur notre compte.",
@@ -484,6 +487,11 @@ var CATALOGUE = {
       { titre: "Ciment Diamond", produits: [
         { nom: "Ciment Diamond CPJ 42.5N", detail: "Sac de 50 kg · béton, dalles, poteaux · dès 20 t, sur commande, disponibilité confirmée avant tout paiement", unite: "t", pas: 10, ciment: true, prix: 82000, gros: 82000 }
       ]},
+      { titre: "Ciment en vrac Dangote", logo: "mq-dangote.png", produits: [
+        { nom: "Ciment en vrac Dangote 32.5R", detail: "Maçonnerie, enduits · pour silo de chantier ou centrale à béton · dès 25 t, par camion-citerne complet · prix du jour, écrit avant tout paiement · livraison sur chantier en option", unite: "t", pas: 25, conf: true, txt: "Vrac" },
+        { nom: "Ciment en vrac Dangote 42.5N", detail: "Béton, dalles, poteaux · pour silo de chantier ou centrale à béton · dès 25 t, par camion-citerne complet · prix du jour, écrit avant tout paiement · livraison sur chantier en option", unite: "t", pas: 25, conf: true, txt: "Vrac" },
+        { nom: "Ciment en vrac Dangote CPA 42.5R", detail: "Béton, prise rapide · pour silo de chantier ou centrale à béton · dès 25 t, par camion-citerne complet · prix du jour, écrit avant tout paiement · livraison sur chantier en option", unite: "t", pas: 25, conf: true, txt: "Vrac" }
+      ]},
       { titre: "Fer à béton Fer Ivoire", produits: [
         { nom: "Fer HA 6", detail: "Fer Ivoire FE400 · barre de 12 m · dès 20 t au total, diamètres au choix · prix et stock confirmés avant tout paiement", unite: "t", pas: 5, prix: 545000, eq: "environ 1 450 F la barre de 12 m" },
         { nom: "Fer HA 8", detail: "Fer Ivoire FE400 · barre de 12 m · dès 20 t au total, diamètres au choix · prix et stock confirmés avant tout paiement", unite: "t", pas: 5, prix: 545000, eq: "environ 2 600 F la barre de 12 m" },
@@ -493,7 +501,16 @@ var CATALOGUE = {
       ]},
       { titre: "Granulats d'autres carrières", produits: [
         { nom: "Gravier 5/15 (départ carrière)", detail: "Béton : dalle, poteau, poutre · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 8850 },
-        { nom: "Gravier 15/25 (départ carrière)", detail: "Gros béton : fondation, semelle · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 13300 },
+        { nom: "Gravier 15/25 (départ carrière)", detail: "Gros béton : fondation, semelle · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 12900 },
+        { nom: "Grave GNT 0/31,5 (départ carrière)", detail: "Couche de base : route, parking · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 10200 },
+        { nom: "Gravier 5/25 (départ carrière)", detail: "Béton : dalle, poteau, fondation · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 12900, img: "gravier-15-25.jpg" },
+        { nom: "Gravillon 14/20 (départ carrière)", detail: "Béton et drainage · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 12900, img: "gravier-15-25.jpg" },
+        { nom: "Gravillon 10/14 (départ carrière)", detail: "Béton et revêtement · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 12900, img: "gravier-5-15.jpg" },
+        { nom: "Gravillon 4/10 (départ carrière)", detail: "Revêtement et drainage · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 12900, img: "gravier-5-15.jpg" },
+        { nom: "Grave 0/20 (départ carrière)", detail: "Couche de base : route, parking, dallage · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 10900, img: "grave-gnt.jpg" },
+        { nom: "Concassé 0/10 (départ carrière)", detail: "Assise et calage · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 8150, img: "sable-carriere.jpg" },
+        { nom: "Concassé 0/15 (départ carrière)", detail: "Assise et calage · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 8150, img: "sable-carriere.jpg" },
+        { nom: "Remblai (départ carrière)", detail: "Stérile de carrière, pour remblayer un terrain · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 4100, img: "granit-concasse.jpg" },
         { nom: "Sable concassé 0/5 (départ carrière)", detail: "Agglos et pavés · lavé ou non lavé · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 8150 },
         { nom: "Sable de lagune", detail: "Selon disponibilité · vendu au camion plein : 12 m³ (environ 22 t), 18 m³ (environ 33 t) ou 24 m³ (environ 44 t) · départ Abidjan, sur commande · poids, prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 11, min: 22, prix: 3500, eq: "environ 77 000 F le camion de 12 m³" },
         { nom: "Sable de fleuve", detail: "Selon disponibilité · Départ carrière ou dépôt · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 8000 }
@@ -505,7 +522,6 @@ var CATALOGUE = {
         { nom: "Sable concassé 0/6 (départ carrière)", detail: "Béton et maçonnerie · lavé ou non lavé · SISAG Attinguié · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 8700 },
         { nom: "Gravillon 4/6 (départ carrière)", detail: "Revêtement, drainage · SISAG Attinguié · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 13600 },
         { nom: "Gravillon 6/10 (départ carrière)", detail: "Revêtement, drainage · SISAG Attinguié · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 13600 },
-        { nom: "Grave GNT 0/31,5 (départ carrière)", detail: "Couche de base : route, parking · SISAG Attinguié · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 10600 },
         { nom: "Moellons", detail: "Fondation et mur en pierre · SISAG Attinguié · dès 20 t, sur commande · prix et stock confirmés avant tout paiement · livraison sur chantier en option", unite: "t", pas: 10, prix: 10350 }
       ]},
       { titre: "Agglos et briques", produits: [
@@ -553,6 +569,58 @@ var CATALOGUE = {
       { titre: "Peinture Seigneurie", produits: [
         { nom: "Seigneurie Pantex 800 blanc 30 kg", detail: "Peinture mate, intérieur et extérieur · seau, sur commande · prix et stock confirmés avant tout paiement", unite: "seaux", pas: 1, prix: 90000 },
         { nom: "Seigneurie Panticoat 30 kg", detail: "Enduit à mélanger avec du ciment · seau, sur commande · prix et stock confirmés avant tout paiement", unite: "seaux", pas: 1, prix: 60000 }
+      ]},
+      { titre: "Équipement : meubles d'école", pli: "Tables, chaises et tables-bancs. Dès 33 000 F.", produits: [
+        { nom: "Table et chaise d'école, 1 place", detail: "Table 60 x 40 cm, hauteur 76 cm, et chaise. Tube d'acier et contreplaqué. Importé sur commande. Droits et taxes d'importation compris : droit de douane 20 %, prélèvements 2,5 %, TVA 18 %, acompte AIRSI 5 %. Commande groupée : le conteneur part quand il est plein. À retirer à Abidjan, livraison en option. Minimum 100. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 10, min: 100, prix: 33000, img: "eq-table-chaise.jpg" },
+        { nom: "Table-banc d'école, 2 places", detail: "Pieds en tube d'acier peint, plateau et banc en bois. Fourni à Abidjan, transport à part. Prix net à payer, aucune TVA à ajouter. Minimum 10. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 5, min: 10, prix: 53000, pal: [[150, 45000]], img: "eq-table-banc.jpg" }
+      ]},
+      { titre: "Équipement : meubles de bureau en métal", pli: "Armoires, classeurs, caissons et casiers. Dès 66 000 F.", produits: [
+        { nom: "Armoire métallique 2 portes", detail: "185 x 90 x 40 cm. 4 étagères réglables, serrure et 2 clés, livrée démontée. Garantie 3 ans. Importé sur commande. Droits et taxes d'importation compris : droit de douane 20 %, prélèvements 2,5 %, TVA 18 %, acompte AIRSI 5 %. Commande groupée : le conteneur part quand il est plein. À retirer à Abidjan, livraison en option. Minimum 20. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 5, min: 20, prix: 95000, pal: [[100, 85000], [500, 75000]], img: "eq-armoire.jpg" },
+        { nom: "Classeur métallique 4 tiroirs", detail: "Hauteur 132,5 cm, largeur 46, profondeur 62. Garantie 3 ans. Importé sur commande. Droits et taxes d'importation compris : droit de douane 20 %, prélèvements 2,5 %, TVA 18 %, acompte AIRSI 5 %. Commande groupée : le conteneur part quand il est plein. À retirer à Abidjan, livraison en option. Minimum 20. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 5, min: 20, prix: 85000, pal: [[100, 77000], [780, 68000]], img: "eq-classeur.jpg" },
+        { nom: "Caisson mobile 3 tiroirs", detail: "Hauteur 60 cm, largeur 39, profondeur 50. Sur roulettes, avec serrure. Garantie 3 ans. Importé sur commande. Droits et taxes d'importation compris : droit de douane 20 %, prélèvements 2,5 %, TVA 18 %, acompte AIRSI 5 %. Commande groupée : le conteneur part quand il est plein. À retirer à Abidjan, livraison en option. Minimum 20. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 5, min: 20, prix: 79000, pal: [[100, 72000], [440, 66000]], img: "eq-caisson.jpg" },
+        { nom: "Casier vestiaire 6 portes", detail: "En métal, avec serrures. Garantie 3 ans. Importé sur commande. Droits et taxes d'importation compris : droit de douane 20 %, prélèvements 2,5 %, TVA 18 %, acompte AIRSI 5 %. Commande groupée : le conteneur part quand il est plein. À retirer à Abidjan, livraison en option. Minimum 20. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 5, min: 20, prix: 115000, pal: [[100, 105000], [460, 97000]], img: "eq-casier-6.jpg" },
+        { nom: "Casier vestiaire 9 portes", detail: "En métal, avec serrures. Garantie 3 ans. Importé sur commande. Droits et taxes d'importation compris : droit de douane 20 %, prélèvements 2,5 %, TVA 18 %, acompte AIRSI 5 %. Commande groupée : le conteneur part quand il est plein. À retirer à Abidjan, livraison en option. Minimum 20. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 5, min: 20, prix: 118000, pal: [[100, 108000], [460, 99000]], img: "eq-casier-9.jpg" },
+        { nom: "Armoire métallique vitrée avec tiroirs", detail: "180 x 90 x 40 cm. Garantie 12 mois. Fourni à Abidjan, transport à part. Prix net à payer, aucune TVA à ajouter. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, prix: 255000, txt: "Armoire vitrée" },
+        { nom: "Ensemble de direction, bureau et fauteuil", detail: "Bureau de 120 cm et fauteuil. Garantie 12 mois. Fourni à Abidjan, transport à part. Prix net à payer, aucune TVA à ajouter. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, prix: 345000, txt: "Bureau et fauteuil" }
+      ]},
+      { titre: "Équipement : vitrines réfrigérées", pli: "Pour boissons fraîches : boutiques, maquis, hôtels. Dès 65 000 F.", produits: [
+        { nom: "Vitrine réfrigérée 58 litres", detail: "Porte vitrée, 220 V, gaz R600a. Importé sur commande. Droits et taxes d'importation compris : droit de douane 20 %, prélèvements 2,5 %, TVA 18 %, acompte AIRSI 5 %. Commande groupée : le conteneur part quand il est plein. Modèles mélangés possibles. Étiquette énergie et autorisation d'importation obligatoires, demandées avant l'embarquement. À retirer à Abidjan, livraison en option. Minimum 20. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 5, min: 20, prix: 72000, pal: [[100, 68000], [520, 65000]], img: "eq-vitrine-58.jpg" },
+        { nom: "Vitrine réfrigérée 72 litres", detail: "Porte vitrée, 220 V, gaz R600a. Importé sur commande. Droits et taxes d'importation compris : droit de douane 20 %, prélèvements 2,5 %, TVA 18 %, acompte AIRSI 5 %. Commande groupée : le conteneur part quand il est plein. Modèles mélangés possibles. Étiquette énergie et autorisation d'importation obligatoires, demandées avant l'embarquement. À retirer à Abidjan, livraison en option. Minimum 20. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 5, min: 20, prix: 79000, pal: [[100, 75000], [520, 71000]], img: "eq-vitrine-72.jpg" },
+        { nom: "Vitrine réfrigérée 92 litres", detail: "Porte vitrée, 220 V, gaz R600a. Importé sur commande. Droits et taxes d'importation compris : droit de douane 20 %, prélèvements 2,5 %, TVA 18 %, acompte AIRSI 5 %. Commande groupée : le conteneur part quand il est plein. Modèles mélangés possibles. Étiquette énergie et autorisation d'importation obligatoires, demandées avant l'embarquement. À retirer à Abidjan, livraison en option. Minimum 20. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 5, min: 20, prix: 92000, pal: [[100, 89000], [380, 86000]], img: "eq-vitrine-92.jpg" },
+        { nom: "Vitrine réfrigérée 112 litres", detail: "Porte vitrée, 220 V, gaz R600a. Importé sur commande. Droits et taxes d'importation compris : droit de douane 20 %, prélèvements 2,5 %, TVA 18 %, acompte AIRSI 5 %. Commande groupée : le conteneur part quand il est plein. Modèles mélangés possibles. Étiquette énergie et autorisation d'importation obligatoires, demandées avant l'embarquement. À retirer à Abidjan, livraison en option. Minimum 20. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 5, min: 20, prix: 115000, pal: [[100, 108000], [325, 102000]], img: "eq-vitrine-112.jpg" }
+      ]},
+      { titre: "Équipement : machines à briques", pli: "Lignes automatiques pour agglos, hourdis et pavés. Dès 29 900 000 F.", produits: [
+        { nom: "Ligne à briques automatique QT4-15", detail: "9 600 blocs de 15 en 8 heures, ou 7 680 blocs de 20. Moules de 15 et 20 et 1 250 palettes compris. Garantie 2 ans. Importé sur commande. Droits et taxes d'importation compris : droit de douane 5 %, prélèvements 2,5 %, TVA 18 %, acompte AIRSI 5 %. Groupe électrogène et montage à part. Photo : l'empileur de la ligne. À retirer au port d'Abidjan, livraison en option. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, prix: 29900000, img: "eq-briques-qt4-15.jpg" },
+        { nom: "Ligne à briques automatique QT4-25", detail: "5 760 blocs de 15 en 8 heures, ou 4 200 à 4 500 blocs de 20. Moules de 15 et 20 et 1 250 palettes compris. Garantie 12 mois. Importé sur commande. Droits et taxes d'importation compris : droit de douane 5 %, prélèvements 2,5 %, TVA 18 %, acompte AIRSI 5 %. Groupe électrogène et montage à part. À retirer au port d'Abidjan, livraison en option. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, prix: 31500000, img: "eq-briques-qt4-25.jpg" }
+      ]},
+      { titre: "Équipement : moules à balustres et claustras", pli: "Pour couler balustres et claustras en béton. Prix du jour.", produits: [
+        { nom: "Moules à balustres", detail: "Pour balustres en béton, modèle à choisir ensemble. Importés sur commande, droits et taxes compris dans le prix écrit. Minimum à commander confirmé avec le prix. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, txt: "Balustres" },
+        { nom: "Moules à claustras", detail: "Pour claustras en béton, modèle à choisir ensemble. Importés sur commande, droits et taxes compris dans le prix écrit. Minimum à commander confirmé avec le prix. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, txt: "Claustras" }
+      ]},
+      { titre: "Équipement : semi-remorques", pli: "Pour le transport de matériaux. Dès 14 200 000 F.", produits: [
+        { nom: "Semi-remorque plateau à ridelles, 40 tonnes", detail: "Neuve, 3 essieux. Garantie 1 an. Importé sur commande. Droits et taxes d'importation compris : droit de douane 10 %, prélèvements 2,5 %, TVA 18 %, acompte AIRSI 5 %. Carte grise à part. À retirer au port d'Abidjan. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, prix: 18200000, pal: [[2, 14900000], [6, 14500000], [10, 14200000]], img: "eq-semi-remorque.jpg" }
+      ]},
+      { titre: "Équipement : tracteurs routiers", pli: "Pour tirer une semi-remorque. Dès 40 600 000 F.", produits: [
+        { nom: "Tracteur routier neuf 6x4, 371 ch", detail: "Garantie 12 mois ou 100 000 km. Importé sur commande. Droits et taxes d'importation compris : droit de douane 5 %, prélèvements 2,5 %, TVA 18 %, acompte AIRSI 5 %. Carte grise à part. À retirer au port d'Abidjan. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, prix: 41900000, pal: [[5, 41200000], [10, 40600000]], txt: "6x4 371 ch" }
+      ]},
+      { titre: "Équipement : portes", pli: "Par conteneur, modèles mélangés possibles. Prix du jour.", produits: [
+        { nom: "Porte en acier, entrée abritée", detail: "90 x 200 cm, avec cadre, serrure et poignée. Importée sur commande, droits et taxes compris dans le prix écrit. Minimum 90 portes, un conteneur de 20 pieds, modèles mélangés possibles. Minimum 90. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 10, min: 90, img: "eq-porte-acier.jpg" },
+        { nom: "Porte en acier, extérieure étanche", detail: "90 x 210 cm, avec cadre, serrure et poignée. Importée sur commande, droits et taxes compris dans le prix écrit. Minimum 90 portes, un conteneur de 20 pieds, modèles mélangés possibles. Minimum 90. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 10, min: 90, txt: "Porte étanche" },
+        { nom: "Porte intérieure en bois", detail: "80 x 210 cm, avec cadre, serrure et poignée. Importée sur commande, droits et taxes compris dans le prix écrit. Minimum 90 portes, un conteneur de 20 pieds, modèles mélangés possibles. Minimum 90. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 10, min: 90, txt: "Porte bois" }
+      ]},
+      { titre: "Équipement : groupes électrogènes", pli: "Triphasés, avec inverseur intégré. Dès 6 300 000 F.", produits: [
+        { nom: "Groupe électrogène triphasé 20 kVA", detail: "Inverseur intégré. Garantie moteur 12 mois ou 1 000 heures. Fourni à Abidjan, transport à part. Prix net à payer, aucune TVA à ajouter. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, prix: 6300000, txt: "20 kVA" },
+        { nom: "Groupe électrogène triphasé 30 kVA", detail: "Inverseur intégré. Garantie moteur 12 mois ou 1 000 heures. Fourni à Abidjan, transport à part. Prix net à payer, aucune TVA à ajouter. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, prix: 7450000, txt: "30 kVA" }
+      ]},
+      { titre: "Équipement : eau de chantier", pli: "Pour le béton et l'arrosage. Dès 175 000 F.", produits: [
+        { nom: "Eau de chantier, citerne de 20 000 litres", detail: "Abidjan et environs. Ce n'est pas de l'eau potable. Prix net à payer, aucune TVA à ajouter. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, prix: 175000, txt: "20 000 litres" }
+      ]},
+      { titre: "Équipement : enveloppes à votre logo", pli: "Imprimées en une couleur. Dès 79 500 F.", produits: [
+        { nom: "Enveloppes à votre logo, à fenêtre, les 500", detail: "Impression en une couleur. Imprimées sur commande. Prix net à payer, aucune TVA à ajouter. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, prix: 99000, txt: "500 à fenêtre" },
+        { nom: "Enveloppes à votre logo, sans fenêtre, les 500", detail: "Impression en une couleur. Imprimées sur commande. Prix net à payer, aucune TVA à ajouter. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, prix: 79500, txt: "500 sans fenêtre" },
+        { nom: "Enveloppes à votre logo, kraft A3, les 1 000", detail: "Impression en une couleur. Imprimées sur commande. Prix net à payer, aucune TVA à ajouter. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, prix: 163000, txt: "1 000 kraft A3" },
+        { nom: "Enveloppes à votre logo, kraft A4, les 1 000", detail: "Impression en une couleur. Imprimées sur commande. Prix net à payer, aucune TVA à ajouter. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, prix: 152000, txt: "1 000 kraft A4" },
+        { nom: "Enveloppes à votre logo, kraft A5, les 500", detail: "Impression en une couleur. Imprimées sur commande. Prix net à payer, aucune TVA à ajouter. Minimum 1. Prix et délai confirmés par écrit avant tout paiement.", unite: "articles", pas: 1, min: 1, prix: 86000, txt: "500 kraft A5" }
       ]}
     ]
   },
@@ -601,7 +669,7 @@ PLACO.forEach(function (g) {
 /* Matériel informatique (30/12/2026) : prix net à payer, sans TVA. Rien à payer avant confirmation. */
 function aConfirmer(i) {
   var m = i.produit.marque;
-  return informatique(i) ? "matériel informatique" : /SOTICI/.test(m) ? "tuyaux SOTICI" : /^Granulats/.test(m) ? "sable et gravier" : /^Conteneurs/.test(m) ? "conteneurs" : /^Placo/.test(m) ? "placo et faux plafonds" : i.produit.conf ? i.produit.nom.replace("Ciment", "ciment") :
+  return informatique(i) ? "matériel informatique" : /SOTICI/.test(m) ? "tuyaux SOTICI" : /^Granulats/.test(m) ? "sable et gravier" : /^Conteneurs/.test(m) ? "conteneurs" : /^Placo/.test(m) ? "placo et faux plafonds" : /^Équipement/.test(m) ? "équipement sur commande" : i.produit.conf ? i.produit.nom.replace("Ciment", "ciment") :
     /^(Ciment (BIGCIM|Guépard|Diamond)|Fer |Agglos|Tôles|Caméra|Peinture Seigneurie)/.test(m) ? m.charAt(0).toLowerCase() + m.slice(1) : "";
 }
 function informatique(i) { return /^Informatique/.test(i.produit.marque); }
@@ -652,6 +720,7 @@ var FRAIS = { "Tomate": ["#d8392b", 13], "Oignon": ["#b5683c", 12], "Pomme de te
 function vignette(p) {
   if (p.img) { return '<img src="img/' + p.img + '" alt="" loading="lazy">'; }
   if (IMAGES[p.nom]) { return '<img src="img/' + IMAGES[p.nom] + '" alt="" loading="lazy">'; }
+  if (p.txt) { return '<b class="vt">' + p.txt + '</b>'; }
   if (/^Informatique/.test(p.marque)) { return "<b>" + (/RISO/.test(p.nom) ? "RISO" : "Scanner") + "</b>"; }
   var o = '<svg viewBox="0 0 40 44" aria-hidden="true">', k = p.nom;
   if (p.ciment) {
@@ -683,8 +752,9 @@ function prixSac(p) { return poids(p).map(function (k, i) { return f(p.prix * k 
 function prixPalier(p, q, pu) { (p.pal || []).forEach(function (x) { if (q >= x[0]) { pu = Math.min(pu, x[1]); } }); return pu; }
 function paliers(p, id) {
   if (p.pal && p.unite !== "m") {
-    return '<div class="paliers" id="pal-' + id + '">' + [[p.ciment ? (p.marque === "Ciment Dangote" ? REGLES.minDangote : REGLES.minMarque) : 1, p.prix]].concat(p.pal).map(function (x) {
-      return '<button type="button" data-t="' + x[0] + '" onclick="fixer(\'' + id + '\',' + x[0] + ')">Dès ' + x[0] + (p.ciment ? ' t' : x[0] > 1 ? ' seaux' : ' seau') + '<b>' + f(x[1]) + '</b></button>'; }).join("") + '</div>';
+    var eq = /^Équipement/.test(p.marque);
+    return '<div class="paliers' + (eq ? ' eq' : '') + '" id="pal-' + id + '">' + [[p.ciment ? (p.marque === "Ciment Dangote" ? REGLES.minDangote : REGLES.minMarque) : eq ? p.min : 1, p.prix]].concat(p.pal).map(function (x) {
+      return '<button type="button" data-t="' + x[0] + '" onclick="fixer(\'' + id + '\',' + x[0] + ')">Dès ' + x[0] + (eq ? '' : p.ciment ? ' t' : x[0] > 1 ? ' seaux' : ' seau') + '<b>' + f(x[1]) + '</b></button>'; }).join("") + '</div>';
   }
   if (!p.ciment || !p.prix || p.gros >= p.prix) { return ""; }
   var t = [[20, p.gros]];
@@ -697,7 +767,7 @@ function prixCourt(p, id) {
   if (p.indic) { return '<div class="prix-l">' + p.indic + '</div>'; }
   if (!p.prix) { return '<div class="prix-l devis">' + (/^Informatique|^Peinture/.test(p.marque) ? "Prix selon le modèle" : "Prix du jour, à confirmer") + '</div>'; }
   if (p.ciment && p.gros < p.prix) { return ""; }
-  return '<div class="prix-l">' + f(p.prix) + ' <small>' + (p.ciment ? "la tonne, " + prixSac(p) : p.eq ? "la tonne, " + p.eq : p.unite === "t" ? "la tonne" : p.unite === "conteneurs" ? "le conteneur" : p.unite === "caméras" ? "la caméra" : p.unite === "appareils" ? "l'appareil, net à payer" : p.unite === "articles" ? "net à payer" : p.unite === "cartons" ? "le carton" : p.unite === "m" ? "le mètre, TTC" : p.unite === "pièces" ? "la pièce, TTC" : p.unite === "cartouches" ? "la cartouche, net à payer" : "le " + (p.unite === "pots" ? "pot" : "seau")) + '</small></div>';
+  return '<div class="prix-l">' + f(p.prix) + ' <small>' + (p.ciment ? "la tonne, " + prixSac(p) : p.eq ? "la tonne, " + p.eq : p.unite === "t" ? "la tonne" : p.unite === "conteneurs" ? "le conteneur" : p.unite === "caméras" ? "la caméra" : p.unite === "appareils" ? "l'appareil, net à payer" : p.unite === "articles" ? "net à payer" + (p.min > 1 ? ", dès " + p.min : "") : p.unite === "cartons" ? "le carton" : p.unite === "m" ? "le mètre, TTC" : p.unite === "pièces" ? "la pièce, TTC" : p.unite === "cartouches" ? "la cartouche, net à payer" : "le " + (p.unite === "pots" ? "pot" : "seau")) + '</small></div>';
 }
 
 function construire(cle) {
@@ -708,7 +778,7 @@ function construire(cle) {
     html += blocCamion();
     c.groupes.forEach(function (g) { var r = g.titre.split(" ")[0]; if (rayons.indexOf(r) < 0) { rayons.push(r); } });
     html += '<input class="recherche" type="search" placeholder="Rechercher : 42.5, fer 10, gravier…" aria-label="Rechercher un produit" oninput="chercher(this.value)">' +
-      '<div class="rayons">' + rayons.map(function (r) { return '<button type="button" onclick="allerRayon(\'' + r + '\')">' + (r === "Fer" ? "Fer à béton" : r === "Caméra" ? "Caméra solaire" : r === "Informatique" ? "Matériel informatique" : r === "Placo" ? "Placo, faux plafonds" : r) + '</button>'; }).join("") + '</div>';
+      '<div class="rayons">' + rayons.map(function (r) { return '<button type="button" onclick="allerRayon(\'' + r + '\')">' + (r === "Fer" ? "Fer à béton" : r === "Caméra" ? "Caméra solaire" : r === "Informatique" ? "Matériel informatique" : r === "Placo" ? "Placo, faux plafonds" : r === "Équipement" ? "Meubles, machines, équipements" : r) + '</button>'; }).join("") + '</div>';
   }
   if (c.conditions) {
     html += '<details class="conditions"><summary>Minimum, paiement et livraison sur chantier en option</summary><ul>' + c.conditions().map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ul></details>';
@@ -845,7 +915,7 @@ function lireLien() {
 /* ---------- Quantités ---------- */
 /* 20 t minimum : sable et gravier par produit ; Bélier, Guépard et Diamond par marque (décision du 26/12/2026). Dangote à 25 t (décision du gérant, 26/12/2026, 13 h 51). */
 var MARQUES_MIN = ["Ciment BIGCIM", "Ciment Bélier", "Ciment Guépard", "Ciment Diamond"];
-function granulat(it) { return /^Granulats/.test(it.produit.marque); }
+function granulat(it) { return /^(Granulats|Équipement)/.test(it.produit.marque); }
 /* Sable de lagune : seulement au camion plein, environ 22, 33 ou 44 t (décision du 30/12/2026). */
 function minGranulat(it) { return it.produit.min || REGLES.minMarque; }
 function fixer(id, v) {
